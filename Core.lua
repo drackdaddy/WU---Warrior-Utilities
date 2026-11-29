@@ -114,7 +114,7 @@ ns.LISTS.glowSpeed = { { "slow", "Slow" }, { "medium", "Medium" }, { "fast", "Fa
 ns.LISTS.trinketBorder = {
   { "none", "None" }, { "thin", "Thin line" }, { "panel", "Dark panel" }, { "tooltip", "Tooltip" }, { "gold", "Gold" },
 }
-ns.LISTS.trinketMenuSide = { { "up", "Above, or right when vertical" }, { "down", "Below, or left when vertical" } }
+ns.LISTS.trinketMenuSide = { { "up", "Above or right" }, { "down", "Below or left" } }
 ns.LISTS.mountSlot = { { 13, "Trinket 1" }, { 14, "Trinket 2" } }
 ns.LISTS.optTheme = { { "std", "Standard" }, { "arms", "Arms" }, { "fury", "Fury" }, { "prot", "Protection" } }
 ns.LISTS.cdLook = { { "normal", "Normal" }, { "grey", "Greyed out" }, { "faded", "Faded" }, { "hidden", "Hidden" } }

@@ -216,7 +216,7 @@ Adapted from [Forever Trinket Menu](https://www.curseforge.com/wow/addons/foreve
 | --- | --- |
 | Show trinket bar | (default on) |
 | Show the list on hover | The swap list (default on) |
-| List opens | Above, or right when vertical (default); or below, or left when vertical |
+| List opens | Above or right (default), or Below or left: above or below the slot on a row, to its right or left on a vertical bar |
 | Show tooltips | Item tooltips on the trinket and gear bars and the swap list (default on) |
 | Show usable gear bar | (default off) |
 | Bar border | Around both bars: None, Thin line, Dark panel, Tooltip, Gold (default None) |
