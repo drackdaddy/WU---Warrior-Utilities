@@ -10,6 +10,11 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.12.2", date = "2026-11-29",
+    fixed = {
+      "Trinket swaps and the trinket rotation kept trying, and failing, while you were dead. Nothing swaps while you're dead or a ghost now: a pick made then, or one queued in a fight you died in, waits on the slot and goes on when you're alive.",
+    },
+  },
   { version = "3.12.1", date = "2026-11-27",
     changed = {
       "The options window now uses the Standard theme by default (new installs and after /wu reset; pick it under Options window > Colors to switch now).",

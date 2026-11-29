@@ -14,9 +14,10 @@ local db, LEM = ns.db, ns.LibEditMode
 --                (and, for a trinket, the one in the other trinket slot).
 --                Click one to put it on; Alt+click a trinket to add it to or
 --                take it off that slot's rotation (see TrinketAuto.lua).
---   combat queue the game won't change gear in combat, so a pick made then
---                waits (gold border, with a small icon of the waiting item in
---                the bottom left corner) and goes on when combat ends.
+--   combat queue the game won't change gear in combat or while you're dead,
+--                so a pick made then waits (gold border, with a small icon of
+--                the waiting item in the bottom left corner) and goes on when
+--                combat ends or you're alive again.
 -- The slot buttons are secure action buttons ("/use <slot>"): one click uses
 -- the item once, and nothing ever uses one by itself. Secure buttons can't be
 -- shown, hidden, moved or changed in combat, so the bars are laid out out of
@@ -28,7 +29,7 @@ local db, LEM = ns.db, ns.LibEditMode
 -- secure buttons). A border style frames both bars.
 -- Events: PLAYER_ENTERING_WORLD, PLAYER_REGEN_ENABLED, PLAYER_EQUIPMENT_CHANGED,
 --   BAG_UPDATE_DELAYED, BAG_UPDATE_COOLDOWN, UPDATE_BINDINGS,
---   GET_ITEM_INFO_RECEIVED
+--   GET_ITEM_INFO_RECEIVED, PLAYER_ALIVE, PLAYER_UNGHOST
 -- SavedVariables: trinketOff, trinketMenuOff, trinketTipOff, trinketLayouts, trinketSize,
 --   trinketCombatOnly, trinketVertical, gearOff, gearLayouts, gearSize, gearCombatOnly, gearVertical,
 --   trinketBorder
@@ -103,12 +104,13 @@ end
 local Refresh -- redraws the bars; set below
 
 -- Puts item id into slot, from the bags or from the other slot it is worn
--- in. In combat it waits for combat to end. An item that would become bound
--- is only put on when the player picked it (byHand), through the game's own
--- question; automatic swaps skip it. If the game refuses, the item goes back.
+-- in. In combat, or while dead or a ghost (the game refuses gear swaps then
+-- too), it waits until combat ends or you're alive. An item that would become
+-- bound is only put on when the player picked it (byHand), through the game's
+-- own question; automatic swaps skip it. If the game refuses, the item goes back.
 -- Nothing happens while either item is still moving from the last swap.
 function ns.Equip(id, slot, byHand)
-  if UnitAffectingCombat("player") then
+  if UnitAffectingCombat("player") or UnitIsDeadOrGhost("player") then
     queued[slot] = id
     Refresh()
     return
@@ -154,7 +156,8 @@ function ns.QueuedItem(slot)
   return queued[slot]
 end
 
--- Equips whatever is waiting for combat to end; used when it ends.
+-- Equips whatever is waiting; used when combat ends and when you're alive
+-- again (a swap queued in a fight you died in waits for that).
 local function Flush()
   for slot, id in pairs(queued) do ns.Equip(id, slot) end
 end
@@ -376,6 +379,8 @@ ns.On("PLAYER_REGEN_ENABLED", function()
     LayoutAll()
   end
 end)
+ns.On("PLAYER_ALIVE", function() if menu then Flush() end end) -- also fires on releasing as a ghost; Equip waits then
+ns.On("PLAYER_UNGHOST", function() if menu then Flush() end end)
 ns.On("PLAYER_EQUIPMENT_CHANGED", function() if menu then LayoutAll() end end)
 ns.On("BAG_UPDATE_DELAYED", function() if menu then LayoutAll() end end)
 ns.On("GET_ITEM_INFO_RECEIVED", function() if menu then LayoutAll() end end)
