@@ -6,16 +6,16 @@ local db = ns.db
 -- only, off until turned on)
 -- When you get an extra attack, from the Weaponmaster talent, Hand of Justice,
 -- Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, it plays one of WU's
--- own sword or swing sounds, shows one of that source's RP emotes in your chat
+-- own sword or swing sounds, sends one of that source's RP emotes (/emote)
 -- and counts the proc. Sound and emote can each be switched off per source.
 -- Forever keeps the combat log from addons, so the proc is found as a spell
 -- you cast (UNIT_SPELLCAST_SUCCEEDED) whose name gives the source; names are
 -- matched in English. Ironfoe gives two attacks, so anything within SAME
 -- seconds of the last proc is that proc and does nothing more.
--- The game won't let an addon send chat without a key press (a sent /emote is
--- blocked), so emotes only show in your own chat frame, in the emote color,
--- at most one every funEmoteSec seconds (procs in between still sound and
--- count).
+-- Emotes are chat everyone nearby sees, so at most one goes out every
+-- funEmoteSec seconds (never less than MIN_EMOTE; procs in between still sound
+-- and count), and none while the game locks addon chat. The game may refuse
+-- chat an addon sends without a key press; then the emote just doesn't go out.
 -- The sword and swing sounds (Assets\Fun) are synthesized by
 -- Tools\make_sword_sounds.py, so they are original and under WU's license.
 -- They play on the game sound channel picked (funChannel), so that channel's
@@ -27,6 +27,7 @@ local db = ns.db
 --   each source in ns.FUN_SOURCES
 --------------------------------------------------------------------------------
 local SAME = 0.6 -- seconds within which a second proc spell is the same proc
+local MIN_EMOTE = 10 -- fewest seconds between emotes, whatever the setting
 
 local FILES = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Fun\\"
 local SWINGS = 5 -- humming energy-blade swings, Assets\Fun\swing<n>.ogg
@@ -58,7 +59,7 @@ ns.FUN_SOURCES = {
     "is driven by an unseen hand to swing once more.",
     "strikes with the swiftness of justice itself.",
     "answers with a second blow that justice demanded.",
-    "shouts, \"I'm HoD'in babby!!\"",
+    "shouts, \"I'M HoJ'in babby!!\"",
   }, 11815 },
   { "Ironfoe", "Ironfoe", {
     "roars as Ironfoe's dwarven fury bursts into a flurry of blows!",
@@ -108,19 +109,19 @@ function ns.PlayFun()
   PlaySoundFile(FILES .. key .. ".ogg", db.funChannel)
 end
 
--- Shows one of source's emotes in the chat frame, as an emote looks there,
--- unless emotes are off (all, or this source's) or one showed less than
--- funEmoteSec seconds ago.
+-- Sends one of source's emotes unless emotes are off (all, or this source's),
+-- one went out less than funEmoteSec seconds ago or the game locks addon chat.
 local function Emote(source, now)
-  if db.funEmoteOff or db["fun" .. source .. "EmoteOff"] or now - lastEmote < db.funEmoteSec then return end
+  if db.funEmoteOff or db["fun" .. source .. "EmoteOff"] or now - lastEmote < math.max(db.funEmoteSec, MIN_EMOTE)
+    or C_ChatInfo.InChatMessagingLockdown() then return end
   lastEmote = now
-  local list, color = EMOTES[source], ChatTypeInfo.EMOTE
-  DEFAULT_CHAT_FRAME:AddMessage(UnitName("player") .. " " .. list[math.random(#list)], color.r, color.g, color.b)
+  local list = EMOTES[source]
+  C_ChatInfo.SendChatMessage(list[math.random(#list)], "EMOTE")
 end
 
 -- An extra attack from source, unless it is part of the last proc: counts it,
 -- plays a sound (unless off for the source or within the quiet time) and
--- shows an emote (see Emote).
+-- sends an emote (see Emote).
 local function Proc(source)
   local now = GetTime()
   if now - lastProc < SAME then return end
