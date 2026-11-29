@@ -245,7 +245,7 @@ Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`)
 | --- | --- |
 | Turn on Fun | Sounds, emotes and the counter (default off) |
 | Sound | Random sword (default), Random swing (one of five humming energy-blade swings: a fast pass, a spinning throw, two passes, a heavy slow pass and a quick flick), Swing and hit, Heavy swing and hit, Double swing, Quick slash, Sword hit, Critical hit, Steel clash, Sword on plate |
-| Sound channel | Master, Music, Sound Effects (default), Ambience, Dialog: the game volume slider (Esc > Options > Audio) that sets how loud |
+| Sound channel | Master, Music, Effects (default), Ambience, Dialog: the game volume slider (Esc > Options > Audio) that sets how loud |
 | Quiet time between sounds (seconds) | 0 to 5 (default 0) |
 | Test | Plays the chosen sound |
 

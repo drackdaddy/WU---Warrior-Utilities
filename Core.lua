@@ -125,7 +125,7 @@ ns.LISTS.trinketBorder = {
 ns.LISTS.trinketMenuSide = { { "up", "Above or right" }, { "down", "Below or left" } }
 -- The game's sound channels, for Fun sounds (each has its own volume slider).
 ns.LISTS.funChannel = {
-  { "Master", "Master" }, { "Music", "Music" }, { "SFX", "Sound Effects" }, { "Ambience", "Ambience" },
+  { "Master", "Master" }, { "Music", "Music" }, { "SFX", "Effects" }, { "Ambience", "Ambience" },
   { "Dialog", "Dialog" },
 }
 ns.LISTS.mountSlot = { { 13, "Trinket 1" }, { 14, "Trinket 2" } }
