@@ -11,8 +11,8 @@ local db = ns.db
 -- Appearance (the look the cooldown bars share) sub-tabs, and a Trinket tab
 -- (the trinket and gear bars, rotation and mount swap), a Combat Text tab
 -- (moving the game's combat text) and a Fun tab (sword sounds, RP emotes and
--- a proc counter on extra attacks, with Sword Sounds, Emotes and Sources
--- sub-tabs). The page is its own window, opened and
+-- a proc counter on extra attacks, on its Extra Attack sub-tab). The page is
+-- its own window, opened and
 -- closed with /wu or the minimap icon, so it opens in combat too (Blizzard's
 -- Settings panel won't). Drag it to move it; Escape or the X closes it. A
 -- sidebar on the left picks the tab, with each tab's sub-tabs listed under it.
@@ -1286,25 +1286,25 @@ function ns.BuildOptions()
   end
 
   ------------------------------------------------------------------------------
-  -- Fun tab (see Fun.lua), in three sub-tabs: Sword Sounds (the switch for all
-  -- of Fun, the sound, sound channel, quiet time and a test), Emotes (the switch and
-  -- how often one may show) and Sources (a row per source: its icon, which
-  -- shows its emotes when hovered, its Sound and Emote boxes and how many times it has procced).
-  -- Off until the player turns it on; everything but the switch and Test is
-  -- greyed out while it is off. Settings are read when a proc comes, so
-  -- nothing needs applying. Warriors only (see Tabs).
+  -- Fun tab (see Fun.lua), with one sub-tab, Extra Attack: on the left the
+  -- switch for all of Fun, the sword sound settings with a test and the RP
+  -- emote settings; on the right a row per source (its icon, which shows its
+  -- emotes when hovered, its Sound and Emote boxes and how many times it has
+  -- procced) and how it works. Off until the player turns it on; everything
+  -- but the switch and Test is greyed out while it is off. Settings are read
+  -- when a proc comes, so nothing needs applying. Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.fun then
-    local list = { { "sounds", "Sword Sounds" }, { "emotes", "Emotes" }, { "sources", "Sources" } }
+    local list = { { "extra", "Extra Attack" } }
     local sub, ShowSub = Tabs(pages.fun, list, 0, 0, 0, 0)
     subs.fun = { list = list, show = ShowSub }
     local function Off() return db.funOff end
 
-    local left, right = Columns(sub.sounds)
+    local left, right = Columns(sub.extra)
     Begin(left)
     Heading("Fun")
-    Text("When you get an extra attack, from the Weaponmaster talent, Hand of Justice, Windfury and more: a sword sound,"
-      .. " an RP emote in your chat and a count. Set each source on " .. Key("Sources") .. ".")
+    Text("When you get an extra attack, from the Weaponmaster talent, Hand of Justice, Windfury and more: a sword"
+      .. " sound, an RP emote in your chat and a count. Each source is set on the right.")
     OnOff("Turn on Fun", "funOff", Nothing)
     Heading("Sword sounds")
     Choice("Sound", "funSound", Nothing, Off)
@@ -1315,36 +1315,17 @@ function ns.BuildOptions()
     test:SetText("Test")
     test:SetScript("OnClick", ns.PlayFun)
     Place(test, 8, 4)
-    Begin(right)
-    Heading("How it works")
-    Bullets({
-      "Sword and swing sounds made for WU, not taken from the game or any film. " .. Key("Random sword")
-        .. " and " .. Key("Random swing") .. " pick a different one each time.",
-      "The game keeps the combat log from addons, so WU listens for the proc spells. An extra attack the game"
-        .. " doesn't show as a spell isn't heard or counted.",
-      "One proc plays one sound, even one that gives two attacks.",
-      Key("Sound channel") .. " picks which of the game's volume sliders (Esc > Options > Audio) sets how loud.",
-      "Off until you turn it on. Nothing is cast or used for you.",
-    })
-
-    Begin(sub.emotes)
     Heading("RP emotes")
-    Text("Shows an emote in your chat when a source procs, one of four or five for each source (hover a source's"
-      .. " icon on " .. Key("Sources") .. " to read them).")
     local function EmoteOff() return db.funOff or db.funEmoteOff end
     OnOff("Show RP emotes", "funEmoteOff", Nothing, Off)
     Slider("At most one emote every (seconds)", "funEmoteSec", 0, 120, Nothing, EmoteOff)
-    Bullets({
-      "Only you see them: the game won't let addons send chat on their own.",
-      "Procs in between still play their sound and count.",
-    })
 
     -- Sources: a heading row, then one row per source. The Sound and Emote
     -- boxes are columns, so their labels are the headings; each box gets an
     -- empty label for RefreshControls to grey.
-    Begin(sub.sources)
+    Begin(right)
     Heading("Sources")
-    local SOUND_X, EMOTE_X, COUNT_X = 236, 296, 356
+    local SOUND_X, EMOTE_X, COUNT_X = 176, 226, 280
     local function Row()
       local row = CreateFrame("Frame", nil, page)
       row:SetHeight(26)
@@ -1424,7 +1405,16 @@ function ns.BuildOptions()
       RefreshControls()
     end)
     Place(reset, 8, 4)
-    ShowSub("sounds")
+    Heading("How it works")
+    Bullets({
+      "Hover a source's icon to read its emotes. They show only in your chat: the game won't let addons send"
+        .. " chat on their own.",
+      "WU listens for the proc spells (the game keeps the combat log from addons). One proc gives one sound,"
+        .. " one count and at most one emote.",
+      Key("Sound channel") .. " picks which volume slider (Esc > Options > Audio) sets how loud. The sounds are"
+        .. " made for WU. Nothing is cast or used for you.",
+    })
+    ShowSub("extra")
   end
 
   ------------------------------------------------------------------------------

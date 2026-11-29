@@ -20,7 +20,7 @@ local db = ns.db
 -- Tools\make_sword_sounds.py, so they are original and under WU's license.
 -- They play on the game sound channel picked (funChannel), so that channel's
 -- volume slider sets how loud. Nothing is ever cast or used for the player.
--- Set up on the Fun tab (Sword Sounds, Emotes and Sources sub-tabs).
+-- Set up on the Fun tab (Extra Attack sub-tab).
 -- Events: UNIT_SPELLCAST_SUCCEEDED
 -- SavedVariables: funOff, funSound, funChannel, funQuiet, funEmoteOff,
 --   funEmoteSec, funCounts, fun<source>SoundOff and fun<source>EmoteOff for

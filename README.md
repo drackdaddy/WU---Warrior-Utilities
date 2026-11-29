@@ -239,7 +239,7 @@ Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`)
 - The game keeps the combat log from addons, so WU listens for the proc spells (matched by their English names). An extra attack the game doesn't show as a spell isn't heard or counted. One proc plays one sound and counts once, even one that gives two attacks.
 - Nothing is ever cast or used for you.
 
-**Sword Sounds** sub-tab:
+Everything is on the **Extra Attack** sub-tab. On the left, the switch and the sword sounds:
 
 | Setting | Notes |
 | --- | --- |
@@ -249,7 +249,7 @@ Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`)
 | Quiet time between sounds (seconds) | 0 to 5 (default 0) |
 | Test | Plays the chosen sound |
 
-**Emotes** sub-tab:
+Then the RP emotes:
 
 | Setting | Notes |
 | --- | --- |
@@ -258,7 +258,7 @@ Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`)
 
 Only you see the emotes: the game won't let an addon send chat without a key press, so WU doesn't send them.
 
-**Sources** sub-tab: a row for each of Weaponmaster Talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe and Windfury Totem. Hover the icon in front of a source's name to read its emotes (four each, five for Hand of Justice). **Sound** and **Emote** switch each off for that source (default on). **Procs** counts how many times it has procced (kept per character), with the total under the list and **Reset counts**.
+On the right, **Sources**: a row for each of Weaponmaster Talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe and Windfury Totem. Hover the icon in front of a source's name to read its emotes (four each, five for Hand of Justice). **Sound** and **Emote** switch each off for that source (default on). **Procs** counts how many times it has procced (kept per character), with the total under the list and **Reset counts**.
 
 ## Options
 
@@ -272,7 +272,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 - **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
 - **Combat Text** (warriors only) — moving the game's combat text, on the **Mover** sub-tab
 - **Trinket** (warriors only) — the trinket and usable gear bars, rotation and mount swap
-- **Fun** (warriors only) — sword sounds, RP emotes and a proc counter on extra attacks, on the **Sword Sounds**, **Emotes** and **Sources** sub-tabs (off by default)
+- **Fun** (warriors only) — sword sounds, RP emotes and a proc counter on extra attacks, on the **Extra Attack** sub-tab (off by default)
 - **CDM** (warriors only) — each stance's cooldown bar on **Stances**, the Battle Shout timer and its alert on **Battle Shout**, the debuff tracker and debuff alerts on **Debuffs**, the custom bar on **Custom**, and the cooldown icons' look on **Appearance**
 
 ## Slash commands
