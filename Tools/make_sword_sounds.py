@@ -4,8 +4,8 @@ from scratch.
 Every sound is synthesized here from filtered noise and tone partials: no
 recordings, film or game audio are used, so the sounds are original and covered by
 WU's MIT license. The random seed is fixed, so a rerun gives the same sounds.
-The game can't set one sound's volume, so each is written at the three levels
-of the Volume setting (high, medium, low).
+Each is written once, peaking at -1 dB; how loud it plays is set by the game
+volume slider of the channel picked on the Fun tab.
 
 Needs numpy, scipy and ffmpeg (with libvorbis). From the repo folder:
     python Tools/make_sword_sounds.py
@@ -19,7 +19,6 @@ from scipy.io import wavfile
 from scipy.signal import butter, sosfilt
 
 RATE = 44100
-LEVELS = {"high": 1.0, "medium": 0.6, "low": 0.3}  # same as the Volume setting
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "Assets", "Fun")
 rng = np.random.default_rng(1187)
 
@@ -166,14 +165,12 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     for name, x in {**sounds(), **swings()}.items():
         x = x / np.max(np.abs(x)) * 0.89  # peak at -1 dB
-        for level, gain in LEVELS.items():
-            with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
-                wav = f.name
-            wavfile.write(wav, RATE, (x * gain * 32767).astype(np.int16))
-            ogg = os.path.join(OUT, f"{name}-{level}.ogg")
-            subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-c:a", "libvorbis", "-q:a", "4", ogg],
-                           check=True)
-            os.remove(wav)
+        with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
+            wav = f.name
+        wavfile.write(wav, RATE, (x * 32767).astype(np.int16))
+        ogg = os.path.join(OUT, f"{name}.ogg")
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", wav, "-c:a", "libvorbis", "-q:a", "4", ogg], check=True)
+        os.remove(wav)
 
 
 if __name__ == "__main__":

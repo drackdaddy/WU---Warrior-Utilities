@@ -245,7 +245,7 @@ Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`)
 | --- | --- |
 | Turn on Fun | Sounds, emotes and the counter (default off) |
 | Sound | Random sword (default), Random swing (one of five humming energy-blade swings: a fast pass, a spinning throw, two passes, a heavy slow pass and a quick flick), Swing and hit, Heavy swing and hit, Double swing, Quick slash, Sword hit, Critical hit, Steel clash, Sword on plate |
-| Volume | High (default), Medium, Low; on the game's Sound Effects channel, so its volume slider applies too |
+| Sound channel | Master, Music, Sound Effects (default), Ambience, Dialog: the game volume slider (Esc > Options > Audio) that sets how loud |
 | Quiet time between sounds (seconds) | 0 to 5 (default 0) |
 | Test | Plays the chosen sound |
 
@@ -308,7 +308,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 | `Bindings.xml` | Key bindings for Use Trinket 1 and 2 |
 | `CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
 | `Fun.lua` | Sword sounds, RP emotes and proc counter on extra attacks |
-| `Assets\Fun` | The sword and swing sounds, at each Volume level |
+| `Assets\Fun` | The sword and swing sounds |
 | `Tools\make_sword_sounds.py` | Builds the sword and swing sounds (not loaded in game; needs Python with numpy and scipy, and ffmpeg) |
 | `Minimap.lua` | Minimap icon that opens the options |
 | `Options.lua` | Options window (including the CDM sub-tabs), slash commands |

@@ -18,20 +18,20 @@ local db = ns.db
 -- count).
 -- The sword and swing sounds (Assets\Fun) are synthesized by
 -- Tools\make_sword_sounds.py, so they are original and under WU's license.
--- The game can't set one sound's volume, so each is there at every Volume
--- level. Nothing is ever cast or used for the player.
+-- They play on the game sound channel picked (funChannel), so that channel's
+-- volume slider sets how loud. Nothing is ever cast or used for the player.
 -- Set up on the Fun tab (Sword Sounds, Emotes and Sources sub-tabs).
 -- Events: UNIT_SPELLCAST_SUCCEEDED
--- SavedVariables: funOff, funSound, funVolume, funQuiet, funEmoteOff,
+-- SavedVariables: funOff, funSound, funChannel, funQuiet, funEmoteOff,
 --   funEmoteSec, funCounts, fun<source>SoundOff and fun<source>EmoteOff for
 --   each source in ns.FUN_SOURCES
 --------------------------------------------------------------------------------
 local SAME = 0.6 -- seconds within which a second proc spell is the same proc
 
 local FILES = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Fun\\"
-local SWINGS = 5 -- humming energy-blade swings, Assets\Fun\swing<n>-<volume>.ogg
+local SWINGS = 5 -- humming energy-blade swings, Assets\Fun\swing<n>.ogg
 
--- Sound choices (ns.LISTS.funSound): key (Assets\Fun\<key>-<volume>.ogg) and
+-- Sound choices (ns.LISTS.funSound): key (Assets\Fun\<key>.ogg) and
 -- name. Random sword picks any of the sword sounds after the first two;
 -- Random swing picks one of the SWINGS swing sounds.
 local SOUNDS = {
@@ -96,8 +96,8 @@ local PROCS = {
 
 local lastProc, lastSound, lastEmote = 0, 0, -math.huge
 
--- Plays the chosen sound at the chosen volume on the sound effects channel;
--- also the Test button.
+-- Plays the chosen sound on the chosen game sound channel; also the Test
+-- button.
 function ns.PlayFun()
   local key = db.funSound
   if key == "random" then
@@ -105,7 +105,7 @@ function ns.PlayFun()
   elseif key == "swings" then
     key = "swing" .. math.random(SWINGS)
   end
-  PlaySoundFile(FILES .. key .. "-" .. db.funVolume .. ".ogg", "SFX")
+  PlaySoundFile(FILES .. key .. ".ogg", db.funChannel)
 end
 
 -- Shows one of source's emotes in the chat frame, as an emote looks there,

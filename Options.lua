@@ -40,7 +40,7 @@ local db = ns.db
 --   customOff, customList, glowStyle, glowColor, glowSpeed, glowSize,
 --   glowOocOff, cdLook, trinketOff, trinketMenuOff, trinketTipOff, gearOff, trinketQueue,
 --   rotate13Off, rotate14Off, mountSwapOff, mountSlot, trinketBorder, trinketMenuSide, ctRaised,
---   ctX, ctY, funOff, funSound, funVolume, funQuiet, funEmoteOff, funEmoteSec,
+--   ctX, ctY, funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
 --   funCounts, fun<source>SoundOff, fun<source>EmoteOff
 --------------------------------------------------------------------------------
 local WIDTH, HEIGHT, NAV_W, HEAD_H = 840, 640, 150, 40
@@ -1287,7 +1287,7 @@ function ns.BuildOptions()
 
   ------------------------------------------------------------------------------
   -- Fun tab (see Fun.lua), in three sub-tabs: Sword Sounds (the switch for all
-  -- of Fun, the sound, volume, quiet time and a test), Emotes (the switch and
+  -- of Fun, the sound, sound channel, quiet time and a test), Emotes (the switch and
   -- how often one may show) and Sources (a row per source: its icon, which
   -- shows its emotes when hovered, its Sound and Emote boxes and how many times it has procced).
   -- Off until the player turns it on; everything but the switch and Test is
@@ -1308,7 +1308,7 @@ function ns.BuildOptions()
     OnOff("Turn on Fun", "funOff", Nothing)
     Heading("Sword sounds")
     Choice("Sound", "funSound", Nothing, Off)
-    Choice("Volume", "funVolume", Nothing, Off)
+    Choice("Sound channel", "funChannel", Nothing, Off)
     Slider("Quiet time between sounds (seconds)", "funQuiet", 0, 5, Nothing, Off)
     local test = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
     test:SetSize(80, 22)
@@ -1323,6 +1323,7 @@ function ns.BuildOptions()
       "The game keeps the combat log from addons, so WU listens for the proc spells. An extra attack the game"
         .. " doesn't show as a spell isn't heard or counted.",
       "One proc plays one sound, even one that gives two attacks.",
+      Key("Sound channel") .. " picks which of the game's volume sliders (Esc > Options > Audio) sets how loud.",
       "Off until you turn it on. Nothing is cast or used for you.",
     })
 
