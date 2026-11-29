@@ -1288,8 +1288,8 @@ function ns.BuildOptions()
   ------------------------------------------------------------------------------
   -- Fun tab (see Fun.lua), in three sub-tabs: Sword Sounds (the switch for all
   -- of Fun, the sound, volume, quiet time and a test), Emotes (the switch and
-  -- how often one may show) and Sources (a row per source: a ? showing its
-  -- emotes, its Sound and Emote boxes and how many times it has procced).
+  -- how often one may show) and Sources (a row per source: its icon, which
+  -- shows its emotes when hovered, its Sound and Emote boxes and how many times it has procced).
   -- Off until the player turns it on; everything but the switch and Test is
   -- greyed out while it is off. Settings are read when a proc comes, so
   -- nothing needs applying. Warriors only (see Tabs).
@@ -1328,8 +1328,8 @@ function ns.BuildOptions()
 
     Begin(sub.emotes)
     Heading("RP emotes")
-    Text("Shows an emote in your chat when a source procs, one of four for each source (hover the " .. Key("?")
-      .. " on " .. Key("Sources") .. " to read them).")
+    Text("Shows an emote in your chat when a source procs, one of four or five for each source (hover a source's"
+      .. " icon on " .. Key("Sources") .. " to read them).")
     local function EmoteOff() return db.funOff or db.funEmoteOff end
     OnOff("Show RP emotes", "funEmoteOff", Nothing, Off)
     Slider("At most one emote every (seconds)", "funEmoteSec", 0, 120, Nothing, EmoteOff)
@@ -1376,24 +1376,25 @@ function ns.BuildOptions()
     end
     local counts = {}
     for _, s in ipairs(ns.FUN_SOURCES) do
-      local key, name, emotes = s[1], s[2], s[3]
+      local key, name, emotes, icon = s[1], s[2], s[3], s[4]
       local row = Row()
-      local label = Cell(row, 4, name)
-      -- Hovering the ? lists the source's emotes as they would show in chat.
-      local help = CreateFrame("Button", nil, row)
-      help:SetSize(18, 18)
-      help:SetPoint("LEFT", label, "RIGHT", 6, 0)
-      help:SetNormalFontObject("GameFontNormalLarge")
-      help:SetText("?")
-      help:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
-      help:SetScript("OnEnter", function(self)
+      -- The source's icon, in front of its name: hovering it lists the
+      -- source's emotes as they would show in chat.
+      local hover = CreateFrame("Button", nil, row)
+      hover:SetSize(22, 22)
+      hover:SetPoint("LEFT", 4, 0)
+      hover:SetNormalTexture(type(icon) == "number" and C_Item.GetItemIconByID(icon) or icon)
+      hover:GetNormalTexture():SetTexCoord(0.08, 0.92, 0.08, 0.92)
+      hover:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
+      hover:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:SetText(name .. " emotes")
         for _, e in ipairs(emotes) do GameTooltip:AddLine(UnitName("player") .. " " .. e, 1, 0.5, 0.25, true) end
         GameTooltip:AddLine("One is picked at random each time.", 0.8, 0.8, 0.8, true)
         GameTooltip:Show()
       end)
-      help:SetScript("OnLeave", GameTooltip_Hide)
+      hover:SetScript("OnLeave", GameTooltip_Hide)
+      Cell(row, 32, name)
       Box(row, SOUND_X, "fun" .. key .. "SoundOff")
       Box(row, EMOTE_X, "fun" .. key .. "EmoteOff")
       counts[key] = Cell(row, COUNT_X, "")

@@ -235,7 +235,7 @@ Adapted from [SCT Mover](https://github.com/dbspringer/sct-mover) by KidMoxie (M
 
 Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`).
 
-- When you get an extra attack from the Weaponmaster talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, WU plays one of its own sword or swing sounds (made for WU, not taken from the game or any film), shows one of that source's four RP emotes in your chat and counts the proc.
+- When you get an extra attack from the Weaponmaster talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, WU plays one of its own sword or swing sounds (made for WU, not taken from the game or any film), shows one of that source's RP emotes in your chat and counts the proc.
 - The game keeps the combat log from addons, so WU listens for the proc spells (matched by their English names). An extra attack the game doesn't show as a spell isn't heard or counted. One proc plays one sound and counts once, even one that gives two attacks.
 - Nothing is ever cast or used for you.
 
@@ -258,7 +258,7 @@ Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`)
 
 Only you see the emotes: the game won't let an addon send chat without a key press, so WU doesn't send them.
 
-**Sources** sub-tab: a row for each of Weaponmaster Talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe and Windfury Totem. Hover the **?** to read its four emotes. **Sound** and **Emote** switch each off for that source (default on). **Procs** counts how many times it has procced (kept per character), with the total under the list and **Reset counts**.
+**Sources** sub-tab: a row for each of Weaponmaster Talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe and Windfury Totem. Hover the icon in front of a source's name to read its emotes (four each, five for Hand of Justice). **Sound** and **Emote** switch each off for that source (default on). **Procs** counts how many times it has procced (kept per character), with the total under the list and **Reset counts**.
 
 ## Options
 

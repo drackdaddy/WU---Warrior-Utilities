@@ -43,45 +43,47 @@ local SOUNDS = {
 ns.LISTS.funSound = SOUNDS
 
 -- Sources, in the order the Sources sub-tab lists them: key (settings
--- fun<key>SoundOff, fun<key>EmoteOff and funCounts[key]), label and its RP
--- emotes, one picked at random. Each emote follows the player's name.
+-- fun<key>SoundOff, fun<key>EmoteOff and funCounts[key]), label, its RP
+-- emotes (one picked at random; each follows the player's name) and its icon
+-- on the Sources sub-tab (an item ID, or a texture path for a talent or totem).
 ns.FUN_SOURCES = {
   { "Sword", "Weaponmaster Talent", {
     "finds an opening and strikes again before the blade has settled.",
     "reverses the grip mid-swing and lands a second cut.",
     "lets the sword's momentum carry straight into another strike.",
     "flashes steel twice in a single breath.",
-  } },
+  }, "Interface\\Icons\\INV_Sword_27" },
   { "Justice", "Hand of Justice", {
     "feels the Hand of Justice tighten and strikes again.",
     "is driven by an unseen hand to swing once more.",
     "strikes with the swiftness of justice itself.",
     "answers with a second blow that justice demanded.",
-  } },
+    "shouts, \"I'm HoD'in babby!!\"",
+  }, 11815 },
   { "Ironfoe", "Ironfoe", {
     "roars as Ironfoe's dwarven fury bursts into a flurry of blows!",
     "feels the forge-fire of Ironfoe surge and hammers twice more!",
     "lets Ironfoe ring out once, twice, three times!",
     "channels the stubborn wrath of the dwarves into a rain of strikes.",
-  } },
+  }, 11684 },
   { "Thrash", "Thrash Blade", {
     "thrashes wildly, the blade biting twice.",
     "whips the Thrash Blade around for another savage cut.",
     "slashes in a frenzy as the Thrash Blade hungers for more.",
     "carves a second wound before the first has bled.",
-  } },
+  }, 17705 },
   { "Flurry", "Flurry Axe", {
     "spins the Flurry Axe into a blur of steel.",
     "chops again as the Flurry Axe sings through the air.",
     "unleashes a whirling flurry of axe blows.",
     "brings the axe around for a second bite.",
-  } },
+  }, 871 },
   { "Windfury", "Windfury Totem", {
     "is carried by the wind into a sudden flurry of blows!",
     "strikes as fast as the storm itself.",
     "feels the spirits of the wind guide another strike.",
     "attacks again on a howling gust of Windfury!",
-  } },
+  }, "Interface\\Icons\\Spell_Nature_Windfury" },
 }
 local EMOTES = {}
 for _, s in ipairs(ns.FUN_SOURCES) do EMOTES[s[1]] = s[3] end
