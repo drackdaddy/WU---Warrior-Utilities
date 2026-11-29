@@ -10,6 +10,11 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.13.0", date = "2026-11-29",
+    added = {
+      "A Fun tab with sword sounds on extra attacks, off until you turn it on: one of the game's own sword swing and hit sounds plays when your sword talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem gives you an extra attack. Sword Sounds picks the sound (or Random), volume and a quiet time between sounds, with a Test button; Sources switches each source on or off.",
+    },
+  },
   { version = "3.12.2", date = "2026-11-29",
     added = {
       "List opens on the Trinket tab: the swap list opens above the slot (to its right on a vertical bar), as before, or below it (to its left on a vertical bar).",

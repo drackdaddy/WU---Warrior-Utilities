@@ -4,8 +4,9 @@
   adapted from Good Range), a Battle Shout timer on the player frame, a
   tracker for Sunder Armor and Demoralizing Shout on the target with audio
   alerts, a cooldown bar for each stance, a custom cooldown bar and trinket
-  and usable gear bars with swapping (adapted from Forever Trinket Menu) and
-  moving the game's combat text (adapted from SCT Mover). Loads on warriors and
+  and usable gear bars with swapping (adapted from Forever Trinket Menu),
+  moving the game's combat text (adapted from SCT Mover) and, off until turned
+  on, sword sounds on extra attacks (Fun). Loads on warriors and
   druids; druids get the rage bar only (shown while in a form that uses rage),
   not the warrior features.
 
@@ -19,7 +20,7 @@
   Files (TOC load order): Libs\LibEditMode (embedded on the namespace as
   ns.LibEditMode, no LibStub), Core, RageBar, RangeEstimator, RangeTape, Range,
   ShoutTimer, Debuffs, Alerts, CooldownLook, CooldownBar, CustomBar, Trinkets,
-  TrinketAuto, CombatText, Minimap, Changelog, Options.
+  TrinketAuto, CombatText, Fun, Minimap, Changelog, Options.
   Code and state shared between files live on the addon namespace (ns); code
   used by one file stays local to it.
 ]]
@@ -84,6 +85,9 @@ local defaults = {
   trinketQueue = { [13] = {}, [14] = {} }, rotate13Off = true, rotate14Off = true, -- rotation (item IDs by slot)
   mountSwapOff = true, mountSlot = 14, mountPrev = 0, -- mount swap; mountPrev: trinket that belongs in the mount slot
   ctRaised = false, ctX = 0, ctY = 0, -- self text: above other UI, offset in Blizzard's reference units
+  funOff = true, funSound = "random", funVolume = "high", funQuiet = 0, -- sword sounds on extra attacks, off by default
+  funSwordOff = false, funJusticeOff = false, funIronfoeOff = false, funThrashOff = false,
+  funFlurryOff = false, funWindfuryOff = false, funOtherOff = false, -- which extra attacks play (see ns.FUN_SOURCES)
 }
 
 -- Choice lists: saved value and display name. Used by validation and dropdowns.
@@ -115,6 +119,9 @@ ns.LISTS.trinketBorder = {
   { "none", "None" }, { "thin", "Thin line" }, { "panel", "Dark panel" }, { "tooltip", "Tooltip" }, { "gold", "Gold" },
 }
 ns.LISTS.trinketMenuSide = { { "up", "Above or right" }, { "down", "Below or left" } }
+ns.LISTS.funVolume = ns.LISTS.alertVolume
+-- Volume for each ns.LISTS.alertVolume choice (audio alerts and sword sounds).
+ns.VOLUME = { high = 1, medium = 0.6, low = 0.3 }
 ns.LISTS.mountSlot = { { 13, "Trinket 1" }, { 14, "Trinket 2" } }
 ns.LISTS.optTheme = { { "std", "Standard" }, { "arms", "Arms" }, { "fury", "Fury" }, { "prot", "Protection" } }
 ns.LISTS.cdLook = { { "normal", "Normal" }, { "grey", "Greyed out" }, { "faded", "Faded" }, { "hidden", "Hidden" } }
@@ -299,6 +306,7 @@ ev:SetScript("OnEvent", function(self, event, ...)
       ns.BuildTrinkets()
       ns.BuildTrinketAuto()
       ns.BuildCombatText()
+      ns.BuildFun()
     end
     ns.BuildOptions()
     ns.BuildMinimap()

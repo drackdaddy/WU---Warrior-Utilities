@@ -52,7 +52,6 @@ local ITEMS = {
 local SOUNDS = { -- game sounds offered after the installed voices: key, name, sound kit ID
   { "raid", "Raid Warning", 8959 }, { "ready", "Ready Check", 8960 }, { "alarm", "Alarm Clock", 12889 },
 }
-local VOLUME = { high = 1, medium = 0.6, low = 0.3 }
 local INTERVAL = 0.2 -- seconds between checks in combat
 local GRACE = 1 -- seconds a fresh cast's aura may take to show in the list
 local MISS_WINDOW = 0.4 -- seconds between a cast and a miss that belong together
@@ -87,7 +86,7 @@ function ns.PlayAlert(text)
     if v[1] == db.alertVoice then voice = v end
   end
   voice = voice or list[1]
-  local volume = VOLUME[db.alertVolume]
+  local volume = ns.VOLUME[db.alertVolume]
   if voice.tts then
     C_VoiceChat.SpeakText(voice.tts, text, 0, volume * 100, true)
   else

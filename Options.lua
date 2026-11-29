@@ -9,8 +9,9 @@ local db = ns.db
 -- with Stances (each stance's cooldown bar), Battle Shout (the player frame
 -- timer), Debuffs (the debuff tracker), Custom (the custom cooldown bar) and
 -- Appearance (the look the cooldown bars share) sub-tabs, and a Trinket tab
--- (the trinket and gear bars, rotation and mount swap) and a Combat Text tab
--- (moving the game's combat text). The page is its own window, opened and
+-- (the trinket and gear bars, rotation and mount swap), a Combat Text tab
+-- (moving the game's combat text) and a Fun tab (sword sounds on extra
+-- attacks, with Sword Sounds and Sources sub-tabs). The page is its own window, opened and
 -- closed with /wu or the minimap icon, so it opens in combat too (Blizzard's
 -- Settings panel won't). Drag it to move it; Escape or the X closes it. A
 -- sidebar on the left picks the tab, with each tab's sub-tabs listed under it.
@@ -38,7 +39,8 @@ local db = ns.db
 --   customOff, customList, glowStyle, glowColor, glowSpeed, glowSize,
 --   glowOocOff, cdLook, trinketOff, trinketMenuOff, trinketTipOff, gearOff, trinketQueue,
 --   rotate13Off, rotate14Off, mountSwapOff, mountSlot, trinketBorder, trinketMenuSide, ctRaised,
---   ctX, ctY
+--   ctX, ctY, funOff, funSound, funVolume, funQuiet, funSwordOff, funJusticeOff,
+--   funIronfoeOff, funThrashOff, funFlurryOff, funWindfuryOff, funOtherOff
 --------------------------------------------------------------------------------
 local WIDTH, HEIGHT, NAV_W, HEAD_H = 840, 640, 150, 40
 local WHITE = "Interface\\Buttons\\WHITE8X8"
@@ -204,6 +206,7 @@ function ns.BuildOptions()
     TABS[3] = { "cdm", "CDM" }
     TABS[4] = { "trinket", "Trinket" }
     TABS[5] = { "combat", "Combat Text" }
+    TABS[6] = { "fun", "Fun" }
   end
   local pages, ShowTab = Tabs(opt, TABS, NAV_W + 18, -HEAD_H - 14, -18, 16)
   local subs = {} -- [tab key] = { list = sub-tabs, show = function }, for the sidebar
@@ -1279,6 +1282,51 @@ function ns.BuildOptions()
     Text(Key("Move") .. " shows a box with sample text where self text starts: drag it, then click "
       .. Key("Done") .. ". Not in combat.")
     ShowSub("mover")
+  end
+
+  ------------------------------------------------------------------------------
+  -- Fun tab (see Fun.lua), in two sub-tabs: Sword Sounds (the switch, the
+  -- sound, volume, quiet time and a test) and Sources (which extra attacks
+  -- play). Off until the player turns it on; everything but the switch and
+  -- Test is greyed out while it is off. Settings are read when a sound plays,
+  -- so nothing needs applying. Warriors only (see Tabs).
+  ------------------------------------------------------------------------------
+  if pages.fun then
+    local list = { { "sounds", "Sword Sounds" }, { "sources", "Sources" } }
+    local sub, ShowSub = Tabs(pages.fun, list, 0, 0, 0, 0)
+    subs.fun = { list = list, show = ShowSub }
+    local function Off() return db.funOff end
+
+    local left, right = Columns(sub.sounds)
+    Begin(left)
+    Heading("Sword sounds")
+    Text("Plays a sword sound when you get an extra attack, from your sword talent, Hand of Justice, Windfury"
+      .. " and more. Pick which on " .. Key("Sources") .. ".")
+    OnOff("Sword sounds on extra attacks", "funOff", Nothing)
+    Choice("Sound", "funSound", Nothing, Off)
+    Choice("Volume", "funVolume", Nothing, Off)
+    Slider("Quiet time between sounds (seconds)", "funQuiet", 0, 5, Nothing, Off)
+    local test = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+    test:SetSize(80, 22)
+    test:SetText("Test")
+    test:SetScript("OnClick", ns.PlayFun)
+    Place(test, 8, 4)
+    Begin(right)
+    Heading("How it works")
+    Bullets({
+      "The sounds are the game's own sword swings and hits. " .. Key("Random") .. " picks a different one each time.",
+      "The game keeps the combat log from addons, so WU listens for proc spells and for swings that come early."
+        .. " An extra attack the game shows neither way plays no sound.",
+      "One proc plays one sound, even one that gives two attacks.",
+      "Off until you turn it on. It only plays a sound: nothing is cast or used for you.",
+    })
+
+    Begin(sub.sources)
+    Heading("Sources")
+    Text("Which extra attacks play a sound. " .. Key("Other extra attacks") .. " is a swing that comes early when the game"
+      .. " doesn't say what gave it.")
+    for _, s in ipairs(ns.FUN_SOURCES) do OnOff(s[2], "fun" .. s[1] .. "Off", Nothing, Off) end
+    ShowSub("sounds")
   end
 
   ------------------------------------------------------------------------------

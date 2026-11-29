@@ -231,6 +231,26 @@ Adapted from [SCT Mover](https://github.com/dbspringer/sct-mover) by KidMoxie (M
 - **Self text**: the numbers near your character (damage you take, heals you get). **Show above other UI elements** draws them on top. The **Horizontal** and **Vertical** sliders move them, or click **Move** for a box with sample text where they start: drag it, then **Done**. **Reset position** puts them back. Not in combat. Greyed out while self text is off in the game's options.
 - In Forever, an addon that writes to the game's combat text frame breaks it (the amounts are secret values), so WU only moves it with an animation, and draws the sample text itself.
 
+## Fun: sword sounds (warriors only)
+
+Off until you turn it on. Set it up on the **Fun** tab (`/wu`).
+
+- When you get an extra attack, one of the game's own sword sounds plays: from your sword talent (Sword Specialization), Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem.
+- The game keeps the combat log from addons, so WU listens for the proc spells (matched by their English names) and for main-hand swings that come less than half a swing after the last one. An extra attack the game shows neither way plays no sound. One proc plays one sound, even one that gives two attacks.
+- It only plays a sound: nothing is ever cast or used for you.
+
+**Sword Sounds** sub-tab:
+
+| Setting | Notes |
+| --- | --- |
+| Sword sounds on extra attacks | (default off) |
+| Sound | Random (default), Swing and hit, Heavy swing and hit, Sword hit, Sword crit, Two-hander hit, Two-hander crit, Sword on plate, Sword clash |
+| Volume | High (default), Medium, Low |
+| Quiet time between sounds (seconds) | 0 to 5 (default 0) |
+| Test | Plays the chosen sound |
+
+**Sources** sub-tab: Sword Specialization (talent), Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe, Windfury Totem and Other extra attacks (an early swing the game doesn't name), each on or off (default all on).
+
 ## Options
 
 `/wu` or the minimap icon opens the options in their own window, in or out of combat; type `/wu` or click the icon again, press **Esc** or click the **X** to close it. Drag the window to move it. The sidebar on the left picks a tab, with its sub-tabs listed under it. **Colors** under **Options window** on the General tab sets the window's theme: Standard (default; the game's own menu look: dialog frame, gold headings, white text), Arms, Fury or Protection.
@@ -243,6 +263,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 - **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
 - **Combat Text** (warriors only) — moving the game's combat text, on the **Mover** sub-tab
 - **Trinket** (warriors only) — the trinket and usable gear bars, rotation and mount swap
+- **Fun** (warriors only) — sword sounds on extra attacks, on the **Sword Sounds** and **Sources** sub-tabs (off by default)
 - **CDM** (warriors only) — each stance's cooldown bar on **Stances**, the Battle Shout timer and its alert on **Battle Shout**, the debuff tracker and debuff alerts on **Debuffs**, the custom bar on **Custom**, and the cooldown icons' look on **Appearance**
 
 ## Slash commands
@@ -277,6 +298,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 | `TrinketAuto.lua` | Trinket rotation and mount swap (from Forever Trinket Menu) |
 | `Bindings.xml` | Key bindings for Use Trinket 1 and 2 |
 | `CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
+| `Fun.lua` | Sword sounds on extra attacks |
 | `Minimap.lua` | Minimap icon that opens the options |
 | `Options.lua` | Options window (including the CDM sub-tabs), slash commands |
 
