@@ -89,9 +89,9 @@ local defaults = {
   funEmoteOff = true, funEmoteSec = 10, funCounts = {}, -- RP emotes in your chat (off by default), procs counted by source
   -- Sound and emote per source (see ns.FUN_SOURCES in Fun.lua)
   funSwordSoundOff = false, funJusticeSoundOff = false, funIronfoeSoundOff = false, funThrashSoundOff = false,
-  funFlurrySoundOff = false, funWindfurySoundOff = false, funOtherSoundOff = false,
+  funFlurrySoundOff = false, funWindfurySoundOff = false,
   funSwordEmoteOff = false, funJusticeEmoteOff = false, funIronfoeEmoteOff = false, funThrashEmoteOff = false,
-  funFlurryEmoteOff = false, funWindfuryEmoteOff = false, funOtherEmoteOff = false,
+  funFlurryEmoteOff = false, funWindfuryEmoteOff = false,
 }
 
 -- Choice lists: saved value and display name. Used by validation and dropdowns.

@@ -1303,7 +1303,7 @@ function ns.BuildOptions()
     local left, right = Columns(sub.sounds)
     Begin(left)
     Heading("Fun")
-    Text("When you get an extra attack, from your sword talent, Hand of Justice, Windfury and more: a sword sound,"
+    Text("When you get an extra attack, from the Weaponmaster talent, Hand of Justice, Windfury and more: a sword sound,"
       .. " an RP emote in your chat and a count. Set each source on " .. Key("Sources") .. ".")
     OnOff("Turn on Fun", "funOff", Nothing)
     Heading("Sword sounds")
@@ -1320,8 +1320,8 @@ function ns.BuildOptions()
     Bullets({
       "Sword and swing sounds made for WU, not taken from the game or any film. " .. Key("Random sword")
         .. " and " .. Key("Random swing") .. " pick a different one each time.",
-      "The game keeps the combat log from addons, so WU listens for proc spells and for swings that come early."
-        .. " An extra attack the game shows neither way isn't heard or counted.",
+      "The game keeps the combat log from addons, so WU listens for the proc spells. An extra attack the game"
+        .. " doesn't show as a spell isn't heard or counted.",
       "One proc plays one sound, even one that gives two attacks.",
       "Off until you turn it on. Nothing is cast or used for you.",
     })
@@ -1343,7 +1343,6 @@ function ns.BuildOptions()
     -- empty label for RefreshControls to grey.
     Begin(sub.sources)
     Heading("Sources")
-    Text(Key("Other extra attacks") .. " is a swing that comes early when the game doesn't say what gave it.")
     local SOUND_X, EMOTE_X, COUNT_X = 236, 296, 356
     local function Row()
       local row = CreateFrame("Frame", nil, page)

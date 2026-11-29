@@ -4,35 +4,29 @@ local db = ns.db
 --------------------------------------------------------------------------------
 -- Fun: sword sounds, RP emotes and a proc counter on extra attacks (warriors
 -- only, off until turned on)
--- When you get an extra attack, from your sword talent, Hand of Justice,
+-- When you get an extra attack, from the Weaponmaster talent, Hand of Justice,
 -- Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, it plays one of WU's
--- own sword or swing sounds, shows one of that source's RP emotes in your chat and
--- counts the proc. Sound and emote can each be switched off per source. Forever keeps
--- the combat log from addons, so two other things are watched:
---   named procs   the proc shows up as a spell you cast
---                 (UNIT_SPELLCAST_SUCCEEDED), and its name gives the source.
---                 Names are matched in English.
---   extra swings  the game's swing timer (PLAYER_SWING) fires for each swing.
---                 A main-hand swing less than half a swing after the last
---                 one can only be an extra attack (source "Other"). Parry
---                 haste never brings a swing closer than 60% of a swing.
--- One proc can show up both ways, and Ironfoe gives two attacks, so anything
--- within SAME seconds of the last proc is that proc and does nothing more.
+-- own sword or swing sounds, shows one of that source's RP emotes in your chat
+-- and counts the proc. Sound and emote can each be switched off per source.
+-- Forever keeps the combat log from addons, so the proc is found as a spell
+-- you cast (UNIT_SPELLCAST_SUCCEEDED) whose name gives the source; names are
+-- matched in English. Ironfoe gives two attacks, so anything within SAME
+-- seconds of the last proc is that proc and does nothing more.
 -- The game won't let an addon send chat without a key press (a sent /emote is
 -- blocked), so emotes only show in your own chat frame, in the emote color,
 -- at most one every funEmoteSec seconds (procs in between still sound and
 -- count).
 -- The sword and swing sounds (Assets\Fun) are synthesized by
--- Tools\make_sword_sounds.py, so they are original and under WU's license. The game can't set one sound's
--- volume, so each is there at every Volume level. Nothing is ever cast or
--- used for the player.
+-- Tools\make_sword_sounds.py, so they are original and under WU's license.
+-- The game can't set one sound's volume, so each is there at every Volume
+-- level. Nothing is ever cast or used for the player.
 -- Set up on the Fun tab (Sword Sounds, Emotes and Sources sub-tabs).
--- Events: UNIT_SPELLCAST_SUCCEEDED, PLAYER_SWING
+-- Events: UNIT_SPELLCAST_SUCCEEDED
 -- SavedVariables: funOff, funSound, funVolume, funQuiet, funEmoteOff,
 --   funEmoteSec, funCounts, fun<source>SoundOff and fun<source>EmoteOff for
 --   each source in ns.FUN_SOURCES
 --------------------------------------------------------------------------------
-local SAME = 0.6 -- seconds within which a second sign is the same proc
+local SAME = 0.6 -- seconds within which a second proc spell is the same proc
 
 local FILES = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Fun\\"
 local SWINGS = 5 -- humming energy-blade swings, Assets\Fun\swing<n>-<volume>.ogg
@@ -52,7 +46,7 @@ ns.LISTS.funSound = SOUNDS
 -- fun<key>SoundOff, fun<key>EmoteOff and funCounts[key]), label and its RP
 -- emotes, one picked at random. Each emote follows the player's name.
 ns.FUN_SOURCES = {
-  { "Sword", "Sword Specialization", {
+  { "Sword", "Weaponmaster Talent", {
     "finds an opening and strikes again before the blade has settled.",
     "reverses the grip mid-swing and lands a second cut.",
     "lets the sword's momentum carry straight into another strike.",
@@ -87,12 +81,6 @@ ns.FUN_SOURCES = {
     "strikes as fast as the storm itself.",
     "feels the spirits of the wind guide another strike.",
     "attacks again on a howling gust of Windfury!",
-  } },
-  { "Other", "Other extra attacks", {
-    "lands an extra blow out of nowhere.",
-    "strikes again, faster than the eye can follow.",
-    "seizes the moment for one more attack.",
-    "presses the assault with a surprise strike.",
   } },
 }
 local EMOTES = {}
@@ -149,17 +137,5 @@ function ns.BuildFun()
     if db.funOff or issecretvalue(spellID) then return end
     local source = PROCS[C_Spell.GetSpellName(spellID)]
     if source then Proc(source) end
-  end)
-  -- Registering an event the client doesn't have is an error that would stop
-  -- every event after it, and Forever's swing timer is its own addition, so
-  -- extra swings are only watched where the client has it.
-  if not (C_EventUtils.IsEventValid("PLAYER_SWING") and Enum.PlayerSwingType) then return end
-  local lastSwing = 0
-  ns.On("PLAYER_SWING", function(duration, swingType)
-    if db.funOff or issecretvalue(duration) or issecretvalue(swingType)
-      or swingType ~= Enum.PlayerSwingType.MainHand then return end
-    local now = GetTime()
-    if now - lastSwing < duration / 2 then Proc("Other") end
-    lastSwing = now
   end)
 end
