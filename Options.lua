@@ -37,7 +37,7 @@ local db = ns.db
 --   defensiveAlertOff, berserkerAlertOff, cdHide, cdOrder, cdNoGlow,
 --   customOff, customList, glowStyle, glowColor, glowSpeed, glowSize,
 --   glowOocOff, cdLook, trinketOff, trinketMenuOff, trinketTipOff, gearOff, trinketQueue,
---   rotate13Off, rotate14Off, mountSwapOff, mountSlot, trinketBorder, ctRaised,
+--   rotate13Off, rotate14Off, mountSwapOff, mountSlot, trinketBorder, trinketMenuSide, ctRaised,
 --   ctX, ctY
 --------------------------------------------------------------------------------
 local WIDTH, HEIGHT, NAV_W, HEAD_H = 840, 640, 150, 40
@@ -1168,6 +1168,7 @@ function ns.BuildOptions()
     })
     OnOff("Show trinket bar", "trinketOff", ns.RefreshTrinkets)
     OnOff("Show the list on hover", "trinketMenuOff", ns.RefreshTrinkets)
+    Choice("List opens", "trinketMenuSide", Nothing, function() return db.trinketMenuOff end)
     OnOff("Show tooltips", "trinketTipOff", Nothing)
     OnOff("Show usable gear bar", "gearOff", ns.RefreshTrinkets)
     Choice("Bar border", "trinketBorder", ns.RefreshTrinkets)

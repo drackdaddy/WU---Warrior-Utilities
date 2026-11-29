@@ -13,7 +13,9 @@ local db, LEM = ns.db, ns.LibEditMode
 --   swap list    hovering a slot lists the items in your bags that fit it
 --                (and, for a trinket, the one in the other trinket slot).
 --                Click one to put it on; Alt+click a trinket to add it to or
---                take it off that slot's rotation (see TrinketAuto.lua).
+--                take it off that slot's rotation (see TrinketAuto.lua). It
+--                opens above or below the slot on a row, or to its right or
+--                left on a column (trinketMenuSide).
 --   combat queue the game won't change gear in combat or while you're dead,
 --                so a pick made then waits (gold border, with a small icon of
 --                the waiting item in the bottom left corner) and goes on when
@@ -32,7 +34,7 @@ local db, LEM = ns.db, ns.LibEditMode
 --   GET_ITEM_INFO_RECEIVED, PLAYER_ALIVE, PLAYER_UNGHOST
 -- SavedVariables: trinketOff, trinketMenuOff, trinketTipOff, trinketLayouts, trinketSize,
 --   trinketCombatOnly, trinketVertical, gearOff, gearLayouts, gearSize, gearCombatOnly, gearVertical,
---   trinketBorder
+--   trinketBorder, trinketMenuSide
 --------------------------------------------------------------------------------
 local GEAR_SLOTS = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 16, 17, 18 } -- character sheet order
 local EQUIP_LOC_SLOTS = { -- slots each kind of item goes in
@@ -219,12 +221,20 @@ local function ShowMenu(b)
   for i = #list + 1, #menu.items do menu.items[i]:Hide() end
   local cols, rows = math.min(#list, MENU_COLS), math.ceil(#list / MENU_COLS)
   menu:SetSize(8 + cols * size + (cols - 1) * GAP, 8 + rows * size + (rows - 1) * GAP)
-  -- Above the slot on a row, beside it on a column, so it never covers the bar.
+  -- Above or below the slot on a row, beside it on a column, so it never
+  -- covers the bar.
   menu:ClearAllPoints()
+  local up = db.trinketMenuSide == "up"
   if db[b.bar.key .. "Vertical"] then
-    menu:SetPoint("TOPLEFT", b, "TOPRIGHT", 2, 4)
-  else
+    if up then
+      menu:SetPoint("TOPLEFT", b, "TOPRIGHT", 2, 4)
+    else
+      menu:SetPoint("TOPRIGHT", b, "TOPLEFT", -2, 4)
+    end
+  elseif up then
     menu:SetPoint("BOTTOMLEFT", b, "TOPLEFT", -4, 2)
+  else
+    menu:SetPoint("TOPLEFT", b, "BOTTOMLEFT", -4, -2)
   end
   menu.slot, menu.owner = b.slot, b
   menu:Show()
