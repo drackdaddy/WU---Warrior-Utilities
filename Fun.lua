@@ -6,8 +6,8 @@ local db = ns.db
 -- only, off until turned on)
 -- When you get an extra attack, from your sword talent, Hand of Justice,
 -- Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, it plays one of WU's
--- own sword sounds, sends one of that source's RP emotes (/emote) and counts
--- the proc. Sound and emote can each be switched off per source. Forever keeps
+-- own sword sounds, shows one of that source's RP emotes in your chat and
+-- counts the proc. Sound and emote can each be switched off per source. Forever keeps
 -- the combat log from addons, so two other things are watched:
 --   named procs   the proc shows up as a spell you cast
 --                 (UNIT_SPELLCAST_SUCCEEDED), and its name gives the source.
@@ -18,9 +18,10 @@ local db = ns.db
 --                 haste never brings a swing closer than 60% of a swing.
 -- One proc can show up both ways, and Ironfoe gives two attacks, so anything
 -- within SAME seconds of the last proc is that proc and does nothing more.
--- Emotes are chat everyone nearby sees, so at most one goes out every
--- funEmoteSec seconds (procs in between still sound and count), and none
--- while the game locks addon chat (boss fights and the like).
+-- The game won't let an addon send chat without a key press (a sent /emote is
+-- blocked), so emotes only show in your own chat frame, in the emote color,
+-- at most one every funEmoteSec seconds (procs in between still sound and
+-- count).
 -- The sounds (Assets\Fun) are synthesized by Tools\make_sword_sounds.py, so
 -- they are original and under WU's license. The game can't set one sound's
 -- volume, so each is there at every Volume level. Nothing is ever cast or
@@ -110,19 +111,19 @@ function ns.PlayFun()
   PlaySoundFile(FILES .. key .. "-" .. db.funVolume .. ".ogg", "SFX")
 end
 
--- Sends one of source's emotes unless emotes are off (all, or this source's),
--- one went out less than funEmoteSec seconds ago or the game locks addon chat.
+-- Shows one of source's emotes in the chat frame, as an emote looks there,
+-- unless emotes are off (all, or this source's) or one showed less than
+-- funEmoteSec seconds ago.
 local function Emote(source, now)
-  if db.funEmoteOff or db["fun" .. source .. "EmoteOff"] or now - lastEmote < db.funEmoteSec
-    or C_ChatInfo.InChatMessagingLockdown() then return end
+  if db.funEmoteOff or db["fun" .. source .. "EmoteOff"] or now - lastEmote < db.funEmoteSec then return end
   lastEmote = now
-  local list = EMOTES[source]
-  C_ChatInfo.SendChatMessage(list[math.random(#list)], "EMOTE")
+  local list, color = EMOTES[source], ChatTypeInfo.EMOTE
+  DEFAULT_CHAT_FRAME:AddMessage(UnitName("player") .. " " .. list[math.random(#list)], color.r, color.g, color.b)
 end
 
 -- An extra attack from source, unless it is part of the last proc: counts it,
 -- plays a sound (unless off for the source or within the quiet time) and
--- sends an emote (see Emote).
+-- shows an emote (see Emote).
 local function Proc(source)
   local now = GetTime()
   if now - lastProc < SAME then return end

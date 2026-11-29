@@ -235,7 +235,7 @@ Adapted from [SCT Mover](https://github.com/dbspringer/sct-mover) by KidMoxie (M
 
 Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`).
 
-- When you get an extra attack from your sword talent (Sword Specialization), Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, WU plays one of its own sword sounds (made for WU, not taken from the game), sends one of that source's four RP emotes and counts the proc.
+- When you get an extra attack from your sword talent (Sword Specialization), Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, WU plays one of its own sword sounds (made for WU, not taken from the game), shows one of that source's four RP emotes in your chat and counts the proc.
 - The game keeps the combat log from addons, so WU listens for the proc spells (matched by their English names) and for main-hand swings that come less than half a swing after the last one. An extra attack the game shows neither way isn't heard or counted. One proc plays one sound and counts once, even one that gives two attacks.
 - Nothing is ever cast or used for you.
 
@@ -253,10 +253,10 @@ Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`)
 
 | Setting | Notes |
 | --- | --- |
-| Send RP emotes | (default off). An /emote: players near you see it |
-| At most one emote every (seconds) | 10 to 120 (default 30). Procs in between still play their sound and count |
+| Show RP emotes | (default off). Shown in your chat in the emote color, after your name |
+| At most one emote every (seconds) | 0 to 120 (default 10). Procs in between still play their sound and count |
 
-No emote goes out while the game doesn't let addons chat (such as during some boss fights).
+Only you see the emotes: the game won't let an addon send chat without a key press, so WU doesn't send them.
 
 **Sources** sub-tab: a row for each of Sword Specialization, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe, Windfury Totem and Other extra attacks (an early swing the game doesn't name). Hover the **?** to read its four emotes. **Sound** and **Emote** switch each off for that source (default on). **Procs** counts how many times it has procced (kept per character), with the total under the list and **Reset counts**.
 

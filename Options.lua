@@ -1288,7 +1288,7 @@ function ns.BuildOptions()
   ------------------------------------------------------------------------------
   -- Fun tab (see Fun.lua), in three sub-tabs: Sword Sounds (the switch for all
   -- of Fun, the sound, volume, quiet time and a test), Emotes (the switch and
-  -- how often one may go out) and Sources (a row per source: a ? showing its
+  -- how often one may show) and Sources (a row per source: a ? showing its
   -- emotes, its Sound and Emote boxes and how many times it has procced).
   -- Off until the player turns it on; everything but the switch and Test is
   -- greyed out while it is off. Settings are read when a proc comes, so
@@ -1304,7 +1304,7 @@ function ns.BuildOptions()
     Begin(left)
     Heading("Fun")
     Text("When you get an extra attack, from your sword talent, Hand of Justice, Windfury and more: a sword sound,"
-      .. " an RP emote and a count. Set each source on " .. Key("Sources") .. ".")
+      .. " an RP emote in your chat and a count. Set each source on " .. Key("Sources") .. ".")
     OnOff("Turn on Fun", "funOff", Nothing)
     Heading("Sword sounds")
     Choice("Sound", "funSound", Nothing, Off)
@@ -1327,14 +1327,14 @@ function ns.BuildOptions()
 
     Begin(sub.emotes)
     Heading("RP emotes")
-    Text("Sends an emote when a source procs, one of four for each source (hover the " .. Key("?") .. " on "
-      .. Key("Sources") .. " to read them). It is an /emote, so players near you see it.")
+    Text("Shows an emote in your chat when a source procs, one of four for each source (hover the " .. Key("?")
+      .. " on " .. Key("Sources") .. " to read them).")
     local function EmoteOff() return db.funOff or db.funEmoteOff end
-    OnOff("Send RP emotes", "funEmoteOff", Nothing, Off)
-    Slider("At most one emote every (seconds)", "funEmoteSec", 10, 120, Nothing, EmoteOff)
+    OnOff("Show RP emotes", "funEmoteOff", Nothing, Off)
+    Slider("At most one emote every (seconds)", "funEmoteSec", 0, 120, Nothing, EmoteOff)
     Bullets({
+      "Only you see them: the game won't let addons send chat on their own.",
       "Procs in between still play their sound and count.",
-      "None go out while the game doesn't let addons chat, such as during some boss fights.",
     })
 
     -- Sources: a heading row, then one row per source. The Sound and Emote
