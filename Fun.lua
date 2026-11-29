@@ -1,9 +1,9 @@
-local _, ns = ...
+local addonName, ns = ...
 local db = ns.db
 
 --------------------------------------------------------------------------------
 -- Fun: sword sounds on extra attacks (warriors only, off until turned on)
--- Plays one of the game's own sword sounds when you get an extra attack: from
+-- Plays one of WU's own sword sounds when you get an extra attack: from
 -- your sword talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or
 -- Windfury Totem. Forever keeps the combat log from addons, so two other
 -- things are watched:
@@ -16,7 +16,10 @@ local db = ns.db
 --                 haste never brings a swing closer than 60% of a swing.
 -- One proc can show up both ways, and Ironfoe gives two attacks, so anything
 -- within SAME seconds of the last proc is that proc and plays nothing more.
--- It only plays a sound: nothing is ever cast or used.
+-- The sounds (Assets\Fun) are synthesized by Tools\make_sword_sounds.py, so
+-- they are original and under WU's license. The game can't set one sound's
+-- volume, so each is there at every Volume level. It only plays a sound:
+-- nothing is ever cast or used.
 -- Set up on the Fun tab (Sword Sounds and Sources sub-tabs).
 -- Events: UNIT_SPELLCAST_SUCCEEDED, PLAYER_SWING
 -- SavedVariables: funOff, funSound, funVolume, funQuiet, funSwordOff,
@@ -25,19 +28,14 @@ local db = ns.db
 --------------------------------------------------------------------------------
 local SAME = 0.6 -- seconds within which a second sign is the same proc
 
--- Sound choices (ns.LISTS.funSound): key, name and the game sound kits played
--- together. Each kit picks one of its recordings at random. Random picks any
--- of the others.
+local FILES = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Fun\\"
+
+-- Sound choices (ns.LISTS.funSound): key (Assets\Fun\<key>-<volume>.ogg) and
+-- name. Random picks any of the others.
 local SOUNDS = {
-  { "random", "Random" },
-  { "swing", "Swing and hit", { 235, 143 } },
-  { "heavy", "Heavy swing and hit", { 237, 129 } },
-  { "hit", "Sword hit", { 143 } },
-  { "crit", "Sword crit", { 144 } },
-  { "hit2h", "Two-hander hit", { 129 } },
-  { "crit2h", "Two-hander crit", { 130 } },
-  { "plate", "Sword on plate", { 147 } },
-  { "clash", "Sword clash", { 153 } },
+  { "random", "Random" }, { "swing", "Swing and hit" }, { "heavy", "Heavy swing and hit" },
+  { "double", "Double swing" }, { "slash", "Quick slash" }, { "hit", "Sword hit" }, { "crit", "Critical hit" },
+  { "clash", "Steel clash" }, { "plate", "Sword on plate" },
 }
 ns.LISTS.funSound = SOUNDS
 
@@ -57,16 +55,12 @@ local PROCS = {
 
 local lastProc, lastSound = 0, 0
 
--- Plays the chosen sound at the chosen volume; also the Test button.
+-- Plays the chosen sound at the chosen volume on the sound effects channel;
+-- also the Test button.
 function ns.PlayFun()
-  local pick
-  for _, s in ipairs(SOUNDS) do
-    if s[1] == db.funSound then pick = s end
-  end
-  if not pick[3] then pick = SOUNDS[math.random(2, #SOUNDS)] end
-  for _, kit in ipairs(pick[3]) do
-    C_Sound.PlaySoundWithOptions({ soundKitID = kit, volumeOverride = ns.VOLUME[db.funVolume] })
-  end
+  local key = db.funSound
+  if key == "random" then key = SOUNDS[math.random(2, #SOUNDS)][1] end
+  PlaySoundFile(FILES .. key .. "-" .. db.funVolume .. ".ogg", "SFX")
 end
 
 -- An extra attack from source: plays unless it is part of the last proc, the

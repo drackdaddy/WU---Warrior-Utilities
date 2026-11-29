@@ -235,7 +235,7 @@ Adapted from [SCT Mover](https://github.com/dbspringer/sct-mover) by KidMoxie (M
 
 Off until you turn it on. Set it up on the **Fun** tab (`/wu`).
 
-- When you get an extra attack, one of the game's own sword sounds plays: from your sword talent (Sword Specialization), Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem.
+- When you get an extra attack, one of WU's own sword sounds plays (made for WU, not taken from the game): from your sword talent (Sword Specialization), Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem.
 - The game keeps the combat log from addons, so WU listens for the proc spells (matched by their English names) and for main-hand swings that come less than half a swing after the last one. An extra attack the game shows neither way plays no sound. One proc plays one sound, even one that gives two attacks.
 - It only plays a sound: nothing is ever cast or used for you.
 
@@ -244,8 +244,8 @@ Off until you turn it on. Set it up on the **Fun** tab (`/wu`).
 | Setting | Notes |
 | --- | --- |
 | Sword sounds on extra attacks | (default off) |
-| Sound | Random (default), Swing and hit, Heavy swing and hit, Sword hit, Sword crit, Two-hander hit, Two-hander crit, Sword on plate, Sword clash |
-| Volume | High (default), Medium, Low |
+| Sound | Random (default), Swing and hit, Heavy swing and hit, Double swing, Quick slash, Sword hit, Critical hit, Steel clash, Sword on plate |
+| Volume | High (default), Medium, Low; on the game's Sound Effects channel, so its volume slider applies too |
 | Quiet time between sounds (seconds) | 0 to 5 (default 0) |
 | Test | Plays the chosen sound |
 
@@ -299,6 +299,8 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 | `Bindings.xml` | Key bindings for Use Trinket 1 and 2 |
 | `CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
 | `Fun.lua` | Sword sounds on extra attacks |
+| `Assets\Fun` | The sword sounds, at each Volume level |
+| `Tools\make_sword_sounds.py` | Builds the sword sounds (not loaded in game; needs Python with numpy and scipy, and ffmpeg) |
 | `Minimap.lua` | Minimap icon that opens the options |
 | `Options.lua` | Options window (including the CDM sub-tabs), slash commands |
 
@@ -314,6 +316,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 - The trinket bar, swap list, rotation and mount swap are adapted from Forever Trinket Menu by sk0lu, MIT license; see `LICENSE-ForeverTrinketMenu.txt`.
 - Combat text moving is adapted from SCT Mover by KidMoxie (Derek Springer), MIT license; see `LICENSE-SCTMover.txt`.
 - The range display is adapted from Good Range by Andrii Zolotarenko, MIT license; see `LICENSE-GoodRange.txt`. Its range-check item list comes from LibRangeCheck-3.0 (MIT).
+- The sword sounds in `Assets\Fun` are original, synthesized for WU by `Tools\make_sword_sounds.py` (no recordings or game audio), MIT license like the code.
 - The Changa Bold font in `Assets` is by The Changa Project Authors, SIL Open Font License 1.1; see `Assets/OFL-Changa.txt`.
 
 ## Disclaimer

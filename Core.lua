@@ -120,8 +120,6 @@ ns.LISTS.trinketBorder = {
 }
 ns.LISTS.trinketMenuSide = { { "up", "Above or right" }, { "down", "Below or left" } }
 ns.LISTS.funVolume = ns.LISTS.alertVolume
--- Volume for each ns.LISTS.alertVolume choice (audio alerts and sword sounds).
-ns.VOLUME = { high = 1, medium = 0.6, low = 0.3 }
 ns.LISTS.mountSlot = { { 13, "Trinket 1" }, { 14, "Trinket 2" } }
 ns.LISTS.optTheme = { { "std", "Standard" }, { "arms", "Arms" }, { "fury", "Fury" }, { "prot", "Protection" } }
 ns.LISTS.cdLook = { { "normal", "Normal" }, { "grey", "Greyed out" }, { "faded", "Faded" }, { "hidden", "Hidden" } }
