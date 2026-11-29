@@ -1318,7 +1318,8 @@ function ns.BuildOptions()
     Begin(right)
     Heading("How it works")
     Bullets({
-      "Swings, hits and clashes made for WU, not taken from the game. " .. Key("Random") .. " picks a different one each time.",
+      "Sword and lightsaber sounds made for WU, not taken from the game or any film. " .. Key("Random sword")
+        .. " and " .. Key("Random lightsaber") .. " pick a different one each time.",
       "The game keeps the combat log from addons, so WU listens for proc spells and for swings that come early."
         .. " An extra attack the game shows neither way isn't heard or counted.",
       "One proc plays one sound, even one that gives two attacks.",

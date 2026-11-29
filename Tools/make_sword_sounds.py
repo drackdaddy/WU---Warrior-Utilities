@@ -1,7 +1,8 @@
-"""Builds the Fun tab's sword sounds (Assets/Fun/*.ogg) from scratch.
+"""Builds the Fun tab's sword and lightsaber sounds (Assets/Fun/*.ogg) from
+scratch.
 
 Every sound is synthesized here from filtered noise and tone partials: no
-recordings or game audio are used, so the sounds are original and covered by
+recordings, film or game audio are used, so the sounds are original and covered by
 WU's MIT license. The random seed is fixed, so a rerun gives the same sounds.
 The game can't set one sound's volume, so each is written at the three levels
 of the Volume setting (high, medium, low).
@@ -97,6 +98,60 @@ BLADE = [(1.0, 1.0), (2.41, 0.55), (3.93, 0.35), (5.62, 0.2), (7.88, 0.1)]
 PLATE = [(1.0, 1.0), (1.47, 0.7), (2.09, 0.45), (2.96, 0.25)]
 
 
+def saber(length, f0, curve, bend=0.25, growl=0.0):
+    """An energy blade: a buzzing hum (a sawtooth with a detuned twin and a
+    rough edge) whose pitch and loudness follow curve (0 to 1 over length),
+    as the blade sweeps past, with a hiss on top as it moves fastest. growl
+    adds a slow flutter for a heavier blade."""
+    t = seconds(length)
+    c = curve(t / length)
+    f = f0 * (1 + bend * c)
+    phase = 2 * np.pi * np.cumsum(f) / RATE
+    tone = sum(np.sin(k * phase) / k for k in range(1, 12))
+    tone += 0.6 * sum(np.sin(k * phase * 1.012) / k for k in range(1, 8))
+    tone += 0.25 * np.sign(np.sin(phase * 2))  # the rough edge
+    tone = band(tone, 70, 5000)
+    if growl:
+        tone *= 1 + growl * np.sin(2 * np.pi * 28 * t)
+    hiss = band(rng.standard_normal(len(t)), 2500, 7000) * c ** 2
+    out = tone * (0.25 + 0.75 * c) + hiss * 0.8
+    edge = int(0.03 * RATE)
+    out[:edge] *= np.linspace(0, 1, edge)
+    return out
+
+
+def bump(peak, width):
+    """A curve that swells to 1 at peak and back down."""
+    return lambda x: np.exp(-((x - peak) / width) ** 2)
+
+
+def crackle(length, density):
+    """Sparks where two blades meet: a bright burst, then scattered pops."""
+    t = seconds(length)
+    burst = band(rng.standard_normal(len(t)), 900, 9000) * np.exp(-t / 0.05)
+    pops = np.zeros(len(t))
+    for i in rng.choice(len(t), int(density * length), replace=False):
+        pops[i] = rng.uniform(-1, 1)
+    pops = band(pops, 1500, 8000) * 40 * np.exp(-t / 0.18)
+    return burst * 2 + pops
+
+
+def sabers():
+    def spin(x):
+        return 0.5 + 0.5 * np.sin(2 * np.pi * 3 * x - np.pi / 2) * np.exp(-((x - 0.5) / 0.45) ** 2)
+
+    def double(x):
+        return np.maximum(bump(0.28, 0.12)(x), bump(0.68, 0.12)(x))
+
+    return {
+        "saber1": mix(0.7, (saber(0.7, 96, bump(0.45, 0.18)), 0, 1)),  # swing
+        "saber2": mix(0.9, (saber(0.9, 92, bump(0.3, 0.2), 0.15), 0, 0.7), (crackle(0.6, 400), 0.22, 0.7)),  # clash
+        "saber3": mix(0.9, (saber(0.9, 100, double, 0.3), 0, 1)),  # double swing
+        "saber4": mix(1.1, (saber(1.1, 104, spin, 0.2), 0, 1)),  # spin
+        "saber5": mix(0.9, (saber(0.9, 70, bump(0.5, 0.22), 0.3, growl=0.35), 0, 1)),  # heavy growl
+    }
+
+
 def sounds():
     cut = impact(0.25, 110, 2500)
     return {
@@ -117,7 +172,7 @@ def sounds():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, x in sounds().items():
+    for name, x in {**sounds(), **sabers()}.items():
         x = x / np.max(np.abs(x)) * 0.89  # peak at -1 dB
         for level, gain in LEVELS.items():
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:

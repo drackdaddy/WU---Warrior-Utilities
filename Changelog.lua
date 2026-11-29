@@ -12,7 +12,7 @@ local _, ns = ...
 ns.CHANGELOG = {
   { version = "3.13.0", date = "2026-11-29",
     added = {
-      "A Fun tab, off until you turn it on: when your sword talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem gives you an extra attack, it plays one of WU's own sword sounds (made for WU, not taken from the game), shows one of that source's four RP emotes in your chat (only you see it) and counts the proc. Sword Sounds picks the sound (or Random), volume and a quiet time, with a Test button; Emotes turns emotes on (off by default) and sets how often one may show (default once every 10 seconds); Sources has each source's Sound and Emote boxes, a ? to read its emotes, its proc count, the total and Reset counts.",
+      "A Fun tab, off until you turn it on: when your sword talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem gives you an extra attack, it plays one of WU's own sword or lightsaber sounds (made for WU, not taken from the game or any film; Random lightsaber picks one of five), shows one of that source's four RP emotes in your chat (only you see it) and counts the proc. Sword Sounds picks the sound (or Random), volume and a quiet time, with a Test button; Emotes turns emotes on (off by default) and sets how often one may show (default once every 10 seconds); Sources has each source's Sound and Emote boxes, a ? to read its emotes, its proc count, the total and Reset counts.",
     },
   },
   { version = "3.12.2", date = "2026-11-29",

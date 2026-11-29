@@ -6,7 +6,7 @@ local db = ns.db
 -- only, off until turned on)
 -- When you get an extra attack, from your sword talent, Hand of Justice,
 -- Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, it plays one of WU's
--- own sword sounds, shows one of that source's RP emotes in your chat and
+-- own sword (or lightsaber) sounds, shows one of that source's RP emotes in your chat and
 -- counts the proc. Sound and emote can each be switched off per source. Forever keeps
 -- the combat log from addons, so two other things are watched:
 --   named procs   the proc shows up as a spell you cast
@@ -22,8 +22,8 @@ local db = ns.db
 -- blocked), so emotes only show in your own chat frame, in the emote color,
 -- at most one every funEmoteSec seconds (procs in between still sound and
 -- count).
--- The sounds (Assets\Fun) are synthesized by Tools\make_sword_sounds.py, so
--- they are original and under WU's license. The game can't set one sound's
+-- The sword and lightsaber sounds (Assets\Fun) are synthesized by
+-- Tools\make_sword_sounds.py, so they are original and under WU's license. The game can't set one sound's
 -- volume, so each is there at every Volume level. Nothing is ever cast or
 -- used for the player.
 -- Set up on the Fun tab (Sword Sounds, Emotes and Sources sub-tabs).
@@ -35,11 +35,14 @@ local db = ns.db
 local SAME = 0.6 -- seconds within which a second sign is the same proc
 
 local FILES = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Fun\\"
+local SABERS = 5 -- lightsaber sounds, Assets\Fun\saber<n>-<volume>.ogg
 
 -- Sound choices (ns.LISTS.funSound): key (Assets\Fun\<key>-<volume>.ogg) and
--- name. Random picks any of the others.
+-- name. Random sword picks any of the sword sounds after the first two;
+-- Random lightsaber picks one of the SABERS lightsaber sounds.
 local SOUNDS = {
-  { "random", "Random" }, { "swing", "Swing and hit" }, { "heavy", "Heavy swing and hit" },
+  { "random", "Random sword" }, { "saber", "Random lightsaber" },
+  { "swing", "Swing and hit" }, { "heavy", "Heavy swing and hit" },
   { "double", "Double swing" }, { "slash", "Quick slash" }, { "hit", "Sword hit" }, { "crit", "Critical hit" },
   { "clash", "Steel clash" }, { "plate", "Sword on plate" },
 }
@@ -107,7 +110,11 @@ local lastProc, lastSound, lastEmote = 0, 0, -math.huge
 -- also the Test button.
 function ns.PlayFun()
   local key = db.funSound
-  if key == "random" then key = SOUNDS[math.random(2, #SOUNDS)][1] end
+  if key == "random" then
+    key = SOUNDS[math.random(3, #SOUNDS)][1]
+  elseif key == "saber" then
+    key = "saber" .. math.random(SABERS)
+  end
   PlaySoundFile(FILES .. key .. "-" .. db.funVolume .. ".ogg", "SFX")
 end
 
