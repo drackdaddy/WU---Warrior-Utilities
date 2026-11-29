@@ -235,7 +235,7 @@ Adapted from [SCT Mover](https://github.com/dbspringer/sct-mover) by KidMoxie (M
 
 Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`).
 
-- When you get an extra attack from your sword talent (Sword Specialization), Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, WU plays one of its own sword or lightsaber sounds (made for WU, not taken from the game or any film), shows one of that source's four RP emotes in your chat and counts the proc.
+- When you get an extra attack from your sword talent (Sword Specialization), Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, WU plays one of its own sword or swing sounds (made for WU, not taken from the game or any film), shows one of that source's four RP emotes in your chat and counts the proc.
 - The game keeps the combat log from addons, so WU listens for the proc spells (matched by their English names) and for main-hand swings that come less than half a swing after the last one. An extra attack the game shows neither way isn't heard or counted. One proc plays one sound and counts once, even one that gives two attacks.
 - Nothing is ever cast or used for you.
 
@@ -244,7 +244,7 @@ Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`)
 | Setting | Notes |
 | --- | --- |
 | Turn on Fun | Sounds, emotes and the counter (default off) |
-| Sound | Random sword (default), Random lightsaber (one of five: swing, clash, double swing, spin, heavy growl), Swing and hit, Heavy swing and hit, Double swing, Quick slash, Sword hit, Critical hit, Steel clash, Sword on plate |
+| Sound | Random sword (default), Random swing (one of five humming energy-blade swings: a fast pass, a spinning throw, two passes, a heavy slow pass and a quick flick), Swing and hit, Heavy swing and hit, Double swing, Quick slash, Sword hit, Critical hit, Steel clash, Sword on plate |
 | Volume | High (default), Medium, Low; on the game's Sound Effects channel, so its volume slider applies too |
 | Quiet time between sounds (seconds) | 0 to 5 (default 0) |
 | Test | Plays the chosen sound |
@@ -308,8 +308,8 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 | `Bindings.xml` | Key bindings for Use Trinket 1 and 2 |
 | `CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
 | `Fun.lua` | Sword sounds, RP emotes and proc counter on extra attacks |
-| `Assets\Fun` | The sword and lightsaber sounds, at each Volume level |
-| `Tools\make_sword_sounds.py` | Builds the sword and lightsaber sounds (not loaded in game; needs Python with numpy and scipy, and ffmpeg) |
+| `Assets\Fun` | The sword and swing sounds, at each Volume level |
+| `Tools\make_sword_sounds.py` | Builds the sword and swing sounds (not loaded in game; needs Python with numpy and scipy, and ffmpeg) |
 | `Minimap.lua` | Minimap icon that opens the options |
 | `Options.lua` | Options window (including the CDM sub-tabs), slash commands |
 
@@ -325,7 +325,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 - The trinket bar, swap list, rotation and mount swap are adapted from Forever Trinket Menu by sk0lu, MIT license; see `LICENSE-ForeverTrinketMenu.txt`.
 - Combat text moving is adapted from SCT Mover by KidMoxie (Derek Springer), MIT license; see `LICENSE-SCTMover.txt`.
 - The range display is adapted from Good Range by Andrii Zolotarenko, MIT license; see `LICENSE-GoodRange.txt`. Its range-check item list comes from LibRangeCheck-3.0 (MIT).
-- The sword and lightsaber sounds in `Assets\Fun` are original, synthesized for WU by `Tools\make_sword_sounds.py` (no recordings, film or game audio), MIT license like the code.
+- The sword and swing sounds in `Assets\Fun` are original, synthesized for WU by `Tools\make_sword_sounds.py` (no recordings, film or game audio), MIT license like the code.
 - The Changa Bold font in `Assets` is by The Changa Project Authors, SIL Open Font License 1.1; see `Assets/OFL-Changa.txt`.
 
 ## Disclaimer

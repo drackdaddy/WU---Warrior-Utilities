@@ -1,5 +1,5 @@
-"""Builds the Fun tab's sword and lightsaber sounds (Assets/Fun/*.ogg) from
-scratch.
+"""Builds the Fun tab's sword and energy-blade swing sounds (Assets/Fun/*.ogg)
+from scratch.
 
 Every sound is synthesized here from filtered noise and tone partials: no
 recordings, film or game audio are used, so the sounds are original and covered by
@@ -98,57 +98,49 @@ BLADE = [(1.0, 1.0), (2.41, 0.55), (3.93, 0.35), (5.62, 0.2), (7.88, 0.1)]
 PLATE = [(1.0, 1.0), (1.47, 0.7), (2.09, 0.45), (2.96, 0.25)]
 
 
-def saber(length, f0, curve, bend=0.25, growl=0.0):
-    """An energy blade: a buzzing hum (a sawtooth with a detuned twin and a
-    rough edge) whose pitch and loudness follow curve (0 to 1 over length),
-    as the blade sweeps past, with a hiss on top as it moves fastest. growl
-    adds a slow flutter for a heavier blade."""
+def hum(length, f0, curve, bend=0.12):
+    """An energy blade swung past: a low buzzing hum (a sawtooth with a slightly
+    detuned twin, so it shimmers) that gets louder and brighter as curve (0 to
+    1 over length) rises, and bends in pitch as the blade comes in and goes
+    away again (up while curve rises, down while it falls). Most of its energy
+    stays under 1 kHz, with only a faint hiss on top."""
     t = seconds(length)
     c = curve(t / length)
-    f = f0 * (1 + bend * c)
+    slope = np.gradient(c) * RATE * length / 6  # about -1 to 1
+    f = f0 * (1 + bend * np.clip(slope, -1, 1) + 0.02 * np.sin(2 * np.pi * 7 * t))
     phase = 2 * np.pi * np.cumsum(f) / RATE
-    tone = sum(np.sin(k * phase) / k for k in range(1, 12))
-    tone += 0.6 * sum(np.sin(k * phase * 1.012) / k for k in range(1, 8))
-    tone += 0.25 * np.sign(np.sin(phase * 2))  # the rough edge
-    tone = band(tone, 70, 5000)
-    if growl:
-        tone *= 1 + growl * np.sin(2 * np.pi * 28 * t)
-    hiss = band(rng.standard_normal(len(t)), 2500, 7000) * c ** 2
-    out = tone * (0.25 + 0.75 * c) + hiss * 0.8
-    edge = int(0.03 * RATE)
-    out[:edge] *= np.linspace(0, 1, edge)
+    tone = sum(np.sin(k * phase) / k ** 1.1 for k in range(1, 20))
+    tone += 0.7 * sum(np.sin(k * phase * 1.015) / k ** 1.1 for k in range(1, 14))
+    dark, bright = lowpass(tone, 900), lowpass(tone, 3200)
+    hiss = band(rng.standard_normal(len(t)), 1500, 5000) * 0.1
+    out = (dark * (1 - c) + bright * c) * (0.06 + 0.94 * c) + hiss * c ** 2
+    # Driving it into a soft limit thickens the buzz and evens the peaks, so
+    # it sounds full rather than spiky.
+    out = np.tanh(2.5 * out / np.max(np.abs(out)))
+    edge = int(0.12 * len(t))
+    fade = np.sin(np.linspace(0, np.pi / 2, edge)) ** 2
+    out[:edge] *= fade
+    out[-edge:] *= fade[::-1]
     return out
 
 
-def bump(peak, width):
-    """A curve that swells to 1 at peak and back down."""
-    return lambda x: np.exp(-((x - peak) / width) ** 2)
+def lobes(*peaks, width=0.1):
+    """A curve that swells to 1 at each peak (fractions of the length), rising
+    in and dying away at the ends."""
+    def curve(x):
+        y = np.max([np.exp(-((x - p) / width) ** 2) for p in peaks], axis=0)
+        inside = np.clip(np.minimum(x - peaks[0] + 2 * width, peaks[-1] + 2 * width - x) / (2 * width), 0, 1)
+        return np.maximum(y, 0.55 * inside * (len(peaks) > 1))
+    return curve
 
 
-def crackle(length, density):
-    """Sparks where two blades meet: a bright burst, then scattered pops."""
-    t = seconds(length)
-    burst = band(rng.standard_normal(len(t)), 900, 9000) * np.exp(-t / 0.05)
-    pops = np.zeros(len(t))
-    for i in rng.choice(len(t), int(density * length), replace=False):
-        pops[i] = rng.uniform(-1, 1)
-    pops = band(pops, 1500, 8000) * 40 * np.exp(-t / 0.18)
-    return burst * 2 + pops
-
-
-def sabers():
-    def spin(x):
-        return 0.5 + 0.5 * np.sin(2 * np.pi * 3 * x - np.pi / 2) * np.exp(-((x - 0.5) / 0.45) ** 2)
-
-    def double(x):
-        return np.maximum(bump(0.28, 0.12)(x), bump(0.68, 0.12)(x))
-
+def swings():
     return {
-        "saber1": mix(0.7, (saber(0.7, 96, bump(0.45, 0.18)), 0, 1)),  # swing
-        "saber2": mix(0.9, (saber(0.9, 92, bump(0.3, 0.2), 0.15), 0, 0.7), (crackle(0.6, 400), 0.22, 0.7)),  # clash
-        "saber3": mix(0.9, (saber(0.9, 100, double, 0.3), 0, 1)),  # double swing
-        "saber4": mix(1.1, (saber(1.1, 104, spin, 0.2), 0, 1)),  # spin
-        "saber5": mix(0.9, (saber(0.9, 70, bump(0.5, 0.22), 0.3, growl=0.35), 0, 1)),  # heavy growl
+        "swing1": mix(0.6, (hum(0.6, 118, lobes(0.45, width=0.16)), 0, 1)),  # one fast pass
+        "swing2": mix(1.0, (hum(1.0, 115, lobes(0.3, 0.52, 0.72, width=0.09)), 0, 1)),  # thrown, spinning
+        "swing3": mix(0.8, (hum(0.8, 120, lobes(0.33, 0.68, width=0.11)), 0, 1)),  # two passes
+        "swing4": mix(0.9, (hum(0.9, 88, lobes(0.5, width=0.2), 0.16), 0, 1)),  # heavy, slow pass
+        "swing5": mix(0.45, (hum(0.45, 132, lobes(0.5, width=0.14), 0.18), 0, 1)),  # quick flick
     }
 
 
@@ -156,7 +148,7 @@ def sounds():
     cut = impact(0.25, 110, 2500)
     return {
         "slash": mix(0.4, (swing(0.35, 700, 2600), 0, 1)),
-        "swing": mix(0.6, (swing(0.32, 600, 2400), 0, 1), (cut, 0.24, 1.1), (ring(0.35, 1650, BLADE, 0.12), 0.24, 0.12)),
+        "swinghit": mix(0.6, (swing(0.32, 600, 2400), 0, 1), (cut, 0.24, 1.1), (ring(0.35, 1650, BLADE, 0.12), 0.24, 0.12)),
         "heavy": mix(0.8, (swing(0.5, 320, 1500, 0.6), 0, 1.1), (impact(0.3, 75, 1600), 0.38, 1.3),
                      (ring(0.4, 1100, BLADE, 0.15), 0.38, 0.12)),
         "hit": mix(0.45, (impact(0.3, 120, 3000), 0, 1), (ring(0.4, 1800, BLADE, 0.1), 0, 0.15)),
@@ -172,7 +164,7 @@ def sounds():
 
 def main():
     os.makedirs(OUT, exist_ok=True)
-    for name, x in {**sounds(), **sabers()}.items():
+    for name, x in {**sounds(), **swings()}.items():
         x = x / np.max(np.abs(x)) * 0.89  # peak at -1 dB
         for level, gain in LEVELS.items():
             with tempfile.NamedTemporaryFile(suffix=".wav", delete=False) as f:
