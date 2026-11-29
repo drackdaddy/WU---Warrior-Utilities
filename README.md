@@ -231,25 +231,34 @@ Adapted from [SCT Mover](https://github.com/dbspringer/sct-mover) by KidMoxie (M
 - **Self text**: the numbers near your character (damage you take, heals you get). **Show above other UI elements** draws them on top. The **Horizontal** and **Vertical** sliders move them, or click **Move** for a box with sample text where they start: drag it, then **Done**. **Reset position** puts them back. Not in combat. Greyed out while self text is off in the game's options.
 - In Forever, an addon that writes to the game's combat text frame breaks it (the amounts are secret values), so WU only moves it with an animation, and draws the sample text itself.
 
-## Fun: sword sounds (warriors only)
+## Fun: sword sounds, RP emotes and proc counter (warriors only)
 
-Off until you turn it on. Set it up on the **Fun** tab (`/wu`).
+Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`).
 
-- When you get an extra attack, one of WU's own sword sounds plays (made for WU, not taken from the game): from your sword talent (Sword Specialization), Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem.
-- The game keeps the combat log from addons, so WU listens for the proc spells (matched by their English names) and for main-hand swings that come less than half a swing after the last one. An extra attack the game shows neither way plays no sound. One proc plays one sound, even one that gives two attacks.
-- It only plays a sound: nothing is ever cast or used for you.
+- When you get an extra attack from your sword talent (Sword Specialization), Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, WU plays one of its own sword sounds (made for WU, not taken from the game), sends one of that source's four RP emotes and counts the proc.
+- The game keeps the combat log from addons, so WU listens for the proc spells (matched by their English names) and for main-hand swings that come less than half a swing after the last one. An extra attack the game shows neither way isn't heard or counted. One proc plays one sound and counts once, even one that gives two attacks.
+- Nothing is ever cast or used for you.
 
 **Sword Sounds** sub-tab:
 
 | Setting | Notes |
 | --- | --- |
-| Sword sounds on extra attacks | (default off) |
+| Turn on Fun | Sounds, emotes and the counter (default off) |
 | Sound | Random (default), Swing and hit, Heavy swing and hit, Double swing, Quick slash, Sword hit, Critical hit, Steel clash, Sword on plate |
 | Volume | High (default), Medium, Low; on the game's Sound Effects channel, so its volume slider applies too |
 | Quiet time between sounds (seconds) | 0 to 5 (default 0) |
 | Test | Plays the chosen sound |
 
-**Sources** sub-tab: Sword Specialization (talent), Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe, Windfury Totem and Other extra attacks (an early swing the game doesn't name), each on or off (default all on).
+**Emotes** sub-tab:
+
+| Setting | Notes |
+| --- | --- |
+| Send RP emotes | (default off). An /emote: players near you see it |
+| At most one emote every (seconds) | 10 to 120 (default 30). Procs in between still play their sound and count |
+
+No emote goes out while the game doesn't let addons chat (such as during some boss fights).
+
+**Sources** sub-tab: a row for each of Sword Specialization, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe, Windfury Totem and Other extra attacks (an early swing the game doesn't name). Hover the **?** to read its four emotes. **Sound** and **Emote** switch each off for that source (default on). **Procs** counts how many times it has procced (kept per character), with the total under the list and **Reset counts**.
 
 ## Options
 
@@ -263,7 +272,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 - **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
 - **Combat Text** (warriors only) — moving the game's combat text, on the **Mover** sub-tab
 - **Trinket** (warriors only) — the trinket and usable gear bars, rotation and mount swap
-- **Fun** (warriors only) — sword sounds on extra attacks, on the **Sword Sounds** and **Sources** sub-tabs (off by default)
+- **Fun** (warriors only) — sword sounds, RP emotes and a proc counter on extra attacks, on the **Sword Sounds**, **Emotes** and **Sources** sub-tabs (off by default)
 - **CDM** (warriors only) — each stance's cooldown bar on **Stances**, the Battle Shout timer and its alert on **Battle Shout**, the debuff tracker and debuff alerts on **Debuffs**, the custom bar on **Custom**, and the cooldown icons' look on **Appearance**
 
 ## Slash commands
@@ -298,7 +307,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 | `TrinketAuto.lua` | Trinket rotation and mount swap (from Forever Trinket Menu) |
 | `Bindings.xml` | Key bindings for Use Trinket 1 and 2 |
 | `CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
-| `Fun.lua` | Sword sounds on extra attacks |
+| `Fun.lua` | Sword sounds, RP emotes and proc counter on extra attacks |
 | `Assets\Fun` | The sword sounds, at each Volume level |
 | `Tools\make_sword_sounds.py` | Builds the sword sounds (not loaded in game; needs Python with numpy and scipy, and ffmpeg) |
 | `Minimap.lua` | Minimap icon that opens the options |

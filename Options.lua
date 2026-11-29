@@ -10,8 +10,9 @@ local db = ns.db
 -- timer), Debuffs (the debuff tracker), Custom (the custom cooldown bar) and
 -- Appearance (the look the cooldown bars share) sub-tabs, and a Trinket tab
 -- (the trinket and gear bars, rotation and mount swap), a Combat Text tab
--- (moving the game's combat text) and a Fun tab (sword sounds on extra
--- attacks, with Sword Sounds and Sources sub-tabs). The page is its own window, opened and
+-- (moving the game's combat text) and a Fun tab (sword sounds, RP emotes and
+-- a proc counter on extra attacks, with Sword Sounds, Emotes and Sources
+-- sub-tabs). The page is its own window, opened and
 -- closed with /wu or the minimap icon, so it opens in combat too (Blizzard's
 -- Settings panel won't). Drag it to move it; Escape or the X closes it. A
 -- sidebar on the left picks the tab, with each tab's sub-tabs listed under it.
@@ -39,8 +40,8 @@ local db = ns.db
 --   customOff, customList, glowStyle, glowColor, glowSpeed, glowSize,
 --   glowOocOff, cdLook, trinketOff, trinketMenuOff, trinketTipOff, gearOff, trinketQueue,
 --   rotate13Off, rotate14Off, mountSwapOff, mountSlot, trinketBorder, trinketMenuSide, ctRaised,
---   ctX, ctY, funOff, funSound, funVolume, funQuiet, funSwordOff, funJusticeOff,
---   funIronfoeOff, funThrashOff, funFlurryOff, funWindfuryOff, funOtherOff
+--   ctX, ctY, funOff, funSound, funVolume, funQuiet, funEmoteOff, funEmoteSec,
+--   funCounts, fun<source>SoundOff, fun<source>EmoteOff
 --------------------------------------------------------------------------------
 local WIDTH, HEIGHT, NAV_W, HEAD_H = 840, 640, 150, 40
 local WHITE = "Interface\\Buttons\\WHITE8X8"
@@ -1285,24 +1286,27 @@ function ns.BuildOptions()
   end
 
   ------------------------------------------------------------------------------
-  -- Fun tab (see Fun.lua), in two sub-tabs: Sword Sounds (the switch, the
-  -- sound, volume, quiet time and a test) and Sources (which extra attacks
-  -- play). Off until the player turns it on; everything but the switch and
-  -- Test is greyed out while it is off. Settings are read when a sound plays,
-  -- so nothing needs applying. Warriors only (see Tabs).
+  -- Fun tab (see Fun.lua), in three sub-tabs: Sword Sounds (the switch for all
+  -- of Fun, the sound, volume, quiet time and a test), Emotes (the switch and
+  -- how often one may go out) and Sources (a row per source: a ? showing its
+  -- emotes, its Sound and Emote boxes and how many times it has procced).
+  -- Off until the player turns it on; everything but the switch and Test is
+  -- greyed out while it is off. Settings are read when a proc comes, so
+  -- nothing needs applying. Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.fun then
-    local list = { { "sounds", "Sword Sounds" }, { "sources", "Sources" } }
+    local list = { { "sounds", "Sword Sounds" }, { "emotes", "Emotes" }, { "sources", "Sources" } }
     local sub, ShowSub = Tabs(pages.fun, list, 0, 0, 0, 0)
     subs.fun = { list = list, show = ShowSub }
     local function Off() return db.funOff end
 
     local left, right = Columns(sub.sounds)
     Begin(left)
+    Heading("Fun")
+    Text("When you get an extra attack, from your sword talent, Hand of Justice, Windfury and more: a sword sound,"
+      .. " an RP emote and a count. Set each source on " .. Key("Sources") .. ".")
+    OnOff("Turn on Fun", "funOff", Nothing)
     Heading("Sword sounds")
-    Text("Plays a sword sound when you get an extra attack, from your sword talent, Hand of Justice, Windfury"
-      .. " and more. Pick which on " .. Key("Sources") .. ".")
-    OnOff("Sword sounds on extra attacks", "funOff", Nothing)
     Choice("Sound", "funSound", Nothing, Off)
     Choice("Volume", "funVolume", Nothing, Off)
     Slider("Quiet time between sounds (seconds)", "funQuiet", 0, 5, Nothing, Off)
@@ -1316,16 +1320,108 @@ function ns.BuildOptions()
     Bullets({
       "Swings, hits and clashes made for WU, not taken from the game. " .. Key("Random") .. " picks a different one each time.",
       "The game keeps the combat log from addons, so WU listens for proc spells and for swings that come early."
-        .. " An extra attack the game shows neither way plays no sound.",
+        .. " An extra attack the game shows neither way isn't heard or counted.",
       "One proc plays one sound, even one that gives two attacks.",
-      "Off until you turn it on. It only plays a sound: nothing is cast or used for you.",
+      "Off until you turn it on. Nothing is cast or used for you.",
     })
 
+    Begin(sub.emotes)
+    Heading("RP emotes")
+    Text("Sends an emote when a source procs, one of four for each source (hover the " .. Key("?") .. " on "
+      .. Key("Sources") .. " to read them). It is an /emote, so players near you see it.")
+    local function EmoteOff() return db.funOff or db.funEmoteOff end
+    OnOff("Send RP emotes", "funEmoteOff", Nothing, Off)
+    Slider("At most one emote every (seconds)", "funEmoteSec", 10, 120, Nothing, EmoteOff)
+    Bullets({
+      "Procs in between still play their sound and count.",
+      "None go out while the game doesn't let addons chat, such as during some boss fights.",
+    })
+
+    -- Sources: a heading row, then one row per source. The Sound and Emote
+    -- boxes are columns, so their labels are the headings; each box gets an
+    -- empty label for RefreshControls to grey.
     Begin(sub.sources)
     Heading("Sources")
-    Text("Which extra attacks play a sound. " .. Key("Other extra attacks") .. " is a swing that comes early when the game"
-      .. " doesn't say what gave it.")
-    for _, s in ipairs(ns.FUN_SOURCES) do OnOff(s[2], "fun" .. s[1] .. "Off", Nothing, Off) end
+    Text(Key("Other extra attacks") .. " is a swing that comes early when the game doesn't say what gave it.")
+    local SOUND_X, EMOTE_X, COUNT_X = 236, 296, 356
+    local function Row()
+      local row = CreateFrame("Frame", nil, page)
+      row:SetHeight(26)
+      Place(row, 2, 0, true)
+      return row
+    end
+    local function Cell(row, x, text, font)
+      local fs = row:CreateFontString(nil, "OVERLAY", font or "GameFontHighlight")
+      fs:SetPoint("LEFT", x, 0)
+      fs:SetText(text)
+      return fs
+    end
+    local headings = Row()
+    for _, h in ipairs({ { SOUND_X - 4, "Sound" }, { EMOTE_X - 4, "Emote" }, { COUNT_X, "Procs" } }) do
+      local fs = Cell(headings, h[1], h[2], "GameFontNormal")
+      Paint(function(t) fs:SetTextColor(RGB(t.accent)) end)
+    end
+    local function Box(row, x, key)
+      local cb = CreateFrame("CheckButton", nil, row, "UICheckButtonTemplate")
+      cb:SetSize(26, 26)
+      cb:SetPoint("LEFT", x, 0)
+      cb.label, cb.disabled = cb:CreateFontString(), Off
+      function cb:Draw() self:SetChecked(not db[key]) end
+      cb:SetScript("OnClick", function(self)
+        db[key] = not self:GetChecked()
+        RefreshControls()
+      end)
+      cb:SetScript("OnShow", RefreshControls)
+      controls[#controls + 1] = cb
+    end
+    local counts = {}
+    for _, s in ipairs(ns.FUN_SOURCES) do
+      local key, name, emotes = s[1], s[2], s[3]
+      local row = Row()
+      local label = Cell(row, 4, name)
+      -- Hovering the ? lists the source's emotes as they would show in chat.
+      local help = CreateFrame("Button", nil, row)
+      help:SetSize(18, 18)
+      help:SetPoint("LEFT", label, "RIGHT", 6, 0)
+      help:SetNormalFontObject("GameFontNormalLarge")
+      help:SetText("?")
+      help:SetHighlightTexture("Interface\\Buttons\\UI-Common-MouseHilight", "ADD")
+      help:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
+        GameTooltip:SetText(name .. " emotes")
+        for _, e in ipairs(emotes) do GameTooltip:AddLine(UnitName("player") .. " " .. e, 1, 0.5, 0.25, true) end
+        GameTooltip:AddLine("One is picked at random each time.", 0.8, 0.8, 0.8, true)
+        GameTooltip:Show()
+      end)
+      help:SetScript("OnLeave", GameTooltip_Hide)
+      Box(row, SOUND_X, "fun" .. key .. "SoundOff")
+      Box(row, EMOTE_X, "fun" .. key .. "EmoteOff")
+      counts[key] = Cell(row, COUNT_X, "")
+    end
+    local total = Text("")
+    -- Draws the counts and the total; also called by Fun.lua on each proc.
+    local watch = CreateFrame("Frame", nil, page)
+    function watch:Draw()
+      local sum = 0
+      for key, fs in pairs(counts) do
+        local n = db.funCounts[key] or 0
+        fs:SetText(n)
+        sum = sum + n
+      end
+      total:SetText("Total procs: " .. Key(sum))
+    end
+    function watch:SetEnabled() end
+    watch.label = watch:CreateFontString()
+    controls[#controls + 1] = watch
+    ns.RefreshFunCounts = function() if total:IsVisible() then watch:Draw() end end
+    local reset = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+    reset:SetSize(110, 22)
+    reset:SetText("Reset counts")
+    reset:SetScript("OnClick", function()
+      wipe(db.funCounts)
+      RefreshControls()
+    end)
+    Place(reset, 8, 4)
     ShowSub("sounds")
   end
 

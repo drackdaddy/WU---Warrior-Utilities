@@ -5,7 +5,7 @@ Changes in each version of WU - Warrior Utilities, newest first. The same list i
 ## 3.13.0 (2026-11-29)
 
 ### Added
-- A Fun tab with sword sounds on extra attacks, off until you turn it on: one of WU's own sword swing and hit sounds (made for WU, not taken from the game) plays when your sword talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem gives you an extra attack. Sword Sounds picks the sound (or Random), volume and a quiet time between sounds, with a Test button; Sources switches each source on or off.
+- A Fun tab, off until you turn it on: when your sword talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem gives you an extra attack, it plays one of WU's own sword sounds (made for WU, not taken from the game), sends one of that source's four RP emotes and counts the proc. Sword Sounds picks the sound (or Random), volume and a quiet time, with a Test button; Emotes turns emotes on (off by default) and sets how often one may go out (default once every 30 seconds); Sources has each source's Sound and Emote boxes, a ? to read its emotes, its proc count, the total and Reset counts.
 
 ## 3.12.2 (2026-11-29)
 

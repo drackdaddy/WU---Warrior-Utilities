@@ -6,7 +6,7 @@
   alerts, a cooldown bar for each stance, a custom cooldown bar and trinket
   and usable gear bars with swapping (adapted from Forever Trinket Menu),
   moving the game's combat text (adapted from SCT Mover) and, off until turned
-  on, sword sounds on extra attacks (Fun). Loads on warriors and
+  on, sword sounds, RP emotes and a proc counter on extra attacks (Fun). Loads on warriors and
   druids; druids get the rage bar only (shown while in a form that uses rage),
   not the warrior features.
 
@@ -85,9 +85,13 @@ local defaults = {
   trinketQueue = { [13] = {}, [14] = {} }, rotate13Off = true, rotate14Off = true, -- rotation (item IDs by slot)
   mountSwapOff = true, mountSlot = 14, mountPrev = 0, -- mount swap; mountPrev: trinket that belongs in the mount slot
   ctRaised = false, ctX = 0, ctY = 0, -- self text: above other UI, offset in Blizzard's reference units
-  funOff = true, funSound = "random", funVolume = "high", funQuiet = 0, -- sword sounds on extra attacks, off by default
-  funSwordOff = false, funJusticeOff = false, funIronfoeOff = false, funThrashOff = false,
-  funFlurryOff = false, funWindfuryOff = false, funOtherOff = false, -- which extra attacks play (see ns.FUN_SOURCES)
+  funOff = true, funSound = "random", funVolume = "high", funQuiet = 0, -- Fun on extra attacks, off by default
+  funEmoteOff = true, funEmoteSec = 30, funCounts = {}, -- RP emotes (off by default) and procs counted by source
+  -- Sound and emote per source (see ns.FUN_SOURCES in Fun.lua)
+  funSwordSoundOff = false, funJusticeSoundOff = false, funIronfoeSoundOff = false, funThrashSoundOff = false,
+  funFlurrySoundOff = false, funWindfurySoundOff = false, funOtherSoundOff = false,
+  funSwordEmoteOff = false, funJusticeEmoteOff = false, funIronfoeEmoteOff = false, funThrashEmoteOff = false,
+  funFlurryEmoteOff = false, funWindfuryEmoteOff = false, funOtherEmoteOff = false,
 }
 
 -- Choice lists: saved value and display name. Used by validation and dropdowns.
