@@ -12,8 +12,11 @@ local _, ns = ...
 ns.CHANGELOG = {
   { version = "3.13.0", date = "2026-11-29",
     added = {
-      "Argent Dawn Trinket on the Trinket tab (off by default): in Western and Eastern Plaguelands, Stratholme, Scholomance and Naxxramas your best Argent Dawn trinket goes in the chosen slot (Seal of the Dawn, then Rune of the Dawn, then Argent Dawn Commission), and the trinket it replaced goes back when you leave.",
+      "Argent Dawn Trinket on Trinket > Auto (off by default): in Western and Eastern Plaguelands, Stratholme, Scholomance and Naxxramas your best Argent Dawn trinket goes in the chosen slot (Seal of the Dawn, then Rune of the Dawn, then Argent Dawn Commission), and the trinket it replaced goes back when you leave.",
       "A Fun tab, off until you turn it on: when the Weaponmaster talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem gives you an extra attack, it plays one of WU's own sword or swing sounds (made for WU, not taken from the game or any film; Random swing picks one of five humming energy-blade swings), shows one of that source's RP emotes in your chat (only you see it: the game blocks chat sent by addons) and counts the proc. All of it is on one Extra Attack sub-tab: the sound (or Random), the game sound channel it plays on (Effects by default) and a quiet time, with a Test button; Show RP emotes (off by default) and how often one may show (0 to 120 seconds, default 10); and Sources, with each source's Sound and Emote boxes, its icon to hover for its emotes, its proc count, the total and Reset counts.",
+    },
+    changed = {
+      "The Trinket tab has two sub-tabs: General (the trinket and gear bars) and Auto (Mount, Argent Dawn and Rotation).",
     },
   },
   { version = "3.12.2", date = "2026-11-29",

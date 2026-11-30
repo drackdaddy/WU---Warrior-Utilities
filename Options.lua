@@ -1156,19 +1156,22 @@ function ns.BuildOptions()
   end
 
   ------------------------------------------------------------------------------
-  -- Trinket tab (see Trinkets.lua and TrinketAuto.lua): the bars, the mount
-  -- swap and credits on the left; each trinket slot's rotation on the right,
-  -- as icon slots in priority order (click to select, drag to move). Warriors
-  -- only (see Tabs).
+  -- Trinket tab (see Trinkets.lua and TrinketAuto.lua), in two sub-tabs:
+  -- General (the bars and credits) and Auto (the mount and Argent Dawn swaps
+  -- on the left; each trinket slot's rotation on the right, as icon slots in
+  -- priority order: click to select, drag to move). Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.trinket then
-    local left, right = Columns(pages.trinket)
+    local list = { { "general", "General" }, { "auto", "Auto" } }
+    local sub, ShowSub = Tabs(pages.trinket, list, 0, 0, 0, 0)
+    subs.trinket = { list = list, show = ShowSub }
+    local left, right = Columns(sub.general)
     Begin(left)
     Heading("Trinket bar")
     Bullets({
       Key("Click") .. " a trinket, or its key (" .. Key("Key Bindings") .. "), to use it.",
       "Hover a slot to swap in an item from your bags; a pick made in combat goes on when it ends.",
-      Key("Alt+click") .. " a trinket in that list to add it to the slot's rotation.",
+      Key("Alt+click") .. " a trinket in that list to add it to the slot's rotation (on " .. Key("Auto") .. ").",
       "Move the bars in " .. Key("Edit Mode") .. ", or " .. Key("right-click") .. " the minimap icon to unlock and drag them.",
     })
     OnOff("Show trinket bar", "trinketOff", ns.RefreshTrinkets)
@@ -1177,7 +1180,12 @@ function ns.BuildOptions()
     OnOff("Show tooltips", "trinketTipOff", Nothing)
     OnOff("Show usable gear bar", "gearOff", ns.RefreshTrinkets)
     Choice("Bar border", "trinketBorder", ns.RefreshTrinkets)
+    Begin(right)
+    Heading("Credits")
+    Text("Adapted from " .. Key("Forever Trinket Menu") .. " by " .. Key("sk0lu") .. " (MIT license).")
 
+    left, right = Columns(sub.auto)
+    Begin(left)
     Heading("Mount")
     Text("Carrot on a Stick or Riding Crop, or The Desert Rose in Tanaris and Silithus.")
     OnOff("Mount Trinket", "mountSwapOff", ns.RefreshTrinkets)
@@ -1220,9 +1228,7 @@ function ns.BuildOptions()
       end)
       Place(remove, 4, 4)
     end
-
-    Heading("Credits")
-    Text("Adapted from " .. Key("Forever Trinket Menu") .. " by " .. Key("sk0lu") .. " (MIT license).")
+    ShowSub("general")
   end
 
   ------------------------------------------------------------------------------
