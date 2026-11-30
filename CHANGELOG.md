@@ -2,6 +2,14 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.12.2 (2026-11-29)
+
+### Added
+- List opens on the Trinket tab: the swap list opens above the slot (to its right on a vertical bar), as before, or below it (to its left on a vertical bar).
+
+### Fixed
+- Trinket swaps and the trinket rotation kept trying, and failing, while you were dead. Nothing swaps while you're dead or a ghost now: a pick made then, or one queued in a fight you died in, waits on the slot and goes on when you're alive.
+
 ## 3.12.1 (2026-11-27)
 
 ### Changed

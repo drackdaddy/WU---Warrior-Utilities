@@ -25,9 +25,10 @@ local db = ns.db
 -- The game won't change gear in combat, and both only put items on: nothing
 -- ever uses an item or casts for the player. In combat both queue their swap
 -- instead (see ns.Equip): the slot shows it waiting and it goes on when combat
--- ends. Both are checked twice a second, as Forever Trinket Menu does. A
--- cooldown the game hides in combat is never read or worked around: the
--- rotation just waits until it can see it.
+-- ends. While you're dead or a ghost neither swaps: the game refuses it, so
+-- trying would only fail twice a second. Both are checked twice a second, as
+-- Forever Trinket Menu does. A cooldown the game hides in combat is never read
+-- or worked around: the rotation just waits until it can see it.
 -- Events: TAXIMAP_OPENED, TAXIMAP_CLOSED (the flight map, see CheckMount)
 -- SavedVariables: trinketQueue, rotate13Off, rotate14Off, mountSwapOff,
 --   mountSlot, mountPrev (the trinket that belongs in the mount slot)
@@ -70,10 +71,11 @@ end
 -- for the other slot is skipped. While mounted, the slot the mount swap holds
 -- is skipped. While a riding trinket is in that slot, the trinket that goes
 -- back there is left in the bags, or the swap back would only trade the
--- riding trinket into the other slot.
+-- riding trinket into the other slot. Nothing happens while you're dead.
 local function Rotate(slot)
   local list = db.trinketQueue[slot]
-  if db["rotate" .. slot .. "Off"] or #list == 0 or (mounted and slot == db.mountSlot) then return end
+  if db["rotate" .. slot .. "Off"] or #list == 0 or (mounted and slot == db.mountSlot)
+    or UnitIsDeadOrGhost("player") then return end
   if ns.QueuedItem(slot) then return end
   local worn = GetInventoryItemID("player", slot)
   local wornLeft = worn and Left(worn, slot)

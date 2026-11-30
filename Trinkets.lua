@@ -13,10 +13,13 @@ local db, LEM = ns.db, ns.LibEditMode
 --   swap list    hovering a slot lists the items in your bags that fit it
 --                (and, for a trinket, the one in the other trinket slot).
 --                Click one to put it on; Alt+click a trinket to add it to or
---                take it off that slot's rotation (see TrinketAuto.lua).
---   combat queue the game won't change gear in combat, so a pick made then
---                waits (gold border, with a small icon of the waiting item in
---                the bottom left corner) and goes on when combat ends.
+--                take it off that slot's rotation (see TrinketAuto.lua). It
+--                opens above or below the slot on a row, or to its right or
+--                left on a column (trinketMenuSide).
+--   combat queue the game won't change gear in combat or while you're dead,
+--                so a pick made then waits (gold border, with a small icon of
+--                the waiting item in the bottom left corner) and goes on when
+--                combat ends or you're alive again.
 -- The slot buttons are secure action buttons ("/use <slot>"): one click uses
 -- the item once, and nothing ever uses one by itself. Secure buttons can't be
 -- shown, hidden, moved or changed in combat, so the bars are laid out out of
@@ -28,10 +31,10 @@ local db, LEM = ns.db, ns.LibEditMode
 -- secure buttons). A border style frames both bars.
 -- Events: PLAYER_ENTERING_WORLD, PLAYER_REGEN_ENABLED, PLAYER_EQUIPMENT_CHANGED,
 --   BAG_UPDATE_DELAYED, BAG_UPDATE_COOLDOWN, UPDATE_BINDINGS,
---   GET_ITEM_INFO_RECEIVED
+--   GET_ITEM_INFO_RECEIVED, PLAYER_ALIVE, PLAYER_UNGHOST
 -- SavedVariables: trinketOff, trinketMenuOff, trinketTipOff, trinketLayouts, trinketSize,
 --   trinketCombatOnly, trinketVertical, gearOff, gearLayouts, gearSize, gearCombatOnly, gearVertical,
---   trinketBorder
+--   trinketBorder, trinketMenuSide
 --------------------------------------------------------------------------------
 local GEAR_SLOTS = { 1, 2, 3, 15, 5, 9, 10, 6, 7, 8, 11, 12, 16, 17, 18 } -- character sheet order
 local EQUIP_LOC_SLOTS = { -- slots each kind of item goes in
@@ -103,12 +106,13 @@ end
 local Refresh -- redraws the bars; set below
 
 -- Puts item id into slot, from the bags or from the other slot it is worn
--- in. In combat it waits for combat to end. An item that would become bound
--- is only put on when the player picked it (byHand), through the game's own
--- question; automatic swaps skip it. If the game refuses, the item goes back.
+-- in. In combat, or while dead or a ghost (the game refuses gear swaps then
+-- too), it waits until combat ends or you're alive. An item that would become
+-- bound is only put on when the player picked it (byHand), through the game's
+-- own question; automatic swaps skip it. If the game refuses, the item goes back.
 -- Nothing happens while either item is still moving from the last swap.
 function ns.Equip(id, slot, byHand)
-  if UnitAffectingCombat("player") then
+  if UnitAffectingCombat("player") or UnitIsDeadOrGhost("player") then
     queued[slot] = id
     Refresh()
     return
@@ -154,7 +158,8 @@ function ns.QueuedItem(slot)
   return queued[slot]
 end
 
--- Equips whatever is waiting for combat to end; used when it ends.
+-- Equips whatever is waiting; used when combat ends and when you're alive
+-- again (a swap queued in a fight you died in waits for that).
 local function Flush()
   for slot, id in pairs(queued) do ns.Equip(id, slot) end
 end
@@ -216,12 +221,20 @@ local function ShowMenu(b)
   for i = #list + 1, #menu.items do menu.items[i]:Hide() end
   local cols, rows = math.min(#list, MENU_COLS), math.ceil(#list / MENU_COLS)
   menu:SetSize(8 + cols * size + (cols - 1) * GAP, 8 + rows * size + (rows - 1) * GAP)
-  -- Above the slot on a row, beside it on a column, so it never covers the bar.
+  -- Above or below the slot on a row, beside it on a column, so it never
+  -- covers the bar.
   menu:ClearAllPoints()
+  local up = db.trinketMenuSide == "up"
   if db[b.bar.key .. "Vertical"] then
-    menu:SetPoint("TOPLEFT", b, "TOPRIGHT", 2, 4)
-  else
+    if up then
+      menu:SetPoint("TOPLEFT", b, "TOPRIGHT", 2, 4)
+    else
+      menu:SetPoint("TOPRIGHT", b, "TOPLEFT", -2, 4)
+    end
+  elseif up then
     menu:SetPoint("BOTTOMLEFT", b, "TOPLEFT", -4, 2)
+  else
+    menu:SetPoint("TOPLEFT", b, "BOTTOMLEFT", -4, -2)
   end
   menu.slot, menu.owner = b.slot, b
   menu:Show()
@@ -376,6 +389,8 @@ ns.On("PLAYER_REGEN_ENABLED", function()
     LayoutAll()
   end
 end)
+ns.On("PLAYER_ALIVE", function() if menu then Flush() end end) -- also fires on releasing as a ghost; Equip waits then
+ns.On("PLAYER_UNGHOST", function() if menu then Flush() end end)
 ns.On("PLAYER_EQUIPMENT_CHANGED", function() if menu then LayoutAll() end end)
 ns.On("BAG_UPDATE_DELAYED", function() if menu then LayoutAll() end end)
 ns.On("GET_ITEM_INFO_RECEIVED", function() if menu then LayoutAll() end end)
