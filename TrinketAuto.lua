@@ -27,9 +27,10 @@ local db = ns.db
 --                bonus counts), your best Argent Dawn trinket goes in the
 --                chosen slot: Seal of the Dawn, then Rune of the Dawn, then
 --                Argent Dawn Commission. On leaving, the one it replaced goes
---                back. While mounted, the mount swap has the slot if it uses
---                the same one. Until the replaced trinket is back, the
---                rotation leaves it in the bags.
+--                back. If the mount swap uses the same slot, the Argent Dawn
+--                trinket wins there: it stays on while you ride, and the
+--                riding trinket only goes on away from those zones. Until the
+--                replaced trinket is back, the rotation leaves it in the bags.
 -- The game won't change gear in combat, and all three only put items on:
 -- nothing ever uses an item or casts for the player. In combat the rotation
 -- and the swap back off a mount queue their swap instead (see ns.Equip): the
@@ -154,6 +155,19 @@ local function RidingTrinket()
   end
 end
 
+-- The best Argent Dawn trinket owned (see DAWN), or nil.
+local function BestDawn()
+  for _, id in ipairs(DAWN) do
+    if Owned(id) then return id end
+  end
+end
+
+-- True when the Argent Dawn swap keeps slot: it is on, uses that slot, and
+-- you're where it helps with an Argent Dawn trinket to wear.
+local function DawnHolds(slot)
+  return not db.dawnSwapOff and slot == db.dawnSlot and inDawn and BestDawn() ~= nil
+end
+
 -- mountPrev is the trinket that belongs in the mount slot: whatever other
 -- than a riding trinket is worn there while you're not mounted, or when you
 -- mount. It is never cleared by a failed swap, so a swap the game refused
@@ -171,6 +185,9 @@ end
 -- starts or ends it can be true while UnitOnTaxi() is not yet (or no longer)
 -- true. So the check waits while the flight map is open or you fly, and for
 -- HOLD seconds after, leaving the mounted state as it was before the flight.
+-- While the Argent Dawn swap keeps the slot (see DawnHolds), nothing goes on
+-- while mounted; riding out of its zones, its trinket is swapped for the
+-- riding trinket like one of your own.
 local function CheckMount()
   if taxiMap or UnitOnTaxi("player") then taxiEnd = GetTime() return end
   if taxiEnd and GetTime() - taxiEnd < HOLD then return end
@@ -184,8 +201,9 @@ local function CheckMount()
   if not IsRiding(worn) and (changed or not now) then db.mountPrev = worn or 0 end
   local prev = db.mountPrev
   if now then
+    if DawnHolds(slot) then return end
     local want = RidingTrinket() or prev
-    if want ~= 0 and worn ~= want and (IsRiding(worn) or (worn or 0) == prev) then
+    if want ~= 0 and worn ~= want and (IsRiding(worn) or IsDawn(worn) or (worn or 0) == prev) then
       Swap(want, slot)
     end
   elseif prev ~= 0 and IsRiding(worn) then
@@ -203,11 +221,12 @@ end
 -- one you own; while there, a better one you pick up replaces it, and a
 -- trinket put on by hand is left alone. Away from there, while one is in the
 -- slot, dawnPrev goes back. Both are tried again until they take (see Swap).
--- While mounted, a mount swap using the same slot has it, so nothing is done.
+-- With the mount swap in the same slot: riding in, the riding trinket is
+-- swapped for the Argent Dawn one; riding out, it is left for the mount swap
+-- to swap for the riding trinket, and dawnPrev goes back once you're off.
 local function CheckDawn()
   if db.dawnSwapOff then return end
   local slot = db.dawnSlot
-  if mounted and not db.mountSwapOff and slot == db.mountSlot then return end
   local now = DAWN_INSTANCES[select(8, GetInstanceInfo())] or InZones(DAWN_ZONES) or false
   local changed = now ~= inDawn
   inDawn = now
@@ -216,12 +235,9 @@ local function CheckDawn()
   if not IsDawn(worn) and not IsRiding(worn) and (changed or not now) then db.dawnPrev = worn or 0 end
   local prev = db.dawnPrev
   if now then
-    local want
-    for _, id in ipairs(DAWN) do
-      if not want and Owned(id) then want = id end
-    end
-    if want and worn ~= want and (IsDawn(worn) or (worn or 0) == prev) then Swap(want, slot) end
-  elseif prev ~= 0 and IsDawn(worn) then
+    local want = BestDawn()
+    if want and worn ~= want and (IsDawn(worn) or IsRiding(worn) or (worn or 0) == prev) then Swap(want, slot) end
+  elseif prev ~= 0 and IsDawn(worn) and not (mounted and not db.mountSwapOff and slot == db.mountSlot) then
     Swap(prev, slot)
   end
 end
@@ -238,8 +254,8 @@ function ns.BuildTrinketAuto()
     elapsed = elapsed + dt
     if elapsed < INTERVAL then return end
     elapsed = 0
+    CheckDawn() -- first: the mount check asks whether it keeps the slot
     CheckMount()
-    CheckDawn()
     Rotate(13)
     Rotate(14)
   end)
