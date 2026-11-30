@@ -202,13 +202,14 @@ A bar for any cooldowns you want to watch, such as trinkets. Set it up on the **
 
 ## Trinket bar (warriors only)
 
-Adapted from [Forever Trinket Menu](https://www.curseforge.com/wow/addons/forever-trinket-menu) by sk0lu (MIT). Set it up on the **Trinket** tab of the options page (`/wu`).
+Adapted from [Forever Trinket Menu](https://www.curseforge.com/wow/addons/forever-trinket-menu) by sk0lu (MIT). Set it up on the **Trinket** tab of the options page (`/wu`): the bars on **General**, the mount and Argent Dawn swaps and the rotation on **Auto**.
 
 - **Trinket bar**: your two trinkets. Click one, or its key (**Esc > Key Bindings > WU - Warrior Utilities**: Use Trinket 1 and 2), to use it. Each shows its cooldown and key.
 - **Swap list**: hover a slot to see the items in your bags that fit it (for a trinket, also the one in the other slot); click one to put it on. In combat or while you're dead the game won't change gear, so the pick waits (gold border, with a small icon of the incoming item in the bottom left corner) and goes on when combat ends or you're alive again.
 - **Usable gear bar** (off by default): the same for your other gear with a "Use:" effect, worn or in your bags (engineering helms, cloaks, rings, weapons).
-- **Rotation**: **Alt+click** a trinket in the swap list to add it to that slot's list (or take it off). With **Rotate Trinket 1/2** on, when the trinket you wear is on cooldown, the first ready one on the list goes on; in combat it is queued, shown on the slot, and goes on when combat ends. Nothing rotates while you're dead. One with 30 seconds or less left counts as ready, as putting a trinket on starts a 30 second cooldown anyway. A ready trinket stays on until you use it, and one without a "Use:" effect is left alone. Drag icons on the Trinket tab to change the order; **Remove selected** takes one off.
+- **Rotation**: **Alt+click** a trinket in the swap list to add it to that slot's list (or take it off). With **Rotate Trinket 1/2** on, when the trinket you wear is on cooldown, the first ready one on the list goes on; in combat it is queued, shown on the slot, and goes on when combat ends. Nothing rotates while you're dead. One with 30 seconds or less left counts as ready, as putting a trinket on starts a 30 second cooldown anyway. A ready trinket stays on until you use it, and one without a "Use:" effect is left alone. Drag icons on Trinket > Auto to change the order; **Remove selected** takes one off.
 - **Mount**: with **Mount Trinket** on, your riding trinket goes in the chosen slot when you mount: The Desert Rose in sandy zones (Tanaris and Silithus), otherwise Carrot on a Stick or Riding Crop. Riding into or out of a sandy zone swaps between them, and the trinket it replaced goes back when you get off. Getting off in combat queues the swap back, shown on the slot like a pick made in combat. Flight paths don't count: nothing is swapped while you fly.
+- **Argent Dawn**: with **Argent Dawn Trinket** on, your best Argent Dawn trinket goes in the chosen slot in Western and Eastern Plaguelands, Stratholme, Scholomance and Naxxramas: Seal of the Dawn, then Rune of the Dawn, then Argent Dawn Commission. The trinket it replaced goes back when you leave. It waits for combat to end. If **Mount Trinket** uses the same slot, the Argent Dawn trinket wins in those zones: it stays on while you ride there, and your riding trinket goes on once you ride out.
 - The buttons only use an item when you click them; nothing is ever used or cast for you. In Edit Mode, **WU Trinket Bar** and **WU Gear Bar** each have **Icon Size**, **Only Show in Combat** and **Vertical** (a column instead of a row; the swap list then opens beside the slot, on the side set by **List opens**).
 - **Moving**: in Edit Mode, or **right-click the minimap icon** to unlock the bars (they turn blue) and drag them; right-click again to lock. Out of combat only; combat starting locks them. The spot is saved for your current Edit Mode layout.
 
@@ -221,6 +222,7 @@ Adapted from [Forever Trinket Menu](https://www.curseforge.com/wow/addons/foreve
 | Show usable gear bar | (default off) |
 | Bar border | Around both bars: None, Thin line, Dark panel, Tooltip, Gold (default None) |
 | Mount Trinket | (default off); **Put it in** Trinket 1 or Trinket 2 (default Trinket 2) |
+| Argent Dawn Trinket | (default off); **Put it in** Trinket 1 or Trinket 2 (default Trinket 1) |
 | Rotate Trinket 1, Rotate Trinket 2 | (default off) |
 
 ## Combat text (warriors only)
@@ -230,6 +232,35 @@ Adapted from [SCT Mover](https://github.com/dbspringer/sct-mover) by KidMoxie (M
 - **Target text**: the numbers above your target (damage you deal, heals, misses). **Target height** (a slider, -40 to 40, default 0) lifts or lowers them, for example clear of nameplates; **Reset height** puts them back. It's a game setting, so it stays even with WU off.
 - **Self text**: the numbers near your character (damage you take, heals you get). **Show above other UI elements** draws them on top. The **Horizontal** and **Vertical** sliders move them, or click **Move** for a box with sample text where they start: drag it, then **Done**. **Reset position** puts them back. Not in combat. Greyed out while self text is off in the game's options.
 - In Forever, an addon that writes to the game's combat text frame breaks it (the amounts are secret values), so WU only moves it with an animation, and draws the sample text itself.
+
+## Fun: sword sounds, RP emotes and proc counter (warriors only)
+
+Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`).
+
+- When you get an extra attack from the Weaponmaster talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, WU plays one of its own sword or swing sounds (made for WU, not taken from the game or any film), shows one of that source's RP emotes in your chat and counts the proc.
+- The game keeps the combat log from addons, so WU listens for the proc spells (matched by their English names). An extra attack the game doesn't show as a spell isn't heard or counted. One proc plays one sound and counts once, even one that gives two attacks.
+- Nothing is ever cast or used for you.
+
+Everything is on the **Extra Attack** sub-tab. On the left, the switch and the sword sounds:
+
+| Setting | Notes |
+| --- | --- |
+| Turn on Fun | Sounds, emotes and the counter (default off) |
+| Sound | Random sword (default), Random swing (one of five humming energy-blade swings: a fast pass, a spinning throw, two passes, a heavy slow pass and a quick flick), Swing and hit, Heavy swing and hit, Double swing, Quick slash, Sword hit, Critical hit, Steel clash, Sword on plate |
+| Sound channel | Master, Music, Effects (default), Ambience, Dialog: the game volume slider (Esc > Options > Audio) that sets how loud |
+| Quiet time between sounds (seconds) | 0 to 5 (default 0) |
+| Test | Plays the chosen sound |
+
+Then the RP emotes:
+
+| Setting | Notes |
+| --- | --- |
+| Show RP emotes | (default off). Shown in your chat in the emote color, after your name |
+| At most one emote every (seconds) | 0 to 120 (default 10). Procs in between still play their sound and count |
+
+Only you see the emotes, and the menu says so: Forever blocks chat an addon sends without a key press (an /emote fails with "Interface action failed because of an AddOn"), so WU shows them in your own chat instead.
+
+On the right, **Sources**: a row for each of Weaponmaster Talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe and Windfury Totem. Hover the icon in front of a source's name to read its emotes (four each, five for Hand of Justice). **Sound** and **Emote** switch each off for that source (default on). **Procs** counts how many times it has procced (kept per character), with the total under the list and **Reset counts**.
 
 ## Options
 
@@ -242,7 +273,8 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 - **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and volume (warriors)
 - **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
 - **Combat Text** (warriors only) — moving the game's combat text, on the **Mover** sub-tab
-- **Trinket** (warriors only) — the trinket and usable gear bars, rotation and mount swap
+- **Trinket** (warriors only) — the trinket and usable gear bars on **General**; the mount and Argent Dawn swaps and the rotation on **Auto**
+- **Fun** (warriors only) — sword sounds, RP emotes and a proc counter on extra attacks, on the **Extra Attack** sub-tab (off by default)
 - **CDM** (warriors only) — each stance's cooldown bar on **Stances**, the Battle Shout timer and its alert on **Battle Shout**, the debuff tracker and debuff alerts on **Debuffs**, the custom bar on **Custom**, and the cooldown icons' look on **Appearance**
 
 ## Slash commands
@@ -274,9 +306,12 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 | `CustomBar.lua` | Custom cooldown bar for spells and items picked by ID, and its Edit Mode settings |
 | `Changelog.lua` | Every version's changes, shown by the options page's Change Log button (the same as `CHANGELOG.md`) |
 | `Trinkets.lua` | Trinket and usable gear bars, swap list and combat queue (from Forever Trinket Menu) |
-| `TrinketAuto.lua` | Trinket rotation and mount swap (from Forever Trinket Menu) |
+| `TrinketAuto.lua` | Trinket rotation, mount swap (from Forever Trinket Menu) and Argent Dawn swap |
 | `Bindings.xml` | Key bindings for Use Trinket 1 and 2 |
 | `CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
+| `Fun.lua` | Sword sounds, RP emotes and proc counter on extra attacks |
+| `Assets\Fun` | The sword and swing sounds |
+| `Tools\make_sword_sounds.py` | Builds the sword and swing sounds (not loaded in game; needs Python with numpy and scipy, and ffmpeg) |
 | `Minimap.lua` | Minimap icon that opens the options |
 | `Options.lua` | Options window (including the CDM sub-tabs), slash commands |
 
@@ -292,6 +327,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 - The trinket bar, swap list, rotation and mount swap are adapted from Forever Trinket Menu by sk0lu, MIT license; see `LICENSE-ForeverTrinketMenu.txt`.
 - Combat text moving is adapted from SCT Mover by KidMoxie (Derek Springer), MIT license; see `LICENSE-SCTMover.txt`.
 - The range display is adapted from Good Range by Andrii Zolotarenko, MIT license; see `LICENSE-GoodRange.txt`. Its range-check item list comes from LibRangeCheck-3.0 (MIT).
+- The sword and swing sounds in `Assets\Fun` are original, synthesized for WU by `Tools\make_sword_sounds.py` (no recordings, film or game audio), MIT license like the code.
 - The Changa Bold font in `Assets` is by The Changa Project Authors, SIL Open Font License 1.1; see `Assets/OFL-Changa.txt`.
 
 ## Disclaimer
