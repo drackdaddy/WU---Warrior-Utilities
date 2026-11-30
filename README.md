@@ -209,6 +209,7 @@ Adapted from [Forever Trinket Menu](https://www.curseforge.com/wow/addons/foreve
 - **Usable gear bar** (off by default): the same for your other gear with a "Use:" effect, worn or in your bags (engineering helms, cloaks, rings, weapons).
 - **Rotation**: **Alt+click** a trinket in the swap list to add it to that slot's list (or take it off). With **Rotate Trinket 1/2** on, when the trinket you wear is on cooldown, the first ready one on the list goes on; in combat it is queued, shown on the slot, and goes on when combat ends. Nothing rotates while you're dead. One with 30 seconds or less left counts as ready, as putting a trinket on starts a 30 second cooldown anyway. A ready trinket stays on until you use it, and one without a "Use:" effect is left alone. Drag icons on the Trinket tab to change the order; **Remove selected** takes one off.
 - **Mount**: with **Mount Trinket** on, your riding trinket goes in the chosen slot when you mount: The Desert Rose in sandy zones (Tanaris and Silithus), otherwise Carrot on a Stick or Riding Crop. Riding into or out of a sandy zone swaps between them, and the trinket it replaced goes back when you get off. Getting off in combat queues the swap back, shown on the slot like a pick made in combat. Flight paths don't count: nothing is swapped while you fly.
+- **Argent Dawn**: with **Argent Dawn Trinket** on, your best Argent Dawn trinket goes in the chosen slot in Western and Eastern Plaguelands, Stratholme, Scholomance and Naxxramas: Seal of the Dawn, then Rune of the Dawn, then Argent Dawn Commission. The trinket it replaced goes back when you leave. It waits for combat to end. While you're mounted, the mount swap has the slot if it uses the same one.
 - The buttons only use an item when you click them; nothing is ever used or cast for you. In Edit Mode, **WU Trinket Bar** and **WU Gear Bar** each have **Icon Size**, **Only Show in Combat** and **Vertical** (a column instead of a row; the swap list then opens beside the slot, on the side set by **List opens**).
 - **Moving**: in Edit Mode, or **right-click the minimap icon** to unlock the bars (they turn blue) and drag them; right-click again to lock. Out of combat only; combat starting locks them. The spot is saved for your current Edit Mode layout.
 
@@ -221,6 +222,7 @@ Adapted from [Forever Trinket Menu](https://www.curseforge.com/wow/addons/foreve
 | Show usable gear bar | (default off) |
 | Bar border | Around both bars: None, Thin line, Dark panel, Tooltip, Gold (default None) |
 | Mount Trinket | (default off); **Put it in** Trinket 1 or Trinket 2 (default Trinket 2) |
+| Argent Dawn Trinket | (default off); **Put it in** Trinket 1 or Trinket 2 (default Trinket 1) |
 | Rotate Trinket 1, Rotate Trinket 2 | (default off) |
 
 ## Combat text (warriors only)
@@ -304,7 +306,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 | `CustomBar.lua` | Custom cooldown bar for spells and items picked by ID, and its Edit Mode settings |
 | `Changelog.lua` | Every version's changes, shown by the options page's Change Log button (the same as `CHANGELOG.md`) |
 | `Trinkets.lua` | Trinket and usable gear bars, swap list and combat queue (from Forever Trinket Menu) |
-| `TrinketAuto.lua` | Trinket rotation and mount swap (from Forever Trinket Menu) |
+| `TrinketAuto.lua` | Trinket rotation, mount swap (from Forever Trinket Menu) and Argent Dawn swap |
 | `Bindings.xml` | Key bindings for Use Trinket 1 and 2 |
 | `CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
 | `Fun.lua` | Sword sounds, RP emotes and proc counter on extra attacks |

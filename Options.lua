@@ -39,7 +39,8 @@ local db = ns.db
 --   defensiveAlertOff, berserkerAlertOff, cdHide, cdOrder, cdNoGlow,
 --   customOff, customList, glowStyle, glowColor, glowSpeed, glowSize,
 --   glowOocOff, cdLook, trinketOff, trinketMenuOff, trinketTipOff, gearOff, trinketQueue,
---   rotate13Off, rotate14Off, mountSwapOff, mountSlot, trinketBorder, trinketMenuSide, ctRaised,
+--   rotate13Off, rotate14Off, mountSwapOff, mountSlot, dawnSwapOff, dawnSlot, trinketBorder,
+--   trinketMenuSide, ctRaised,
 --   ctX, ctY, funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
 --   funCounts, fun<source>SoundOff, fun<source>EmoteOff
 --------------------------------------------------------------------------------
@@ -1181,6 +1182,12 @@ function ns.BuildOptions()
     Text("Carrot on a Stick or Riding Crop, or The Desert Rose in Tanaris and Silithus.")
     OnOff("Mount Trinket", "mountSwapOff", ns.RefreshTrinkets)
     Choice("Put it in", "mountSlot", ns.RefreshTrinkets, function() return db.mountSwapOff end)
+
+    Heading("Argent Dawn")
+    Text("Seal of the Dawn, then Rune of the Dawn, then Argent Dawn Commission, in the Plaguelands, Stratholme,"
+      .. " Scholomance and Naxxramas. Your own trinket goes back when you leave.")
+    OnOff("Argent Dawn Trinket", "dawnSwapOff", Nothing)
+    Choice("Put it in", "dawnSlot", Nothing, function() return db.dawnSwapOff end)
 
     Begin(right)
     Heading("Rotation")

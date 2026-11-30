@@ -84,6 +84,7 @@ local defaults = {
   gearOff = true, gearLayouts = {}, gearSize = 32, gearCombatOnly = false, gearVertical = false, -- usable gear bar, off by default
   trinketQueue = { [13] = {}, [14] = {} }, rotate13Off = true, rotate14Off = true, -- rotation (item IDs by slot)
   mountSwapOff = true, mountSlot = 14, mountPrev = 0, -- mount swap; mountPrev: trinket that belongs in the mount slot
+  dawnSwapOff = true, dawnSlot = 13, dawnPrev = 0, -- Argent Dawn swap; dawnPrev: trinket that belongs in its slot
   ctRaised = false, ctX = 0, ctY = 0, -- self text: above other UI, offset in Blizzard's reference units
   funOff = true, funSound = "random", funChannel = "SFX", funQuiet = 0, -- Fun on extra attacks, off by default
   funEmoteOff = true, funEmoteSec = 10, funCounts = {}, -- RP emotes in your chat (off by default), procs counted by source
@@ -129,6 +130,7 @@ ns.LISTS.funChannel = {
   { "Dialog", "Dialog" },
 }
 ns.LISTS.mountSlot = { { 13, "Trinket 1" }, { 14, "Trinket 2" } }
+ns.LISTS.dawnSlot = ns.LISTS.mountSlot
 ns.LISTS.optTheme = { { "std", "Standard" }, { "arms", "Arms" }, { "fury", "Fury" }, { "prot", "Protection" } }
 ns.LISTS.cdLook = { { "normal", "Normal" }, { "grey", "Greyed out" }, { "faded", "Faded" }, { "hidden", "Hidden" } }
 ns.LISTS.debuffTextPos = { { "middle", "Middle" }, { "above", "Above the icon" }, { "below", "Below the icon" } }

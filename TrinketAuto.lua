@@ -2,7 +2,7 @@ local _, ns = ...
 local db = ns.db
 
 --------------------------------------------------------------------------------
--- Trinket rotation and mount swap (warriors only)
+-- Trinket rotation, mount swap and Argent Dawn swap (warriors only)
 -- Adapted from Forever Trinket Menu by sk0lu (MIT, see LICENSE-ForeverTrinketMenu.txt).
 --   rotation     each trinket slot can have a list of trinkets in priority
 --                order (Alt+click one in the swap list, see Trinkets.lua;
@@ -22,27 +22,44 @@ local db = ns.db
 --                A flight path doesn't count as mounting: nothing is swapped
 --                while the flight map is open, while you fly, or for HOLD
 --                seconds after either ends.
--- The game won't change gear in combat, and both only put items on: nothing
--- ever uses an item or casts for the player. In combat both queue their swap
--- instead (see ns.Equip): the slot shows it waiting and it goes on when combat
--- ends. While you're dead or a ghost neither swaps: the game refuses it, so
--- trying would only fail twice a second. Both are checked twice a second, as
--- Forever Trinket Menu does. A cooldown the game hides in combat is never read
--- or worked around: the rotation just waits until it can see it.
+--   Argent Dawn  in the Plaguelands, Stratholme, Scholomance and Naxxramas
+--                (where Scourgestones drop and the Seal's and Rune's undead
+--                bonus counts), your best Argent Dawn trinket goes in the
+--                chosen slot: Seal of the Dawn, then Rune of the Dawn, then
+--                Argent Dawn Commission. On leaving, the one it replaced goes
+--                back. While mounted, the mount swap has the slot if it uses
+--                the same one. Until the replaced trinket is back, the
+--                rotation leaves it in the bags.
+-- The game won't change gear in combat, and all three only put items on:
+-- nothing ever uses an item or casts for the player. In combat the rotation
+-- and the swap back off a mount queue their swap instead (see ns.Equip): the
+-- slot shows it waiting and it goes on when combat ends; the Argent Dawn swap
+-- just waits for combat to end. While you're dead or a ghost none swaps: the
+-- game refuses it, so trying would only fail twice a second. All are checked
+-- twice a second, as Forever Trinket Menu does. A cooldown the game hides in
+-- combat is never read or worked around: the rotation just waits until it can
+-- see it.
 -- Events: TAXIMAP_OPENED, TAXIMAP_CLOSED (the flight map, see CheckMount)
 -- SavedVariables: trinketQueue, rotate13Off, rotate14Off, mountSwapOff,
---   mountSlot, mountPrev (the trinket that belongs in the mount slot)
+--   mountSlot, mountPrev (the trinket that belongs in the mount slot),
+--   dawnSwapOff, dawnSlot, dawnPrev (the trinket that belongs in the Argent
+--   Dawn slot)
 --------------------------------------------------------------------------------
 local RIDING = { 11122, 25653 } -- Carrot on a Stick, Riding Crop
 local DESERT_ROSE = 274648 -- mount speed in sandy zones only
 -- Sandy zones by UiMapID: Tanaris, Silithus. Each zone is listed under both
 -- its Mainline and its Classic map ID, as which one Forever uses is unconfirmed.
 local SANDY = { [71] = true, [1446] = true, [81] = true, [1451] = true }
+local DAWN = { 13209, 19812, 12846 } -- Seal of the Dawn, Rune of the Dawn, Argent Dawn Commission: best first
+-- Where they help: Western and Eastern Plaguelands by UiMapID (both IDs, as
+-- for SANDY), and Stratholme, Scholomance and Naxxramas by instance ID.
+local DAWN_ZONES = { [22] = true, [1422] = true, [23] = true, [1423] = true }
+local DAWN_INSTANCES = { [329] = true, [289] = true, [533] = true }
 local READY = 30 -- seconds left that count as ready
 local INTERVAL = 0.5 -- seconds between checks
 local RETRY = 3 -- seconds between tries at a mount swap the game refused
 local HOLD = 3 -- seconds the mount swap keeps waiting after a flight path or the flight map
-local mounted, nextTry, taxiMap, taxiEnd
+local mounted, inDawn, nextTry, taxiMap, taxiEnd
 
 -- Adds item id to slot's rotation, or takes it off. Used by the swap list.
 function ns.ToggleRotation(slot, id)
@@ -65,25 +82,33 @@ local function IsRiding(id)
   return id == DESERT_ROSE or tContains(RIDING, id)
 end
 
+-- True when item id is one of the Argent Dawn trinkets.
+local function IsDawn(id)
+  return tContains(DAWN, id)
+end
+
 -- Puts the first ready trinket on slot's list on (queued in combat), while
 -- the one worn is on cooldown. Nothing changes while a swap already waits for
 -- the slot, so a pick made by hand in combat is kept, and a trinket queued
 -- for the other slot is skipped. While mounted, the slot the mount swap holds
 -- is skipped. While a riding trinket is in that slot, the trinket that goes
 -- back there is left in the bags, or the swap back would only trade the
--- riding trinket into the other slot. Nothing happens while you're dead.
+-- riding trinket into the other slot. The same goes for the Argent Dawn
+-- slot while you're where it holds an Argent Dawn trinket, and the trinket
+-- that goes back there. Nothing happens while you're dead.
 local function Rotate(slot)
   local list = db.trinketQueue[slot]
   if db["rotate" .. slot .. "Off"] or #list == 0 or (mounted and slot == db.mountSlot)
-    or UnitIsDeadOrGhost("player") then return end
+    or (inDawn and not db.dawnSwapOff and slot == db.dawnSlot) or UnitIsDeadOrGhost("player") then return end
   if ns.QueuedItem(slot) then return end
   local worn = GetInventoryItemID("player", slot)
   local wornLeft = worn and Left(worn, slot)
   if worn and (not ns.HasUse(worn) or not wornLeft or wornLeft <= READY) then return end
   local held = not db.mountSwapOff and IsRiding(GetInventoryItemID("player", db.mountSlot)) and db.mountPrev
+  local dawnHeld = not db.dawnSwapOff and IsDawn(GetInventoryItemID("player", db.dawnSlot)) and db.dawnPrev
   local taken = ns.QueuedItem(slot == 13 and 14 or 13)
   for _, id in ipairs(list) do
-    local left = id ~= worn and id ~= held and id ~= taken and ns.FindInBags(id) and Left(id)
+    local left = id ~= worn and id ~= held and id ~= dawnHeld and id ~= taken and ns.FindInBags(id) and Left(id)
     if left and left <= READY then
       ns.Equip(id, slot)
       return
@@ -96,12 +121,12 @@ local function Owned(id)
   return ns.FindInBags(id) or GetInventoryItemID("player", 13) == id or GetInventoryItemID("player", 14) == id
 end
 
--- True when the player is in a sandy zone, or in a subzone, cave or building
--- map inside one (the map's parents are checked).
-local function InSand()
+-- True when the player is in one of zones (UiMapIDs), or in a subzone, cave
+-- or building map inside one (the map's parents are checked).
+local function InZones(zones)
   local map = C_Map.GetBestMapForUnit("player")
   while map and map > 0 do
-    if SANDY[map] then return true end
+    if zones[map] then return true end
     local info = C_Map.GetMapInfo(map)
     map = info and info.parentMapID
   end
@@ -123,7 +148,7 @@ end
 -- The riding trinket to wear here: The Desert Rose in sandy zones, else
 -- Carrot on a Stick or Riding Crop. Nil when none is owned for this zone.
 local function RidingTrinket()
-  if InSand() and Owned(DESERT_ROSE) then return DESERT_ROSE end
+  if InZones(SANDY) and Owned(DESERT_ROSE) then return DESERT_ROSE end
   for _, id in ipairs(RIDING) do
     if Owned(id) then return id end
   end
@@ -172,6 +197,35 @@ local function CheckMount()
   end
 end
 
+-- dawnPrev is the trinket that belongs in the Argent Dawn slot: whatever
+-- other than an Argent Dawn or riding trinket is worn there while you're away
+-- from where they help, or when you get there. Getting there puts on the best
+-- one you own; while there, a better one you pick up replaces it, and a
+-- trinket put on by hand is left alone. Away from there, while one is in the
+-- slot, dawnPrev goes back. Both are tried again until they take (see Swap).
+-- While mounted, a mount swap using the same slot has it, so nothing is done.
+local function CheckDawn()
+  if db.dawnSwapOff then return end
+  local slot = db.dawnSlot
+  if mounted and not db.mountSwapOff and slot == db.mountSlot then return end
+  local now = DAWN_INSTANCES[select(8, GetInstanceInfo())] or InZones(DAWN_ZONES) or false
+  local changed = now ~= inDawn
+  inDawn = now
+  if changed then nextTry = nil end -- first try at a new swap goes at once
+  local worn = GetInventoryItemID("player", slot)
+  if not IsDawn(worn) and not IsRiding(worn) and (changed or not now) then db.dawnPrev = worn or 0 end
+  local prev = db.dawnPrev
+  if now then
+    local want
+    for _, id in ipairs(DAWN) do
+      if not want and Owned(id) then want = id end
+    end
+    if want and worn ~= want and (IsDawn(worn) or (worn or 0) == prev) then Swap(want, slot) end
+  elseif prev ~= 0 and IsDawn(worn) then
+    Swap(prev, slot)
+  end
+end
+
 ns.On("TAXIMAP_OPENED", function() taxiMap = true end)
 ns.On("TAXIMAP_CLOSED", function()
   taxiMap = false
@@ -185,6 +239,7 @@ function ns.BuildTrinketAuto()
     if elapsed < INTERVAL then return end
     elapsed = 0
     CheckMount()
+    CheckDawn()
     Rotate(13)
     Rotate(14)
   end)
