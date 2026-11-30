@@ -17,7 +17,7 @@ local db = ns.db
 -- only show in your own chat frame, in the emote color, at most one every
 -- funEmoteSec seconds (procs in between still sound and count).
 -- The sounds (Assets\Fun) are from LightsaberCrit by 4rgs, MIT license
--- (LICENSE-LightsaberCrit.txt).
+-- (Licenses/LightsaberCrit.txt).
 -- They play on the game sound channel picked (funChannel), so that channel's
 -- volume slider sets how loud. Nothing is ever cast or used for the player.
 -- Set up on the Fun tab (Extra Attack sub-tab).

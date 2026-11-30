@@ -13,7 +13,7 @@ local db = ns.db
 -- Events: none
 -- SavedVariables: minimapOff, minimapAngle
 --------------------------------------------------------------------------------
-local ICON = "Interface\\AddOns\\" .. addonName .. "\\icon"
+local ICON = "Interface\\AddOns\\" .. addonName .. "\\Assets\\icon"
 local GAP = 5 -- px between the minimap's edge and the button's centre ring
 local button
 

@@ -3,7 +3,7 @@ local addonName, ns = ...
 --------------------------------------------------------------------------------
 -- Range tape and label (warriors only; part of the range display, see Range.lua)
 -- Adapted from Good Range's displays by Andrii Zolotarenko (MIT, see
--- LICENSE-GoodRange.txt). The tape draws a distance in one of four looks:
+-- Licenses/GoodRange.txt). The tape draws a distance in one of four looks:
 --   tape    a ruler sliding under a gold needle, ticks every 0.1 yd (fewer when
 --           the scale would crowd them), the distance above it
 --   label   a zone badge (MELEE, CHARGE, OUT OF RANGE ...) and the distance
@@ -20,7 +20,7 @@ local addonName, ns = ...
 -- Events: none
 -- SavedVariables: none (Range.lua passes the settings in)
 --------------------------------------------------------------------------------
-local ASSET = "Interface\\AddOns\\" .. addonName .. "\\Assets\\"
+local ASSET = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Range\\"
 local FALLBACK_FONT = "Fonts\\FRIZQT__.TTF"
 local SLICES = 28 -- backing plate columns, each a vertical gradient
 local BASE_H = 40 -- design height; tick sizes scale with height / BASE_H
@@ -31,7 +31,7 @@ local YD_GAP = 2 -- px between the number and its unit
 -- Font files by saved value (see ns.LISTS.rangeTextFont in Core.lua). Also
 -- used by the debuff tracker's countdown.
 ns.FONTS = {
-  changa = ASSET .. "Changa-Bold.ttf", skurri = "Fonts\\skurri.ttf", arial = "Fonts\\ARIALN.TTF",
+  changa = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Fonts\\Changa-Bold.ttf", skurri = "Fonts\\skurri.ttf", arial = "Fonts\\ARIALN.TTF",
   ["2002"] = "Fonts\\2002B.ttf", friz = FALLBACK_FONT, nimrod = "Fonts\\NIM_____.ttf",
   morpheus = "Fonts\\MORPHEUS.TTF",
 }

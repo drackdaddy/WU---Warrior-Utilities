@@ -6,6 +6,7 @@ Changes in each version of WU - Warrior Utilities, newest first. The same list i
 
 ### Changed
 - Fun sounds are now LightsaberCrit's lightsaber sounds: Random (default), Saber proc, Saber crit, Saber swing 1 and Saber swing 2. A sound picked before goes back to Random.
+- The addon's files are sorted into folders (Core, Modules, Assets, Licenses). Delete the old WU folder before installing this version.
 
 ### Removed
 - WU's synthesized sword and swing sounds, and the tool that built them.

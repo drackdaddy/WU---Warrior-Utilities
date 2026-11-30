@@ -3,7 +3,7 @@ local db = ns.db
 
 --------------------------------------------------------------------------------
 -- Trinket rotation, mount swap and Argent Dawn swap (warriors only)
--- Adapted from Forever Trinket Menu by sk0lu (MIT, see LICENSE-ForeverTrinketMenu.txt).
+-- Adapted from Forever Trinket Menu by sk0lu (MIT, see Licenses/ForeverTrinketMenu.txt).
 --   rotation     each trinket slot can have a list of trinkets in priority
 --                order (Alt+click one in the swap list, see Trinkets.lua;
 --                ordered on the Trinket tab). When the one worn is on

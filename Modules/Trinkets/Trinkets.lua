@@ -3,7 +3,7 @@ local db, LEM = ns.db, ns.LibEditMode
 
 --------------------------------------------------------------------------------
 -- Trinket and usable gear bars (warriors only)
--- Adapted from Forever Trinket Menu by sk0lu (MIT, see LICENSE-ForeverTrinketMenu.txt).
+-- Adapted from Forever Trinket Menu by sk0lu (MIT, see Licenses/ForeverTrinketMenu.txt).
 --   trinket bar  your two trinkets. Click (or the key bound in Esc > Key
 --                Bindings > WU - Warrior Utilities) to use one; each shows its
 --                cooldown and key.

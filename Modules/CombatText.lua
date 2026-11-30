@@ -4,7 +4,7 @@ local db = ns.db
 --------------------------------------------------------------------------------
 -- Combat text (warriors only)
 -- Adapted from SCT Mover by KidMoxie (Derek Springer), MIT, see
--- LICENSE-SCTMover.txt. Moves the game's own combat text; it draws none.
+-- Licenses/SCTMover.txt. Moves the game's own combat text; it draws none.
 --   target text  the numbers above your target. The engine draws them, so
 --                two game settings (CVars) are the only control: "Target
 --                height" lifts or lowers them, for example clear of the

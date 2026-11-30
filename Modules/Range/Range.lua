@@ -4,7 +4,7 @@ local db, LEM = ns.db, ns.LibEditMode
 --------------------------------------------------------------------------------
 -- Range display (warriors only)
 -- Adapted from Good Range by Andrii Zolotarenko (MIT, see
--- LICENSE-GoodRange.txt). Shows the distance to the target, coloured by what
+-- Licenses/GoodRange.txt). Shows the distance to the target, coloured by what
 -- the warrior can do from there: green melee (0-5 yd), blue Charge, Intercept,
 -- Throw or Shoot while usable right now (enough rage, the right stance and
 -- weapon, off cooldown), red a dead zone between them, grey out of range. The

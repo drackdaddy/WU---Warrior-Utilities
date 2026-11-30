@@ -3,7 +3,7 @@ local _, ns = ...
 --------------------------------------------------------------------------------
 -- Range estimator (warriors only; part of the range display, see Range.lua)
 -- Adapted from Good Range by Andrii Zolotarenko (MIT, see
--- LICENSE-GoodRange.txt). Pure math with no game calls: turns the range
+-- Licenses/GoodRange.txt). Pure math with no game calls: turns the range
 -- brackets the range checks give (out past lo, in by hi) into a distance in
 -- yards that moves smoothly between them.
 -- Every time the bracket changes, the target has just crossed a known

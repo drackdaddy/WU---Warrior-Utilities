@@ -20,7 +20,7 @@ local db, LEM = ns.db, ns.LibEditMode
 --   combatOnly, scale, style, color, border
 --------------------------------------------------------------------------------
 local RAGE = Enum.PowerType.Rage
-local ASSET = "Interface\\AddOns\\" .. addonName .. "\\Assets\\"
+local ASSET = "Interface\\AddOns\\" .. addonName .. "\\Assets\\RageBar\\"
 local FONT = "Fonts\\FRIZQT__.TTF"
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local BASE_W, BASE_H = 268, 38 -- bar size at 100%

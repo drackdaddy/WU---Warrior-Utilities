@@ -293,26 +293,27 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 | File | Contents |
 | --- | --- |
 | `Libs\LibEditMode` | LibEditMode by p3lim (Edit Mode support), embedded unmodified; see its `LICENSE.txt` |
-| `Core.lua` | Settings, shared aura container and Edit Mode helpers, event dispatch |
-| `RageBar.lua` | Rage bar, marks, glow, styles, borders, size, Edit Mode position and settings |
-| `RangeEstimator.lua` | Range display: turns range check answers into a smooth distance (from Good Range) |
-| `RangeTape.lua` | Range display: the tape's looks and the focus and mouseover label (from Good Range) |
-| `Range.lua` | Range display: range checks, zones, nameplate, focus and mouseover, Edit Mode positions and the `/wu range` commands |
-| `ShoutTimer.lua` | Battle Shout timer on the player frame |
-| `Debuffs.lua` | Sunder Armor and Demoralizing Shout tracker on the target and its Edit Mode settings |
-| `Alerts.lua` | Audio alerts for Sunder Armor, Demoralizing Shout and Battle Shout |
-| `CooldownLook.lua` | Cooldown icons shared by the cooldown bars: ready glow styles, on-cooldown look |
-| `CooldownBar.lua` | Cooldown bar for each stance and its Edit Mode settings |
-| `CustomBar.lua` | Custom cooldown bar for spells and items picked by ID, and its Edit Mode settings |
-| `Changelog.lua` | Every version's changes, shown by the options page's Change Log button (the same as `CHANGELOG.md`) |
-| `Trinkets.lua` | Trinket and usable gear bars, swap list and combat queue (from Forever Trinket Menu) |
-| `TrinketAuto.lua` | Trinket rotation, mount swap (from Forever Trinket Menu) and Argent Dawn swap |
 | `Bindings.xml` | Key bindings for Use Trinket 1 and 2 |
-| `CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
-| `Fun.lua` | Lightsaber sounds, RP emotes and proc counter on extra attacks |
-| `Assets\Fun` | The lightsaber sounds (from LightsaberCrit) |
-| `Minimap.lua` | Minimap icon that opens the options |
-| `Options.lua` | Options window (including the CDM sub-tabs), slash commands |
+| `Core\Core.lua` | Settings, shared aura container and Edit Mode helpers, event dispatch |
+| `Core\Changelog.lua` | Every version's changes, shown by the options page's Change Log button (the same as `CHANGELOG.md`) |
+| `Core\Minimap.lua` | Minimap icon that opens the options |
+| `Core\Options.lua` | Options window (including the CDM sub-tabs), slash commands |
+| `Modules\RageBar.lua` | Rage bar, marks, glow, styles, borders, size, Edit Mode position and settings |
+| `Modules\Range\Range.lua` | Range display: range checks, zones, nameplate, focus and mouseover, Edit Mode positions and the `/wu range` commands |
+| `Modules\Range\RangeEstimator.lua` | Range display: turns range check answers into a smooth distance (from Good Range) |
+| `Modules\Range\RangeTape.lua` | Range display: the tape's looks and the focus and mouseover label (from Good Range) |
+| `Modules\ShoutTimer.lua` | Battle Shout timer on the player frame |
+| `Modules\Debuffs.lua` | Sunder Armor and Demoralizing Shout tracker on the target and its Edit Mode settings |
+| `Modules\Alerts.lua` | Audio alerts for Sunder Armor, Demoralizing Shout and Battle Shout |
+| `Modules\Cooldowns\CooldownLook.lua` | Cooldown icons shared by the cooldown bars: ready glow styles, on-cooldown look |
+| `Modules\Cooldowns\CooldownBar.lua` | Cooldown bar for each stance and its Edit Mode settings |
+| `Modules\Cooldowns\CustomBar.lua` | Custom cooldown bar for spells and items picked by ID, and its Edit Mode settings |
+| `Modules\Trinkets\Trinkets.lua` | Trinket and usable gear bars, swap list and combat queue (from Forever Trinket Menu) |
+| `Modules\Trinkets\TrinketAuto.lua` | Trinket rotation, mount swap (from Forever Trinket Menu) and Argent Dawn swap |
+| `Modules\CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
+| `Modules\Fun.lua` | Lightsaber sounds, RP emotes and proc counter on extra attacks |
+| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`) and the lightsaber sounds (`Fun`, from LightsaberCrit) |
+| `Licenses` | Licenses for the code, sounds and font WU uses from others (see Credits) |
 
 ## Glow
 
@@ -323,11 +324,11 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 
 ## Credits
 
-- The trinket bar, swap list, rotation and mount swap are adapted from Forever Trinket Menu by sk0lu, MIT license; see `LICENSE-ForeverTrinketMenu.txt`.
-- Combat text moving is adapted from SCT Mover by KidMoxie (Derek Springer), MIT license; see `LICENSE-SCTMover.txt`.
-- The range display is adapted from Good Range by Andrii Zolotarenko, MIT license; see `LICENSE-GoodRange.txt`. Its range-check item list comes from LibRangeCheck-3.0 (MIT).
-- The lightsaber sounds in `Assets\Fun` come from LightsaberCrit by 4rgs (CurseForge project 1365221), MIT license; see `LICENSE-LightsaberCrit.txt`.
-- The Changa Bold font in `Assets` is by The Changa Project Authors, SIL Open Font License 1.1; see `Assets/OFL-Changa.txt`.
+- The trinket bar, swap list, rotation and mount swap are adapted from Forever Trinket Menu by sk0lu, MIT license; see `Licenses/ForeverTrinketMenu.txt`.
+- Combat text moving is adapted from SCT Mover by KidMoxie (Derek Springer), MIT license; see `Licenses/SCTMover.txt`.
+- The range display is adapted from Good Range by Andrii Zolotarenko, MIT license; see `Licenses/GoodRange.txt`. Its range-check item list comes from LibRangeCheck-3.0 (MIT).
+- The lightsaber sounds in `Assets\Fun` come from LightsaberCrit by 4rgs (CurseForge project 1365221), MIT license; see `Licenses/LightsaberCrit.txt`.
+- The Changa Bold font in `Assets\Fonts` is by The Changa Project Authors, SIL Open Font License 1.1; see `Licenses/OFL-Changa.txt`.
 
 ## Disclaimer
 
