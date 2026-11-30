@@ -86,7 +86,7 @@ local defaults = {
   mountSwapOff = true, mountSlot = 14, mountPrev = 0, -- mount swap; mountPrev: trinket that belongs in the mount slot
   ctRaised = false, ctX = 0, ctY = 0, -- self text: above other UI, offset in Blizzard's reference units
   funOff = true, funSound = "random", funChannel = "SFX", funQuiet = 0, -- Fun on extra attacks, off by default
-  funEmoteOff = true, funEmoteSec = 30, funCounts = {}, -- RP emotes (/emote, off by default), procs counted by source
+  funEmoteOff = true, funEmoteSec = 10, funCounts = {}, -- RP emotes in your chat (off by default), procs counted by source
   -- Sound and emote per source (see ns.FUN_SOURCES in Fun.lua)
   funSwordSoundOff = false, funJusticeSoundOff = false, funIronfoeSoundOff = false, funThrashSoundOff = false,
   funFlurrySoundOff = false, funWindfurySoundOff = false,

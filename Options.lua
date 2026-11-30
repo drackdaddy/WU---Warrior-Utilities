@@ -1304,7 +1304,7 @@ function ns.BuildOptions()
     Begin(left)
     Heading("Fun")
     Text("When you get an extra attack, from the Weaponmaster talent, Hand of Justice, Windfury and more: a sword"
-      .. " sound, an RP emote and a count. Each source is set on the right.")
+      .. " sound, an RP emote in your chat and a count. Each source is set on the right.")
     OnOff("Turn on Fun", "funOff", Nothing)
     Heading("Sword sounds")
     Choice("Sound", "funSound", Nothing, Off)
@@ -1316,9 +1316,12 @@ function ns.BuildOptions()
     test:SetScript("OnClick", ns.PlayFun)
     Place(test, 8, 4)
     Heading("RP emotes")
+    local note = Text("Only you see the RP emotes. The game doesn't let addons send chat on their own, so WU shows"
+      .. " them in your chat instead of as an /emote.")
+    Paint(function(t) note:SetTextColor(RGB(t.accent)) end) -- after Text's own paint, so it stands out
     local function EmoteOff() return db.funOff or db.funEmoteOff end
-    OnOff("Send RP emotes", "funEmoteOff", Nothing, Off)
-    Slider("At most one emote every (seconds)", "funEmoteSec", 10, 120, Nothing, EmoteOff)
+    OnOff("Show RP emotes", "funEmoteOff", Nothing, Off)
+    Slider("At most one emote every (seconds)", "funEmoteSec", 0, 120, Nothing, EmoteOff)
 
     -- Sources: a heading row, then one row per source. The Sound and Emote
     -- boxes are columns, so their labels are the headings; each box gets an
@@ -1407,8 +1410,7 @@ function ns.BuildOptions()
     Place(reset, 8, 4)
     Heading("How it works")
     Bullets({
-      "Hover a source's icon to read its emotes. They go out as an /emote, so players near you see them;"
-        .. " none go out while the game doesn't let addons chat.",
+      "Hover a source's icon to read its emotes.",
       "WU listens for the proc spells (the game keeps the combat log from addons). One proc gives one sound,"
         .. " one count and at most one emote.",
       Key("Sound channel") .. " picks which volume slider (Esc > Options > Audio) sets how loud. The sounds are"
