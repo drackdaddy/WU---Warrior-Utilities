@@ -6,7 +6,7 @@
   alerts, a cooldown bar for each stance, a custom cooldown bar and trinket
   and usable gear bars with swapping (adapted from Forever Trinket Menu),
   moving the game's combat text (adapted from SCT Mover) and, off until turned
-  on, sword sounds, RP emotes and a proc counter on extra attacks (Fun). Loads on warriors and
+  on, lightsaber sounds, RP emotes and a proc counter on extra attacks (Fun). Loads on warriors and
   druids; druids get the rage bar only (shown while in a form that uses rage),
   not the warrior features.
 

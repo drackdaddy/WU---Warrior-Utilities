@@ -2,6 +2,14 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.13.1 (2026-11-30)
+
+### Changed
+- Fun sounds are now LightsaberCrit's lightsaber sounds: Random (default), Saber proc, Saber crit, Saber swing 1 and Saber swing 2. A sound picked before goes back to Random.
+
+### Removed
+- WU's synthesized sword and swing sounds, and the tool that built them.
+
 ## 3.13.0 (2026-11-29)
 
 ### Added

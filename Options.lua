@@ -10,7 +10,7 @@ local db = ns.db
 -- timer), Debuffs (the debuff tracker), Custom (the custom cooldown bar) and
 -- Appearance (the look the cooldown bars share) sub-tabs, and a Trinket tab
 -- (the trinket and gear bars, rotation and mount swap), a Combat Text tab
--- (moving the game's combat text) and a Fun tab (sword sounds, RP emotes and
+-- (moving the game's combat text) and a Fun tab (lightsaber sounds, RP emotes and
 -- a proc counter on extra attacks, on its Extra Attack sub-tab). The page is
 -- its own window, opened and
 -- closed with /wu or the minimap icon, so it opens in combat too (Blizzard's
@@ -1316,10 +1316,10 @@ function ns.BuildOptions()
     local left, right = Columns(sub.extra)
     Begin(left)
     Heading("Fun")
-    Text("When you get an extra attack, from the Weaponmaster talent, Hand of Justice, Windfury and more: a sword"
+    Text("When you get an extra attack, from the Weaponmaster talent, Hand of Justice, Windfury and more: a lightsaber"
       .. " sound, an RP emote in your chat and a count. Each source is set on the right.")
     OnOff("Turn on Fun", "funOff", Nothing)
-    Heading("Sword sounds")
+    Heading("Lightsaber sounds")
     Choice("Sound", "funSound", Nothing, Off)
     Choice("Sound channel", "funChannel", Nothing, Off)
     Slider("Quiet time between sounds (seconds)", "funQuiet", 0, 5, Nothing, Off)
@@ -1427,7 +1427,7 @@ function ns.BuildOptions()
       "WU listens for the proc spells (the game keeps the combat log from addons). One proc gives one sound,"
         .. " one count and at most one emote.",
       Key("Sound channel") .. " picks which volume slider (Esc > Options > Audio) sets how loud. The sounds are"
-        .. " made for WU. Nothing is cast or used for you.",
+        .. " from LightsaberCrit. Nothing is cast or used for you.",
     })
     ShowSub("extra")
   end

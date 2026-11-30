@@ -233,20 +233,20 @@ Adapted from [SCT Mover](https://github.com/dbspringer/sct-mover) by KidMoxie (M
 - **Self text**: the numbers near your character (damage you take, heals you get). **Show above other UI elements** draws them on top. The **Horizontal** and **Vertical** sliders move them, or click **Move** for a box with sample text where they start: drag it, then **Done**. **Reset position** puts them back. Not in combat. Greyed out while self text is off in the game's options.
 - In Forever, an addon that writes to the game's combat text frame breaks it (the amounts are secret values), so WU only moves it with an animation, and draws the sample text itself.
 
-## Fun: sword sounds, RP emotes and proc counter (warriors only)
+## Fun: lightsaber sounds, RP emotes and proc counter (warriors only)
 
 Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`).
 
-- When you get an extra attack from the Weaponmaster talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, WU plays one of its own sword or swing sounds (made for WU, not taken from the game or any film), shows one of that source's RP emotes in your chat and counts the proc.
+- When you get an extra attack from the Weaponmaster talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, WU plays a lightsaber sound (from LightsaberCrit), shows one of that source's RP emotes in your chat and counts the proc.
 - The game keeps the combat log from addons, so WU listens for the proc spells (matched by their English names). An extra attack the game doesn't show as a spell isn't heard or counted. One proc plays one sound and counts once, even one that gives two attacks.
 - Nothing is ever cast or used for you.
 
-Everything is on the **Extra Attack** sub-tab. On the left, the switch and the sword sounds:
+Everything is on the **Extra Attack** sub-tab. On the left, the switch and the lightsaber sounds:
 
 | Setting | Notes |
 | --- | --- |
 | Turn on Fun | Sounds, emotes and the counter (default off) |
-| Sound | Random sword (default), Random swing (one of five humming energy-blade swings: a fast pass, a spinning throw, two passes, a heavy slow pass and a quick flick), Swing and hit, Heavy swing and hit, Double swing, Quick slash, Sword hit, Critical hit, Steel clash, Sword on plate |
+| Sound | Random (default), Saber proc, Saber crit, Saber swing 1, Saber swing 2 |
 | Sound channel | Master, Music, Effects (default), Ambience, Dialog: the game volume slider (Esc > Options > Audio) that sets how loud |
 | Quiet time between sounds (seconds) | 0 to 5 (default 0) |
 | Test | Plays the chosen sound |
@@ -274,7 +274,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 - **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
 - **Combat Text** (warriors only) — moving the game's combat text, on the **Mover** sub-tab
 - **Trinket** (warriors only) — the trinket and usable gear bars on **General**; the mount and Argent Dawn swaps and the rotation on **Auto**
-- **Fun** (warriors only) — sword sounds, RP emotes and a proc counter on extra attacks, on the **Extra Attack** sub-tab (off by default)
+- **Fun** (warriors only) — lightsaber sounds, RP emotes and a proc counter on extra attacks, on the **Extra Attack** sub-tab (off by default)
 - **CDM** (warriors only) — each stance's cooldown bar on **Stances**, the Battle Shout timer and its alert on **Battle Shout**, the debuff tracker and debuff alerts on **Debuffs**, the custom bar on **Custom**, and the cooldown icons' look on **Appearance**
 
 ## Slash commands
@@ -309,9 +309,8 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 | `TrinketAuto.lua` | Trinket rotation, mount swap (from Forever Trinket Menu) and Argent Dawn swap |
 | `Bindings.xml` | Key bindings for Use Trinket 1 and 2 |
 | `CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
-| `Fun.lua` | Sword sounds, RP emotes and proc counter on extra attacks |
-| `Assets\Fun` | The sword and swing sounds |
-| `Tools\make_sword_sounds.py` | Builds the sword and swing sounds (not loaded in game; needs Python with numpy and scipy, and ffmpeg) |
+| `Fun.lua` | Lightsaber sounds, RP emotes and proc counter on extra attacks |
+| `Assets\Fun` | The lightsaber sounds (from LightsaberCrit) |
 | `Minimap.lua` | Minimap icon that opens the options |
 | `Options.lua` | Options window (including the CDM sub-tabs), slash commands |
 
@@ -327,7 +326,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 - The trinket bar, swap list, rotation and mount swap are adapted from Forever Trinket Menu by sk0lu, MIT license; see `LICENSE-ForeverTrinketMenu.txt`.
 - Combat text moving is adapted from SCT Mover by KidMoxie (Derek Springer), MIT license; see `LICENSE-SCTMover.txt`.
 - The range display is adapted from Good Range by Andrii Zolotarenko, MIT license; see `LICENSE-GoodRange.txt`. Its range-check item list comes from LibRangeCheck-3.0 (MIT).
-- The sword and swing sounds in `Assets\Fun` are original, synthesized for WU by `Tools\make_sword_sounds.py` (no recordings, film or game audio), MIT license like the code.
+- The lightsaber sounds in `Assets\Fun` come from LightsaberCrit by 4rgs (CurseForge project 1365221), MIT license; see `LICENSE-LightsaberCrit.txt`.
 - The Changa Bold font in `Assets` is by The Changa Project Authors, SIL Open Font License 1.1; see `Assets/OFL-Changa.txt`.
 
 ## Disclaimer

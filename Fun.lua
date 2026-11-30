@@ -2,11 +2,11 @@ local addonName, ns = ...
 local db = ns.db
 
 --------------------------------------------------------------------------------
--- Fun: sword sounds, RP emotes and a proc counter on extra attacks (warriors
+-- Fun: lightsaber sounds, RP emotes and a proc counter on extra attacks (warriors
 -- only, off until turned on)
 -- When you get an extra attack, from the Weaponmaster talent, Hand of Justice,
--- Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, it plays one of WU's
--- own sword or swing sounds, shows one of that source's RP emotes in your chat
+-- Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, it plays a lightsaber
+-- sound, shows one of that source's RP emotes in your chat
 -- and counts the proc. Sound and emote can each be switched off per source.
 -- Forever keeps the combat log from addons, so the proc is found as a spell
 -- you cast (UNIT_SPELLCAST_SUCCEEDED) whose name gives the source; names are
@@ -16,8 +16,8 @@ local db = ns.db
 -- with "Interface action failed because of an AddOn", tested twice), so emotes
 -- only show in your own chat frame, in the emote color, at most one every
 -- funEmoteSec seconds (procs in between still sound and count).
--- The sword and swing sounds (Assets\Fun) are synthesized by
--- Tools\make_sword_sounds.py, so they are original and under WU's license.
+-- The sounds (Assets\Fun) are from LightsaberCrit by 4rgs, MIT license
+-- (LICENSE-LightsaberCrit.txt).
 -- They play on the game sound channel picked (funChannel), so that channel's
 -- volume slider sets how loud. Nothing is ever cast or used for the player.
 -- Set up on the Fun tab (Extra Attack sub-tab).
@@ -29,16 +29,12 @@ local db = ns.db
 local SAME = 0.6 -- seconds within which a second proc spell is the same proc
 
 local FILES = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Fun\\"
-local SWINGS = 5 -- humming energy-blade swings, Assets\Fun\swing<n>.ogg
 
 -- Sound choices (ns.LISTS.funSound): key (Assets\Fun\<key>.ogg) and
--- name. Random sword picks any of the sword sounds after the first two;
--- Random swing picks one of the SWINGS swing sounds.
+-- name. Random picks any of the sounds after the first.
 local SOUNDS = {
-  { "random", "Random sword" }, { "swings", "Random swing" },
-  { "swinghit", "Swing and hit" }, { "heavy", "Heavy swing and hit" },
-  { "double", "Double swing" }, { "slash", "Quick slash" }, { "hit", "Sword hit" }, { "crit", "Critical hit" },
-  { "clash", "Steel clash" }, { "plate", "Sword on plate" },
+  { "random", "Random" }, { "proc", "Saber proc" }, { "crit", "Saber crit" },
+  { "swing1", "Saber swing 1" }, { "swing2", "Saber swing 2" },
 }
 ns.LISTS.funSound = SOUNDS
 
@@ -101,9 +97,7 @@ local lastProc, lastSound, lastEmote = 0, 0, -math.huge
 function ns.PlayFun()
   local key = db.funSound
   if key == "random" then
-    key = SOUNDS[math.random(3, #SOUNDS)][1]
-  elseif key == "swings" then
-    key = "swing" .. math.random(SWINGS)
+    key = SOUNDS[math.random(2, #SOUNDS)][1]
   end
   PlaySoundFile(FILES .. key .. ".ogg", db.funChannel)
 end
@@ -134,7 +128,12 @@ local function Proc(source)
   Emote(source, now)
 end
 
+-- A sound picked before 3.13.1 no longer exists; such a pick goes back to
+-- Random.
 function ns.BuildFun()
+  local known
+  for _, s in ipairs(SOUNDS) do known = known or s[1] == db.funSound end
+  if not known then db.funSound = "random" end
   ns.On("UNIT_SPELLCAST_SUCCEEDED", function(_, _, spellID)
     if db.funOff or issecretvalue(spellID) then return end
     local source = PROCS[C_Spell.GetSpellName(spellID)]

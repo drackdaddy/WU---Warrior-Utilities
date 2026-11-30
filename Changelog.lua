@@ -10,6 +10,14 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.13.1", date = "2026-11-30",
+    changed = {
+      "Fun sounds are now LightsaberCrit's lightsaber sounds: Random (default), Saber proc, Saber crit, Saber swing 1 and Saber swing 2. A sound picked before goes back to Random.",
+    },
+    removed = {
+      "WU's synthesized sword and swing sounds, and the tool that built them.",
+    },
+  },
   { version = "3.13.0", date = "2026-11-29",
     added = {
       "Argent Dawn Trinket on Trinket > Auto (off by default): in Western and Eastern Plaguelands, Stratholme, Scholomance and Naxxramas your best Argent Dawn trinket goes in the chosen slot (Seal of the Dawn, then Rune of the Dawn, then Argent Dawn Commission), and the trinket it replaced goes back when you leave.",
