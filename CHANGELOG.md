@@ -11,6 +11,9 @@ Changes in each version of WU - Warrior Utilities, newest first. The same list i
 ### Removed
 - WU's synthesized sword and swing sounds, and the tool that built them.
 
+### Fixed
+- The trinket and gear swap list closed while you moved the mouse from the slot to the list. It now stays open for a moment after the mouse leaves both.
+
 ## 3.13.0 (2026-11-29)
 
 ### Added

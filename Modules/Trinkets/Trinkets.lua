@@ -168,9 +168,11 @@ end
 -- Swap list
 --------------------------------------------------------------------------------
 local MENU_COLS = 4
+local MENU_GRACE = 0.3 -- seconds off both the list and its slot before the list closes, so the gap between them can be crossed
 
 -- Shows the swap list for slot button b, one icon per item that fits, or
--- hides it when there are none. Hidden once the mouse leaves both.
+-- hides it when there are none. Hidden once the mouse has been off both for
+-- MENU_GRACE seconds.
 local function ShowMenu(b)
   local list = Choices(b.slot)
   if db.trinketMenuOff or #list == 0 then
@@ -236,7 +238,7 @@ local function ShowMenu(b)
   else
     menu:SetPoint("TOPLEFT", b, "BOTTOMLEFT", -4, -2)
   end
-  menu.slot, menu.owner = b.slot, b
+  menu.slot, menu.owner, menu.away = b.slot, b, 0
   menu:Show()
 end
 
@@ -447,8 +449,13 @@ function ns.BuildTrinkets()
   menu:SetBackdropBorderColor(0.3, 0.3, 0.3, 1)
   menu:Hide()
   menu.items = {}
-  menu:SetScript("OnUpdate", function(self)
-    if not self:IsMouseOver() and not (self.owner and self.owner:IsMouseOver()) then self:Hide() end
+  menu:SetScript("OnUpdate", function(self, elapsed)
+    if self:IsMouseOver() or (self.owner and self.owner:IsMouseOver()) then
+      self.away = 0
+    else
+      self.away = self.away + elapsed
+      if self.away >= MENU_GRACE then self:Hide() end
+    end
   end)
 
   local T, Option = LEM.SettingType, ns.EditModeOption

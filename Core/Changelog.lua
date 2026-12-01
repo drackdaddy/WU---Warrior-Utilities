@@ -18,6 +18,9 @@ ns.CHANGELOG = {
     removed = {
       "WU's synthesized sword and swing sounds, and the tool that built them.",
     },
+    fixed = {
+      "The trinket and gear swap list closed while you moved the mouse from the slot to the list. It now stays open for a moment after the mouse leaves both.",
+    },
   },
   { version = "3.13.0", date = "2026-11-29",
     added = {
