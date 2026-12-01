@@ -168,7 +168,7 @@ end
 -- Swap list
 --------------------------------------------------------------------------------
 local MENU_COLS = 4
-local MENU_GRACE = 0.3 -- seconds off both the list and its slot before the list closes, so the gap between them can be crossed
+local MENU_GRACE = 0.5 -- seconds off both the list and its slot before the list closes, so the gap between them can be crossed
 
 -- Shows the swap list for slot button b, one icon per item that fits, or
 -- hides it when there are none. Hidden once the mouse has been off both for
