@@ -1,30 +1,31 @@
 ## Interface: 16001
 ## Title: WU - Warrior Utilities
-## Notes: Rage bar with marks and styles, set up and moved in Edit Mode, a range display showing the distance to your target, a Battle Shout timer on the player frame, a Sunder Armor and Demoralizing Shout tracker, audio alerts, a cooldown bar for each stance, a custom cooldown bar for any spell or item, trinket and usable gear bars with swapping, moving the game's combat text, sword sounds, RP emotes and a proc counter on extra attacks (off until turned on) and a minimap icon to open the options.
+## Notes: Rage bar with marks and styles, set up and moved in Edit Mode, a range display showing the distance to your target, a Battle Shout timer on the player frame, a Sunder Armor and Demoralizing Shout tracker, audio alerts, a cooldown bar for each stance, a custom cooldown bar for any spell or item, trinket and usable gear bars with swapping, moving the game's combat text, a ring around the cursor (off until turned on), lightsaber sounds, RP emotes and a proc counter on extra attacks (off until turned on) and a minimap icon to open the options.
 ## Author: WU
-## Version: 3.13.0
-## IconTexture: Interface\AddOns\WU - Warrior Utilities\icon
+## Version: 3.13.1
+## IconTexture: Interface\AddOns\WU - Warrior Utilities\Assets\icon
 ## SavedVariablesPerCharacter: WUDB
 ## Dependencies: Blizzard_AuraContainer
 
 Libs\LibEditMode\namespaced.lua
 Libs\LibEditMode\embed.xml
 
-Core.lua
-RageBar.lua
-RangeEstimator.lua
-RangeTape.lua
-Range.lua
-ShoutTimer.lua
-Debuffs.lua
-Alerts.lua
-CooldownLook.lua
-CooldownBar.lua
-CustomBar.lua
-Trinkets.lua
-TrinketAuto.lua
-CombatText.lua
-Fun.lua
-Minimap.lua
-Changelog.lua
-Options.lua
+Core\Core.lua
+Modules\RageBar.lua
+Modules\Range\RangeEstimator.lua
+Modules\Range\RangeTape.lua
+Modules\Range\Range.lua
+Modules\ShoutTimer.lua
+Modules\Debuffs.lua
+Modules\Alerts.lua
+Modules\Cooldowns\CooldownLook.lua
+Modules\Cooldowns\CooldownBar.lua
+Modules\Cooldowns\CustomBar.lua
+Modules\Trinkets\Trinkets.lua
+Modules\Trinkets\TrinketAuto.lua
+Modules\CombatText.lua
+Modules\Cursor.lua
+Modules\Fun.lua
+Core\Minimap.lua
+Core\Changelog.lua
+Core\Options.lua
