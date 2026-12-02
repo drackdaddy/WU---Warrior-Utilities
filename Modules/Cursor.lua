@@ -120,7 +120,8 @@ local function Color()
     return unpack(HIGHLIGHT)
   end
   if db.cursorColorMode == "class" then
-    return C_ClassColor.GetClassColor(select(2, UnitClass("player"))):GetRGB()
+    local _, class = UnitClass("player")
+    return C_ClassColor.GetClassColor(class):GetRGB()
   end
   if db.cursorColorMode == "target" and UnitExists("target") then
     local reaction = UnitReaction("target", "player")
