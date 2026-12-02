@@ -311,11 +311,16 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 | `/wu range clear` | Warriors: clears those stats |
 | `/wu reset` | Reset all settings (including the Battle Shout timer, debuff tracker and cooldown bar settings) and bar, range display, debuff tracker and cooldown bar positions in every layout to default |
 
+## Releases
+
+Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` in the TOC has no release yet, it zips the addon into a `WU - Warrior Utilities` folder, publishes a GitHub release named `v<version>` with that version's notes from `CHANGELOG.md`, and posts the notes and download link to Discord. A push without a new version makes no release. The Discord post needs the repository secret `DISCORD_WEBHOOK_URL` (a channel webhook URL); without it, only the GitHub release is made. The workflow can also be run by hand from the **Actions** tab.
+
 ## Files
 
 | File | Contents |
 | --- | --- |
 | `Libs\LibEditMode` | LibEditMode by p3lim (Edit Mode support), embedded unmodified; see its `LICENSE.txt` |
+| `.github\workflows\release.yml` | Makes the GitHub release (and Discord post) for each new version; not part of the addon |
 | `Bindings.xml` | Key bindings for Use Trinket 1 and 2 |
 | `Core\Core.lua` | Settings, shared aura container and Edit Mode helpers, event dispatch |
 | `Core\Changelog.lua` | Every version's changes, shown by the options page's Change Log button (the same as `CHANGELOG.md`) |
