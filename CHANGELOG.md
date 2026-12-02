@@ -4,6 +4,9 @@ Changes in each version of WU - Warrior Utilities, newest first. The same list i
 
 ## 3.13.1 (2026-11-30)
 
+### Added
+- A Cursor sub-tab under Combat Text, off until you turn it on: a ring around your mouse cursor, adapted from Hello Cursor without its Retail-only parts. It shows in combat (default), always, or always and in combat even where it is hidden; it can be hidden in the open world, in dungeons and raids or battlegrounds, and while game menus are open. While you turn the camera with the right mouse button it stays put, and can show and shrink. Modern or Classic style, four sizes, a global cooldown sweep or pulse with a pop at the end, a picked, class or target reaction color, and an optional red highlight on a hostile target or while you have threat. It shows while the sub-tab is open, so you can see your changes.
+
 ### Changed
 - Fun sounds are now LightsaberCrit's lightsaber sounds: Random (default), Saber proc, Saber crit, Saber swing 1 and Saber swing 2. A sound picked before goes back to Random.
 - The addon's files are sorted into folders (Core, Modules, Assets, Licenses). Delete the old WU folder before installing this version.

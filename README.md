@@ -233,6 +233,29 @@ Adapted from [SCT Mover](https://github.com/dbspringer/sct-mover) by KidMoxie (M
 - **Self text**: the numbers near your character (damage you take, heals you get). **Show above other UI elements** draws them on top. The **Horizontal** and **Vertical** sliders move them, or click **Move** for a box with sample text where they start: drag it, then **Done**. **Reset position** puts them back. Not in combat. Greyed out while self text is off in the game's options.
 - In Forever, an addon that writes to the game's combat text frame breaks it (the amounts are secret values), so WU only moves it with an animation, and draws the sample text itself.
 
+## Cursor ring (warriors only)
+
+Adapted from Hello Cursor by Daniel Peters (MIT), without its Retail-only parts (player housing, the game's Settings panel entry, the AddOn compartment button and `/hc`). Off until you turn it on (**Turn on Cursor**) on the **Cursor** sub-tab under **Combat Text** (`/wu`). The ring shows while that sub-tab is open, so you can see your changes.
+
+- A ring around your mouse cursor, so it's easy to find in a busy fight. It only draws: it never clicks, casts or moves the camera.
+- While you hold the right mouse button to turn the camera, the ring stays where the cursor was.
+- If the game keeps a value secret from addons in combat (the global cooldown, threat, a target's reaction), WU doesn't read it: the ring just doesn't sweep, pulse or turn red for it.
+
+| Setting | Notes |
+| --- | --- |
+| Turn on Cursor | The ring (default off) |
+| Show ring | In combat (default), Always, or Always, force in combat (also in combat where it is hidden) |
+| Hide in the open world | (default off) |
+| Hide inside | None (default), Dungeons and raids, Battlegrounds, All instances |
+| Hide while game menus are open | The game menu and the game's options (default on) |
+| Mouselook | While turning the camera: Show and shrink (default), Show, Shrink, Nothing |
+| Style | Modern (neon glow, default) or Classic (flat) |
+| Size | Compact, Standard, Medium (default), Large |
+| Global cooldown | The Classic ring sweeps and the Modern ring pulses through the global cooldown, and both pop when it ends (default on) |
+| Color | Picked color (default pink), Class color, or Target's reaction |
+| Picked color | Used with Picked color (and by Target's reaction when you have no target), with **Default** |
+| Aggro | None (default), Hostile target, or Threat on you: the ring turns red |
+
 ## Fun: lightsaber sounds, RP emotes and proc counter (warriors only)
 
 Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`).
@@ -272,7 +295,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 
 - **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and volume (warriors)
 - **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
-- **Combat Text** (warriors only) — moving the game's combat text, on the **Mover** sub-tab
+- **Combat Text** (warriors only) — moving the game's combat text, on the **Mover** sub-tab, and the cursor ring, on the **Cursor** sub-tab (off by default)
 - **Trinket** (warriors only) — the trinket and usable gear bars on **General**; the mount and Argent Dawn swaps and the rotation on **Auto**
 - **Fun** (warriors only) — lightsaber sounds, RP emotes and a proc counter on extra attacks, on the **Extra Attack** sub-tab (off by default)
 - **CDM** (warriors only) — each stance's cooldown bar on **Stances**, the Battle Shout timer and its alert on **Battle Shout**, the debuff tracker and debuff alerts on **Debuffs**, the custom bar on **Custom**, and the cooldown icons' look on **Appearance**
@@ -311,8 +334,9 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 | `Modules\Trinkets\Trinkets.lua` | Trinket and usable gear bars, swap list and combat queue (from Forever Trinket Menu) |
 | `Modules\Trinkets\TrinketAuto.lua` | Trinket rotation, mount swap (from Forever Trinket Menu) and Argent Dawn swap |
 | `Modules\CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
+| `Modules\Cursor.lua` | Ring around the mouse cursor (from Hello Cursor) |
 | `Modules\Fun.lua` | Lightsaber sounds, RP emotes and proc counter on extra attacks |
-| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`) and the lightsaber sounds (`Fun`, from LightsaberCrit) |
+| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor) and the lightsaber sounds (`Fun`, from LightsaberCrit) |
 | `Licenses` | Licenses for the code, sounds and font WU uses from others (see Credits) |
 
 ## Glow
@@ -327,6 +351,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 - The trinket bar, swap list, rotation and mount swap are adapted from Forever Trinket Menu by sk0lu, MIT license; see `Licenses/ForeverTrinketMenu.txt`.
 - Combat text moving is adapted from SCT Mover by KidMoxie (Derek Springer), MIT license; see `Licenses/SCTMover.txt`.
 - The range display is adapted from Good Range by Andrii Zolotarenko, MIT license; see `Licenses/GoodRange.txt`. Its range-check item list comes from LibRangeCheck-3.0 (MIT).
+- The cursor ring and its art in `Assets\Cursor` are adapted from Hello Cursor by Daniel Peters, MIT license; see `Licenses/HelloCursor.txt`.
 - The lightsaber sounds in `Assets\Fun` come from LightsaberCrit by 4rgs (CurseForge project 1365221), MIT license; see `Licenses/LightsaberCrit.txt`.
 - The Changa Bold font in `Assets\Fonts` is by The Changa Project Authors, SIL Open Font License 1.1; see `Licenses/OFL-Changa.txt`.
 

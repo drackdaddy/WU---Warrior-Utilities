@@ -6,7 +6,8 @@
   alerts, a cooldown bar for each stance, a custom cooldown bar and trinket
   and usable gear bars with swapping (adapted from Forever Trinket Menu),
   moving the game's combat text (adapted from SCT Mover) and, off until turned
-  on, lightsaber sounds, RP emotes and a proc counter on extra attacks (Fun). Loads on warriors and
+  on, a ring around the cursor (adapted from Hello Cursor) and lightsaber sounds, RP emotes and a
+  proc counter on extra attacks (Fun). Loads on warriors and
   druids; druids get the rage bar only (shown while in a form that uses rage),
   not the warrior features.
 
@@ -86,6 +87,10 @@ local defaults = {
   mountSwapOff = true, mountSlot = 14, mountPrev = 0, -- mount swap; mountPrev: trinket that belongs in the mount slot
   dawnSwapOff = true, dawnSlot = 13, dawnPrev = 0, -- Argent Dawn swap; dawnPrev: trinket that belongs in its slot
   ctRaised = false, ctX = 0, ctY = 0, -- self text: above other UI, offset in Blizzard's reference units
+  cursorOff = true, cursorShow = "combat", cursorHideMenus = true, -- cursor ring, off by default (see Cursor.lua)
+  cursorHideWorld = false, cursorHideIn = "none", cursorMouselook = "show_shrink", cursorGcdOff = false,
+  cursorStyle = "neon", cursorSize = 80, cursorColorMode = "custom", cursorAggro = "none",
+  cursorColor = { r = 0.988, g = 0.039, b = 0.643, a = 1 }, -- Hello Cursor's pink
   funOff = true, funSound = "random", funChannel = "SFX", funQuiet = 0, -- Fun on extra attacks, off by default
   funEmoteOff = true, funEmoteSec = 10, funCounts = {}, -- RP emotes in your chat (off by default), procs counted by source
   -- Sound and emote per source (see ns.FUN_SOURCES in Fun.lua)
@@ -131,6 +136,15 @@ ns.LISTS.funChannel = {
 }
 ns.LISTS.mountSlot = { { 13, "Trinket 1" }, { 14, "Trinket 2" } }
 ns.LISTS.dawnSlot = ns.LISTS.mountSlot
+ns.LISTS.cursorShow = { { "combat", "In combat" }, { "always", "Always" }, { "override", "Always, force in combat" } }
+ns.LISTS.cursorHideIn = { { "none", "None" }, { "pve", "Dungeons and raids" }, { "pvp", "Battlegrounds" }, { "all", "All instances" } }
+ns.LISTS.cursorMouselook = {
+  { "show_shrink", "Show and shrink" }, { "show", "Show" }, { "shrink", "Shrink" }, { "none", "Nothing" },
+}
+ns.LISTS.cursorStyle = { { "neon", "Modern" }, { "classic", "Classic" } }
+ns.LISTS.cursorSize = { { 48, "Compact" }, { 64, "Standard" }, { 80, "Medium" }, { 96, "Large" } }
+ns.LISTS.cursorColorMode = { { "custom", "Picked color" }, { "class", "Class color" }, { "target", "Target's reaction" } }
+ns.LISTS.cursorAggro = { { "none", "None" }, { "hostile", "Hostile target" }, { "threat", "Threat on you" } }
 ns.LISTS.optTheme = { { "std", "Standard" }, { "arms", "Arms" }, { "fury", "Fury" }, { "prot", "Protection" } }
 ns.LISTS.cdLook = { { "normal", "Normal" }, { "grey", "Greyed out" }, { "faded", "Faded" }, { "hidden", "Hidden" } }
 ns.LISTS.debuffTextPos = { { "middle", "Middle" }, { "above", "Above the icon" }, { "below", "Below the icon" } }
@@ -314,6 +328,7 @@ ev:SetScript("OnEvent", function(self, event, ...)
       ns.BuildTrinkets()
       ns.BuildTrinketAuto()
       ns.BuildCombatText()
+      ns.BuildCursor()
       ns.BuildFun()
     end
     ns.BuildOptions()

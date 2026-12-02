@@ -10,7 +10,7 @@ local db = ns.db
 -- timer), Debuffs (the debuff tracker), Custom (the custom cooldown bar) and
 -- Appearance (the look the cooldown bars share) sub-tabs, and a Trinket tab
 -- (the trinket and gear bars, rotation and mount swap), a Combat Text tab
--- (moving the game's combat text) and a Fun tab (lightsaber sounds, RP emotes and
+-- (moving the game's combat text, and the cursor ring on its Cursor sub-tab) and a Fun tab (lightsaber sounds, RP emotes and
 -- a proc counter on extra attacks, on its Extra Attack sub-tab). The page is
 -- its own window, opened and
 -- closed with /wu or the minimap icon, so it opens in combat too (Blizzard's
@@ -41,7 +41,9 @@ local db = ns.db
 --   glowOocOff, cdLook, trinketOff, trinketMenuOff, trinketTipOff, gearOff, trinketQueue,
 --   rotate13Off, rotate14Off, mountSwapOff, mountSlot, dawnSwapOff, dawnSlot, trinketBorder,
 --   trinketMenuSide, ctRaised,
---   ctX, ctY, funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
+--   ctX, ctY, cursorOff, cursorShow, cursorHideWorld, cursorHideIn, cursorHideMenus,
+--   cursorMouselook, cursorGcdOff, cursorStyle, cursorSize, cursorColorMode, cursorColor,
+--   cursorAggro, funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
 --   funCounts, fun<source>SoundOff, fun<source>EmoteOff
 --------------------------------------------------------------------------------
 local WIDTH, HEIGHT, NAV_W, HEAD_H = 840, 640, 150, 40
@@ -1234,10 +1236,13 @@ function ns.BuildOptions()
   ------------------------------------------------------------------------------
   -- Combat Text tab (see CombatText.lua), with a Mover sub-tab: target text
   -- on the left, self text on the right. The self text controls are greyed out while self text is
-  -- off in the game's options. Warriors only (see Tabs).
+  -- off in the game's options. A Cursor sub-tab (see Cursor.lua): when the
+  -- ring shows on the left, its look on the right; off until turned on, and
+  -- everything but the switch is greyed out while it is off. The ring shows
+  -- while the sub-tab is open, so changes can be seen. Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.combat then
-    local list = { { "mover", "Mover" } }
+    local list = { { "mover", "Mover" }, { "cursor", "Cursor" } }
     local sub, ShowSub = Tabs(pages.combat, list, 0, 0, 0, 0)
     subs.combat = { list = list, show = ShowSub }
     local left, right = Columns(sub.mover)
@@ -1295,6 +1300,43 @@ function ns.BuildOptions()
     end)
     Text(Key("Move") .. " shows a box with sample text where self text starts: drag it, then click "
       .. Key("Done") .. ". Not in combat.")
+
+    sub.cursor:SetScript("OnShow", function() ns.cursorPreview = true end)
+    sub.cursor:SetScript("OnHide", function() ns.cursorPreview = false end)
+    local function CursorOff() return db.cursorOff end
+    left, right = Columns(sub.cursor)
+    Begin(left)
+    Heading("Cursor ring")
+    Text("A ring around your mouse cursor, so you can find it in a busy fight. It shows while this page is open.")
+    OnOff("Turn on Cursor", "cursorOff", ns.RefreshCursor)
+    Choice("Show ring", "cursorShow", Nothing, CursorOff)
+    Check("Hide in the open world", function() return db.cursorHideWorld end,
+      function(on) db.cursorHideWorld = on end, CursorOff)
+    Choice("Hide inside", "cursorHideIn", Nothing, CursorOff)
+    Check("Hide while game menus are open", function() return db.cursorHideMenus end,
+      function(on) db.cursorHideMenus = on end, CursorOff)
+    Choice("Mouselook", "cursorMouselook", Nothing, CursorOff)
+    Bullets({
+      Key("Always, force in combat") .. " also shows it in combat where it is hidden.",
+      Key("Mouselook") .. " is while you hold the right mouse button to turn the camera: the ring stays"
+        .. " where the cursor was, and can show even where it is hidden and shrink.",
+    })
+
+    Begin(right)
+    Heading("Look")
+    Choice("Style", "cursorStyle", ns.RefreshCursor, CursorOff)
+    Choice("Size", "cursorSize", ns.RefreshCursor, CursorOff)
+    OnOff("Global cooldown", "cursorGcdOff", Nothing, CursorOff)
+    Choice("Color", "cursorColorMode", ns.RefreshCursor, CursorOff)
+    ColorSwatch("Picked color", "cursorColor", ns.RefreshCursor,
+      function() return db.cursorOff or db.cursorColorMode ~= "custom" end, true)
+    Choice("Aggro", "cursorAggro", ns.RefreshCursor, CursorOff)
+    Bullets({
+      Key("Global cooldown") .. ": the Classic ring sweeps and the Modern ring pulses, and both pop when it ends.",
+      Key("Aggro") .. " turns the ring red on a hostile target, or while you have threat on it.",
+    })
+    Heading("Credits")
+    Text("Adapted from " .. Key("Hello Cursor") .. " by " .. Key("Daniel Peters") .. " (MIT license).")
     ShowSub("mover")
   end
 
@@ -1627,6 +1669,7 @@ SlashCmdList.WU = function(msg)
       ns.RefreshCustom()
       ns.RefreshTrinkets()
       ns.RefreshCombatText()
+      ns.RefreshCursor()
     end
     print("WU - Warrior Utilities reset")
   elseif a then

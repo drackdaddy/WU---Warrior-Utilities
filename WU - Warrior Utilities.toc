@@ -1,6 +1,6 @@
 ## Interface: 16001
 ## Title: WU - Warrior Utilities
-## Notes: Rage bar with marks and styles, set up and moved in Edit Mode, a range display showing the distance to your target, a Battle Shout timer on the player frame, a Sunder Armor and Demoralizing Shout tracker, audio alerts, a cooldown bar for each stance, a custom cooldown bar for any spell or item, trinket and usable gear bars with swapping, moving the game's combat text, lightsaber sounds, RP emotes and a proc counter on extra attacks (off until turned on) and a minimap icon to open the options.
+## Notes: Rage bar with marks and styles, set up and moved in Edit Mode, a range display showing the distance to your target, a Battle Shout timer on the player frame, a Sunder Armor and Demoralizing Shout tracker, audio alerts, a cooldown bar for each stance, a custom cooldown bar for any spell or item, trinket and usable gear bars with swapping, moving the game's combat text, a ring around the cursor (off until turned on), lightsaber sounds, RP emotes and a proc counter on extra attacks (off until turned on) and a minimap icon to open the options.
 ## Author: WU
 ## Version: 3.13.1
 ## IconTexture: Interface\AddOns\WU - Warrior Utilities\Assets\icon
@@ -24,6 +24,7 @@ Modules\Cooldowns\CustomBar.lua
 Modules\Trinkets\Trinkets.lua
 Modules\Trinkets\TrinketAuto.lua
 Modules\CombatText.lua
+Modules\Cursor.lua
 Modules\Fun.lua
 Core\Minimap.lua
 Core\Changelog.lua
