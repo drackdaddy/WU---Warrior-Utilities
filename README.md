@@ -148,8 +148,8 @@ In combat, WU says the name out loud when **Sunder Armor** or **Demoralizing Sho
 | Sunder Armor alert, Demoralizing Shout alert | CDM > Debuffs | (default on) |
 | Battle Shout alert | CDM > Battle Shout | (default on) |
 | Seconds left | Next to each alert | When it plays, 0 to 10 (default 5); 0 plays when it runs out |
-| Voice | General | Five choices: your installed Windows text-to-speech voices first, then the Raid Warning, Ready Check and Alarm Clock sounds. **Test** plays it |
-| Volume | General | High, Medium, Low (default High) |
+| Voice | General | Male voice (default), Female voice, or the Raid Warning, Ready Check or Alarm Clock sound. The voices are recorded clips in `Assets\Voices`. **Test** plays it |
+| Sound channel | General | Master, Music, Effects (default), Ambience, Dialog: the game volume slider (Esc > Options > Audio) that sets how loud |
 
 ## Cooldown bar (warriors only)
 
@@ -293,7 +293,7 @@ On the right, **Sources**: a row for each of Weaponmaster Talent, Hand of Justic
 
 The minimap icon opens the options when clicked; on warriors, right-clicking it unlocks or locks the trinket bars for dragging. Drag the icon to move it around the minimap's edge. **Show minimap icon** on the General tab hides it (default on).
 
-- **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and volume (warriors)
+- **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and sound channel (warriors)
 - **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
 - **Combat Text** (warriors only) — moving the game's combat text, on the **Mover** sub-tab, and the cursor ring, on the **Cursor** sub-tab (off by default)
 - **Trinket** (warriors only) — the trinket and usable gear bars on **General**; the mount and Argent Dawn swaps and the rotation on **Auto**
@@ -341,7 +341,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
 | `Modules\Cursor.lua` | Ring around the mouse cursor (from Hello Cursor) |
 | `Modules\Fun.lua` | Lightsaber sounds, RP emotes and proc counter on extra attacks |
-| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor) and the lightsaber sounds (`Fun`, from LightsaberCrit) |
+| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`) |
 | `Licenses` | Licenses for the code, sounds and font WU uses from others (see Credits) |
 
 ## Glow

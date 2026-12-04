@@ -65,7 +65,7 @@ local defaults = {
   debuffTextPos = "middle",
   sunderAlertOff = false, demoAlertOff = false, shoutAlertOff = false, -- audio alerts
   sunderAlertSec = 5, demoAlertSec = 5, shoutAlertSec = 5, -- seconds left when each alert plays
-  alertVoice = "tts1", alertVolume = "high", -- see ns.AlertVoices in Alerts.lua
+  alertVoice = "male", alertChannel = "SFX", -- voice or sound, and the channel it plays on (see Alerts.lua)
   cdLayouts = {}, -- cooldown bar position per Edit Mode layout name
   cdSize = 36, -- cooldown icon size in pixels
   cdCombatOnly = false,
@@ -112,7 +112,10 @@ ns.LISTS = {
   rangeLook = {
     { "tape", "Tape" }, { "label", "Label + Number" }, { "badge", "Label Only" }, { "number", "Number Only" },
   },
-  alertVolume = { { "high", "High" }, { "medium", "Medium" }, { "low", "Low" } },
+  alertVoice = {
+    { "male", "Male voice" }, { "female", "Female voice" }, { "raid", "Raid Warning (sound)" },
+    { "ready", "Ready Check (sound)" }, { "alarm", "Alarm Clock (sound)" },
+  },
   rangePlace = { { "screen", "Screen" }, { "plate", "Nameplate" }, { "both", "Screen and Nameplate" } },
   rangeTextFont = {
     { "changa", "Changa Bold" }, { "skurri", "Skurri" }, { "arial", "Arial Narrow" }, { "2002", "2002 Bold" },
@@ -129,11 +132,13 @@ ns.LISTS.trinketBorder = {
   { "none", "None" }, { "thin", "Thin line" }, { "panel", "Dark panel" }, { "tooltip", "Tooltip" }, { "gold", "Gold" },
 }
 ns.LISTS.trinketMenuSide = { { "up", "Above or right" }, { "down", "Below or left" } }
--- The game's sound channels, for Fun sounds (each has its own volume slider).
+-- The game's sound channels, for Fun sounds and audio alerts (each has its
+-- own volume slider).
 ns.LISTS.funChannel = {
   { "Master", "Master" }, { "Music", "Music" }, { "SFX", "Effects" }, { "Ambience", "Ambience" },
   { "Dialog", "Dialog" },
 }
+ns.LISTS.alertChannel = ns.LISTS.funChannel
 ns.LISTS.mountSlot = { { 13, "Trinket 1" }, { 14, "Trinket 2" } }
 ns.LISTS.dawnSlot = ns.LISTS.mountSlot
 ns.LISTS.cursorShow = { { "combat", "In combat" }, { "always", "Always" }, { "override", "Always, force in combat" } }

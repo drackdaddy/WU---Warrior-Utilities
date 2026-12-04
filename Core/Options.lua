@@ -28,7 +28,7 @@ local db = ns.db
 --   shoutWarnSize, shoutColor, debuffOff, sunderOff, demoOff, debuffFont,
 --   debuffTextColor, debuffTextPos, sunderAlertOff,
 --   demoAlertOff, shoutAlertOff, sunderAlertSec, demoAlertSec, shoutAlertSec,
---   alertVoice, alertVolume, rangeOff,
+--   alertVoice, alertChannel, rangeOff,
 --   rangeOocOff, rangeFriendlyOff,
 --   rangeLook, rangeTextFont, rangeSize, rangeWidth, rangeHeight, rangeScale,
 --   rangeUnitOff, rangeOpacity, rangePlace, rangePlateY, rangePlateScale,
@@ -690,15 +690,15 @@ function ns.BuildOptions()
   end)
   Text("Click the link, then press Ctrl+C to copy.", 6, -6)
 
-  -- The voice and volume every audio alert uses (warriors only).
+  -- The voice and sound channel every audio alert uses (warriors only).
   if ns.isWarrior then
     Heading("Audio alert voice")
-    Choice("Voice", "alertVoice", Nothing, nil, ns.AlertVoices)
-    Choice("Volume", "alertVolume", Nothing)
+    Choice("Voice", "alertVoice", Nothing)
+    Choice("Sound channel", "alertChannel", Nothing)
     local test = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
     test:SetSize(80, 22)
     test:SetText("Test")
-    test:SetScript("OnClick", function() ns.PlayAlert("Sunder") end)
+    test:SetScript("OnClick", function() ns.PlayAlert("sunder_armor") end)
     Place(test, 8, 4)
   end
 
@@ -929,7 +929,7 @@ function ns.BuildOptions()
 
     Heading("Audio alert")
     Text("Says " .. Key("Battle Shout") .. " in combat when it is about to run out, or when you enter combat"
-      .. " without it. Voice and volume are on the " .. Key("General") .. " tab.")
+      .. " without it. Voice and sound channel are on the " .. Key("General") .. " tab.")
     OnOff("Battle Shout alert", "shoutAlertOff", Nothing)
     Stepper("Seconds left when it plays", "shoutAlertSec", 0, 10, 1, Nothing, function() return db.shoutAlertOff end)
 
