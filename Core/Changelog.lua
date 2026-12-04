@@ -12,7 +12,7 @@ local _, ns = ...
 ns.CHANGELOG = {
   { version = "3.13.2", date = "2026-12-04",
     changed = {
-      "Audio alerts now use WU's own recorded voices, Male voice (default) or Female voice, in place of Windows text-to-speech. A voice or sound picked before becomes Male voice.",
+      "Audio alerts now use WU's own recorded voices, Orion (male, default) or Ara (female), in place of Windows text-to-speech. A voice or sound picked before becomes Orion.",
       "Volume under Audio alert voice is now Sound channel (Master, Music, Effects (default), Ambience, Dialog): that game volume slider (Esc > Options > Audio) sets how loud alerts are.",
     },
     removed = {
