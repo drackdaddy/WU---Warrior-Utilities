@@ -1,13 +1,13 @@
-local _, ns = ...
+local addonName, ns = ...
 local db = ns.db
 
 --------------------------------------------------------------------------------
 -- Audio alerts (warriors only)
--- Speaks (or plays a sound) when Sunder Armor on the target, Demoralizing
--- Shout or the player's Battle Shout is about to run out, a set number of
--- seconds before it does (0 = when it runs out). Battle Shout also alerts
--- when the player enters combat without it. Alerts only play in combat, and
--- Sunder and Demoralizing Shout only while the player targets an enemy.
+-- Says the aura's name when Sunder Armor on the target, Demoralizing Shout
+-- or the player's Battle Shout is about to run out, a set number of seconds
+-- before it does (0 = when it runs out). Battle Shout also alerts when the
+-- player enters combat without it. Alerts only play in combat, and Sunder
+-- and Demoralizing Shout only while the player targets an enemy.
 --
 -- Each aura has a clock (when it runs out), set the way Ultimate Warrior does:
 --   1. Read the aura list (the target's, or for Battle Shout the player's).
@@ -30,29 +30,27 @@ local db = ns.db
 -- the debuff. Sunder keeps a clock per target; Demoralizing Shout hits
 -- everything around the player, so it keeps one.
 --
--- The voice is one of Windows' text-to-speech voices (C_VoiceChat.SpeakText)
--- or a game sound (C_Sound.PlaySoundWithOptions), at the chosen volume.
+-- The voice is one of WU's recorded clips (male or female, in Assets\Voices),
+-- played on the chosen game sound channel, so that channel's volume slider
+-- sets how loud it is.
 -- Set up on the Battle Shout and Debuffs tabs under CDM on the options page.
 -- Events: PLAYER_ENTERING_WORLD, PLAYER_REGEN_DISABLED, PLAYER_REGEN_ENABLED,
 --   PLAYER_TARGET_CHANGED, UNIT_AURA, UNIT_SPELLCAST_SUCCEEDED, UNIT_COMBAT
 -- SavedVariables: sunderAlertOff, demoAlertOff, shoutAlertOff, sunderAlertSec,
---   demoAlertSec, shoutAlertSec, alertVoice, alertVolume
+--   demoAlertSec, shoutAlertSec, alertVoice, alertChannel
 --------------------------------------------------------------------------------
 
--- Each alert: settings prefix, what is said, the unit and filter its aura is
--- read with, the duration its clock starts with until the real one is seen,
--- whether a dodge can take its cast back (melee) and whether it keeps a clock
--- per target (byTarget, by GUID). Items without byTarget hold their clock
--- (expires, warned, seen, castAt) themselves.
+-- Each alert: settings prefix, its voice clip's name in Assets\Voices, the
+-- unit and filter its aura is read with, the duration its clock starts with
+-- until the real one is seen, whether a dodge can take its cast back (melee)
+-- and whether it keeps a clock per target (byTarget, by GUID). Items without
+-- byTarget hold their clock (expires, warned, seen, castAt) themselves.
 local ITEMS = {
-  { key = "sunder", say = "Sunder", unit = "target", filter = "HARMFUL", dur = 30, melee = true, byTarget = {} },
-  { key = "demo", say = "Demo Shout", unit = "target", filter = "HARMFUL", dur = 45 },
-  { key = "shout", say = "Battle Shout", unit = "player", filter = "HELPFUL", dur = 120 },
+  { key = "sunder", clip = "sunder_armor", unit = "target", filter = "HARMFUL", dur = 30, melee = true, byTarget = {} },
+  { key = "demo", clip = "demo_shout", unit = "target", filter = "HARMFUL", dur = 45 },
+  { key = "shout", clip = "battle_shout", unit = "player", filter = "HELPFUL", dur = 120 },
 }
-local SOUNDS = { -- game sounds offered after the installed voices: key, name, sound kit ID
-  { "raid", "Raid Warning", 8959 }, { "ready", "Ready Check", 8960 }, { "alarm", "Alarm Clock", 12889 },
-}
-local VOLUME = { high = 1, medium = 0.6, low = 0.3 }
+local VOICES = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Voices\\"
 local INTERVAL = 0.2 -- seconds between checks in combat
 local GRACE = 1 -- seconds a fresh cast's aura may take to show in the list
 local MISS_WINDOW = 0.4 -- seconds between a cast and a miss that belong together
@@ -63,36 +61,10 @@ local ticker, lastMissAt, lastCast = nil, 0, nil
 -- until combat ends or, for the target, the target changes.
 local hidden = {}
 
--- Returns the five voice choices, { key, name, tts = voiceID } or
--- { key, name, sound = soundKitID }: the installed text-to-speech voices
--- first, then game sounds. Used by the options page and PlayAlert.
-function ns.AlertVoices()
-  local list = {}
-  for i, v in ipairs(C_VoiceChat.GetTtsVoices() or {}) do
-    if #list == 5 then break end
-    local name = v.name:gsub(" Desktop.*", ""):gsub("^Microsoft ", "")
-    list[#list + 1] = { "tts" .. i, name .. " (voice)", tts = v.voiceID }
-  end
-  for _, s in ipairs(SOUNDS) do
-    if #list < 5 then list[#list + 1] = { s[1], s[2] .. " (sound)", sound = s[3] } end
-  end
-  return list
-end
-
--- Says text with the chosen voice and volume (the first choice if the saved
--- voice is no longer installed). Also used by the options page's Test button.
-function ns.PlayAlert(text)
-  local list, voice = ns.AlertVoices()
-  for _, v in ipairs(list) do
-    if v[1] == db.alertVoice then voice = v end
-  end
-  voice = voice or list[1]
-  local volume = VOLUME[db.alertVolume]
-  if voice.tts then
-    C_VoiceChat.SpeakText(voice.tts, text, 0, volume * 100, true)
-  else
-    C_Sound.PlaySoundWithOptions({ soundKitID = voice.sound, volumeOverride = volume })
-  end
+-- Plays clip (an ITEMS clip name) in the chosen voice on the chosen channel.
+-- Also used by the options page's Test button.
+function ns.PlayAlert(clip)
+  PlaySoundFile(VOICES .. clip .. "_" .. db.alertVoice .. ".ogg", db.alertChannel)
 end
 
 -- The clock for item: its own, or for Sunder the current target's (nil
@@ -174,7 +146,7 @@ local function Check()
       local c = Clock(item)
       if c and c.expires and not c.warned and GetTime() >= c.expires - db[item.key .. "AlertSec"] then
         c.warned = true
-        ns.PlayAlert(item.say)
+        ns.PlayAlert(item.clip)
       end
     end
   end

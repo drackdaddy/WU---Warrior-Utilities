@@ -2,6 +2,18 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.13.2 (2026-12-04)
+
+### Changed
+- Audio alerts now use WU's own recorded voices, Orion (male, default) or Ara (female), in place of Windows text-to-speech, at about the loudness of the game's own sounds. A voice or sound picked before becomes Orion.
+- Volume under Audio alert voice is now Sound channel (Master, Music, Effects, Ambience, Dialog (default)): that game volume slider (Esc > Options > Audio) sets how loud alerts are.
+
+### Removed
+- The Raid Warning, Ready Check and Alarm Clock sounds from the alert Voice list.
+
+### Fixed
+- The Voice list only showed the three game sounds when the game reported no text-to-speech voices, and alerts played Raid Warning instead of a voice.
+
 ## 3.13.1 (2026-11-30)
 
 ### Added

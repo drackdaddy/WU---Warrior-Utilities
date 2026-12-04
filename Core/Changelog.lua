@@ -10,6 +10,18 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.13.2", date = "2026-12-04",
+    changed = {
+      "Audio alerts now use WU's own recorded voices, Orion (male, default) or Ara (female), in place of Windows text-to-speech, at about the loudness of the game's own sounds. A voice or sound picked before becomes Orion.",
+      "Volume under Audio alert voice is now Sound channel (Master, Music, Effects, Ambience, Dialog (default)): that game volume slider (Esc > Options > Audio) sets how loud alerts are.",
+    },
+    removed = {
+      "The Raid Warning, Ready Check and Alarm Clock sounds from the alert Voice list.",
+    },
+    fixed = {
+      "The Voice list only showed the three game sounds when the game reported no text-to-speech voices, and alerts played Raid Warning instead of a voice.",
+    },
+  },
   { version = "3.13.1", date = "2026-11-30",
     added = {
       "A Cursor sub-tab under Combat Text, off until you turn it on: a ring around your mouse cursor, adapted from Hello Cursor without its Retail-only parts. It shows in combat (default), always, or always and in combat even where it is hidden; it can be hidden in the open world, in dungeons and raids or battlegrounds, and while game menus are open. While you turn the camera with the right mouse button it stays put, and can show and shrink. Modern or Classic style, four sizes, a global cooldown sweep or pulse with a pop at the end, a picked, class or target reaction color, and an optional red highlight on a hostile target or while you have threat. It shows while the sub-tab is open, so you can see your changes.",
