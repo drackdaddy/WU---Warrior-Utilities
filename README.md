@@ -149,7 +149,7 @@ In combat, WU says the name out loud when **Sunder Armor** or **Demoralizing Sho
 | Battle Shout alert | CDM > Battle Shout | (default on) |
 | Seconds left | Next to each alert | When it plays, 0 to 10 (default 5); 0 plays when it runs out |
 | Voice | General | Orion (male, default) or Ara (female), recorded clips in `Assets\Voices`. **Test** plays it |
-| Sound channel | General | Master, Music, Effects (default), Ambience, Dialog: the game volume slider (Esc > Options > Audio) that sets how loud |
+| Sound channel | General | Master, Music, Effects, Ambience, Dialog (default): the game volume slider (Esc > Options > Audio) that sets how loud |
 
 ## Cooldown bar (warriors only)
 
@@ -270,7 +270,7 @@ Everything is on the **Extra Attack** sub-tab. On the left, the switch and the l
 | --- | --- |
 | Turn on Fun | Sounds, emotes and the counter (default off) |
 | Sound | Random (default), Saber proc, Saber crit, Saber swing 1, Saber swing 2 |
-| Sound channel | Master, Music, Effects (default), Ambience, Dialog: the game volume slider (Esc > Options > Audio) that sets how loud |
+| Sound channel | Master, Music, Effects, Ambience, Dialog (default): the game volume slider (Esc > Options > Audio) that sets how loud |
 | Quiet time between sounds (seconds) | 0 to 5 (default 0) |
 | Test | Plays the chosen sound |
 

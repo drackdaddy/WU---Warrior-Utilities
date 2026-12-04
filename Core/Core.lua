@@ -65,7 +65,7 @@ local defaults = {
   debuffTextPos = "middle",
   sunderAlertOff = false, demoAlertOff = false, shoutAlertOff = false, -- audio alerts
   sunderAlertSec = 5, demoAlertSec = 5, shoutAlertSec = 5, -- seconds left when each alert plays
-  alertVoice = "male", alertChannel = "SFX", -- voice, and the channel it plays on (see Alerts.lua)
+  alertVoice = "male", alertChannel = "Dialog", -- voice, and the channel it plays on (see Alerts.lua)
   cdLayouts = {}, -- cooldown bar position per Edit Mode layout name
   cdSize = 36, -- cooldown icon size in pixels
   cdCombatOnly = false,
