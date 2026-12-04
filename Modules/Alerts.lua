@@ -6,8 +6,9 @@ local db = ns.db
 -- Says the aura's name (or plays a game sound) when Sunder Armor on the
 -- target, Demoralizing Shout or the player's Battle Shout is about to run
 -- out, a set number of seconds before it does (0 = when it runs out).
--- Battle Shout also alerts when the player enters combat without it. Alerts only play in combat, and
--- Sunder and Demoralizing Shout only while the player targets an enemy.
+-- Battle Shout also alerts when the player enters combat without it. Alerts
+-- only play in combat, and Sunder and Demoralizing Shout only while the
+-- player targets an enemy.
 --
 -- Each aura has a clock (when it runs out), set the way Ultimate Warrior does:
 --   1. Read the aura list (the target's, or for Battle Shout the player's).
@@ -43,8 +44,8 @@ local db = ns.db
 -- Each alert: settings prefix, its voice clip's name in Assets\Voices, the
 -- unit and filter its aura is read with, the duration its clock starts with
 -- until the real one is seen, whether a dodge can take its cast back (melee)
--- and whether it keeps a clock per target (byTarget, by GUID). Items without byTarget hold their clock
--- (expires, warned, seen, castAt) themselves.
+-- and whether it keeps a clock per target (byTarget, by GUID). Items without
+-- byTarget hold their clock (expires, warned, seen, castAt) themselves.
 local ITEMS = {
   { key = "sunder", clip = "sunder_armor", unit = "target", filter = "HARMFUL", dur = 30, melee = true, byTarget = {} },
   { key = "demo", clip = "demo_shout", unit = "target", filter = "HARMFUL", dur = 45 },
