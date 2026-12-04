@@ -65,7 +65,7 @@ local defaults = {
   debuffTextPos = "middle",
   sunderAlertOff = false, demoAlertOff = false, shoutAlertOff = false, -- audio alerts
   sunderAlertSec = 5, demoAlertSec = 5, shoutAlertSec = 5, -- seconds left when each alert plays
-  alertVoice = "male", alertChannel = "SFX", -- voice or sound, and the channel it plays on (see Alerts.lua)
+  alertVoice = "male", alertChannel = "SFX", -- voice, and the channel it plays on (see Alerts.lua)
   cdLayouts = {}, -- cooldown bar position per Edit Mode layout name
   cdSize = 36, -- cooldown icon size in pixels
   cdCombatOnly = false,
@@ -112,10 +112,7 @@ ns.LISTS = {
   rangeLook = {
     { "tape", "Tape" }, { "label", "Label + Number" }, { "badge", "Label Only" }, { "number", "Number Only" },
   },
-  alertVoice = {
-    { "male", "Male voice" }, { "female", "Female voice" }, { "raid", "Raid Warning (sound)" },
-    { "ready", "Ready Check (sound)" }, { "alarm", "Alarm Clock (sound)" },
-  },
+  alertVoice = { { "male", "Male voice" }, { "female", "Female voice" } },
   rangePlace = { { "screen", "Screen" }, { "plate", "Nameplate" }, { "both", "Screen and Nameplate" } },
   rangeTextFont = {
     { "changa", "Changa Bold" }, { "skurri", "Skurri" }, { "arial", "Arial Narrow" }, { "2002", "2002 Bold" },

@@ -3,12 +3,11 @@ local db = ns.db
 
 --------------------------------------------------------------------------------
 -- Audio alerts (warriors only)
--- Says the aura's name (or plays a game sound) when Sunder Armor on the
--- target, Demoralizing Shout or the player's Battle Shout is about to run
--- out, a set number of seconds before it does (0 = when it runs out).
--- Battle Shout also alerts when the player enters combat without it. Alerts
--- only play in combat, and Sunder and Demoralizing Shout only while the
--- player targets an enemy.
+-- Says the aura's name when Sunder Armor on the target, Demoralizing Shout
+-- or the player's Battle Shout is about to run out, a set number of seconds
+-- before it does (0 = when it runs out). Battle Shout also alerts when the
+-- player enters combat without it. Alerts only play in combat, and Sunder
+-- and Demoralizing Shout only while the player targets an enemy.
 --
 -- Each aura has a clock (when it runs out), set the way Ultimate Warrior does:
 --   1. Read the aura list (the target's, or for Battle Shout the player's).
@@ -31,9 +30,9 @@ local db = ns.db
 -- the debuff. Sunder keeps a clock per target; Demoralizing Shout hits
 -- everything around the player, so it keeps one.
 --
--- The voice is one of WU's recorded clips (male or female, in Assets\Voices)
--- or a game sound, played on the chosen game sound channel, so that
--- channel's volume slider sets how loud it is.
+-- The voice is one of WU's recorded clips (male or female, in Assets\Voices),
+-- played on the chosen game sound channel, so that channel's volume slider
+-- sets how loud it is.
 -- Set up on the Battle Shout and Debuffs tabs under CDM on the options page.
 -- Events: PLAYER_ENTERING_WORLD, PLAYER_REGEN_DISABLED, PLAYER_REGEN_ENABLED,
 --   PLAYER_TARGET_CHANGED, UNIT_AURA, UNIT_SPELLCAST_SUCCEEDED, UNIT_COMBAT
@@ -52,7 +51,6 @@ local ITEMS = {
   { key = "shout", clip = "battle_shout", unit = "player", filter = "HELPFUL", dur = 120 },
 }
 local VOICES = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Voices\\"
-local SOUNDS = { raid = 8959, ready = 8960, alarm = 12889 } -- game sound kit ID per alertVoice choice
 local INTERVAL = 0.2 -- seconds between checks in combat
 local GRACE = 1 -- seconds a fresh cast's aura may take to show in the list
 local MISS_WINDOW = 0.4 -- seconds between a cast and a miss that belong together
@@ -63,15 +61,10 @@ local ticker, lastMissAt, lastCast = nil, 0, nil
 -- until combat ends or, for the target, the target changes.
 local hidden = {}
 
--- Plays clip (an ITEMS clip name) in the chosen voice, or the chosen game
--- sound, on the chosen channel. Also used by the options page's Test button.
+-- Plays clip (an ITEMS clip name) in the chosen voice on the chosen channel.
+-- Also used by the options page's Test button.
 function ns.PlayAlert(clip)
-  local sound = SOUNDS[db.alertVoice]
-  if sound then
-    PlaySound(sound, db.alertChannel)
-  else
-    PlaySoundFile(VOICES .. clip .. "_" .. db.alertVoice .. ".ogg", db.alertChannel)
-  end
+  PlaySoundFile(VOICES .. clip .. "_" .. db.alertVoice .. ".ogg", db.alertChannel)
 end
 
 -- The clock for item: its own, or for Sunder the current target's (nil

@@ -148,7 +148,7 @@ In combat, WU says the name out loud when **Sunder Armor** or **Demoralizing Sho
 | Sunder Armor alert, Demoralizing Shout alert | CDM > Debuffs | (default on) |
 | Battle Shout alert | CDM > Battle Shout | (default on) |
 | Seconds left | Next to each alert | When it plays, 0 to 10 (default 5); 0 plays when it runs out |
-| Voice | General | Male voice (default), Female voice, or the Raid Warning, Ready Check or Alarm Clock sound. The voices are recorded clips in `Assets\Voices`. **Test** plays it |
+| Voice | General | Male voice (default) or Female voice, recorded clips in `Assets\Voices`. **Test** plays it |
 | Sound channel | General | Master, Music, Effects (default), Ambience, Dialog: the game volume slider (Esc > Options > Audio) that sets how loud |
 
 ## Cooldown bar (warriors only)
