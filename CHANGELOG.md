@@ -5,7 +5,7 @@ Changes in each version of WU - Warrior Utilities, newest first. The same list i
 ## 3.13.2 (2026-12-04)
 
 ### Changed
-- Audio alerts now use WU's own recorded voices, Orion (male, default) or Ara (female), in place of Windows text-to-speech. A voice or sound picked before becomes Orion.
+- Audio alerts now use WU's own recorded voices, Orion (male, default) or Ara (female), in place of Windows text-to-speech, at about the loudness of the game's own sounds. A voice or sound picked before becomes Orion.
 - Volume under Audio alert voice is now Sound channel (Master, Music, Effects, Ambience, Dialog (default)): that game volume slider (Esc > Options > Audio) sets how loud alerts are.
 
 ### Removed
