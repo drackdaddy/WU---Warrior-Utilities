@@ -2,6 +2,11 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.13.3 (2026-12-12)
+
+### Added
+- Hyjal Postal Clasp while swimming on Trinket > Auto, under Mount Trinket (off by default): while you swim and aren't mounted, the Hyjal Postal Clasp (5% running and swimming speed) goes in the mount trinket's slot, and the trinket it replaced goes back when you leave the water. Needs Mount Trinket on.
+
 ## 3.13.2 (2026-12-04)
 
 ### Changed

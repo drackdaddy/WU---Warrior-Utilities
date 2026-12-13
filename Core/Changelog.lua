@@ -10,6 +10,11 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.13.3", date = "2026-12-12",
+    added = {
+      "Hyjal Postal Clasp while swimming on Trinket > Auto, under Mount Trinket (off by default): while you swim and aren't mounted, the Hyjal Postal Clasp (5% running and swimming speed) goes in the mount trinket's slot, and the trinket it replaced goes back when you leave the water. Needs Mount Trinket on.",
+    },
+  },
   { version = "3.13.2", date = "2026-12-04",
     changed = {
       "Audio alerts now use WU's own recorded voices, Orion (male, default) or Ara (female), in place of Windows text-to-speech, at about the loudness of the game's own sounds. A voice or sound picked before becomes Orion.",
