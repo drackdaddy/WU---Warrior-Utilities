@@ -2,7 +2,7 @@ local _, ns = ...
 local db = ns.db
 
 --------------------------------------------------------------------------------
--- Trinket rotation, mount swap and Argent Dawn swap (warriors only)
+-- Trinket rotation, mount and swim swap and Argent Dawn swap (warriors only)
 -- Adapted from Forever Trinket Menu by sk0lu (MIT, see Licenses/ForeverTrinketMenu.txt).
 --   rotation     each trinket slot can have a list of trinkets in priority
 --                order (Alt+click one in the swap list, see Trinkets.lua;
@@ -22,6 +22,10 @@ local db = ns.db
 --                A flight path doesn't count as mounting: nothing is swapped
 --                while the flight map is open, while you fly, or for HOLD
 --                seconds after either ends.
+--   swim swap    part of the mount swap: while you swim (not mounted), the
+--                Hyjal Postal Clasp (5% running and swimming speed) goes in
+--                the mount slot, and the one it replaced goes back when you
+--                leave the water. It is treated as a riding trinket while on.
 --   Argent Dawn  in the Plaguelands, Stratholme, Scholomance and Naxxramas
 --                (where Scourgestones drop and the Seal's and Rune's undead
 --                bonus counts), your best Argent Dawn trinket goes in the
@@ -42,12 +46,13 @@ local db = ns.db
 -- see it.
 -- Events: TAXIMAP_OPENED, TAXIMAP_CLOSED (the flight map, see CheckMount)
 -- SavedVariables: trinketQueue, rotate13Off, rotate14Off, mountSwapOff,
---   mountSlot, mountPrev (the trinket that belongs in the mount slot),
+--   swimSwapOff, mountSlot, mountPrev (the trinket that belongs in the mount slot),
 --   dawnSwapOff, dawnSlot, dawnPrev (the trinket that belongs in the Argent
 --   Dawn slot)
 --------------------------------------------------------------------------------
 local RIDING = { 11122, 25653 } -- Carrot on a Stick, Riding Crop
 local DESERT_ROSE = 274648 -- mount speed in sandy zones only
+local CLASP = 260308 -- Hyjal Postal Clasp: running and swimming speed, for the swim swap
 -- Sandy zones by UiMapID: Tanaris, Silithus. Each zone is listed under both
 -- its Mainline and its Classic map ID, as which one Forever uses is unconfirmed.
 local SANDY = { [71] = true, [1446] = true, [81] = true, [1451] = true }
@@ -60,7 +65,7 @@ local READY = 30 -- seconds left that count as ready
 local INTERVAL = 0.5 -- seconds between checks
 local RETRY = 3 -- seconds between tries at a mount swap the game refused
 local HOLD = 3 -- seconds the mount swap keeps waiting after a flight path or the flight map
-local mounted, inDawn, nextTry, taxiMap, taxiEnd
+local mounted, swimming, inDawn, nextTry, taxiMap, taxiEnd
 
 -- Adds item id to slot's rotation, or takes it off. Used by the swap list.
 function ns.ToggleRotation(slot, id)
@@ -78,9 +83,10 @@ local function Left(id, slot)
   return ns.CooldownLeft(C_Item.GetItemCooldown(id))
 end
 
--- True when item id is one of the riding trinkets.
+-- True when item id is one of the riding trinkets, or the Hyjal Postal Clasp
+-- while the swim swap is on.
 local function IsRiding(id)
-  return id == DESERT_ROSE or tContains(RIDING, id)
+  return id == DESERT_ROSE or tContains(RIDING, id) or (id == CLASP and not db.swimSwapOff)
 end
 
 -- True when item id is one of the Argent Dawn trinkets.
@@ -91,7 +97,7 @@ end
 -- Puts the first ready trinket on slot's list on (queued in combat), while
 -- the one worn is on cooldown. Nothing changes while a swap already waits for
 -- the slot, so a pick made by hand in combat is kept, and a trinket queued
--- for the other slot is skipped. While mounted, the slot the mount swap holds
+-- for the other slot is skipped. While mounted or swimming, the slot the mount swap holds
 -- is skipped. While a riding trinket is in that slot, the trinket that goes
 -- back there is left in the bags, or the swap back would only trade the
 -- riding trinket into the other slot. The same goes for the Argent Dawn
@@ -99,7 +105,7 @@ end
 -- that goes back there. Nothing happens while you're dead.
 local function Rotate(slot)
   local list = db.trinketQueue[slot]
-  if db["rotate" .. slot .. "Off"] or #list == 0 or (mounted and slot == db.mountSlot)
+  if db["rotate" .. slot .. "Off"] or #list == 0 or ((mounted or swimming) and slot == db.mountSlot)
     or (inDawn and not db.dawnSwapOff and slot == db.dawnSlot) or UnitIsDeadOrGhost("player") then return end
   if ns.QueuedItem(slot) then return end
   local worn = GetInventoryItemID("player", slot)
@@ -188,21 +194,26 @@ end
 -- While the Argent Dawn swap keeps the slot (see DawnHolds), nothing goes on
 -- while mounted; riding out of its zones, its trinket is swapped for the
 -- riding trinket like one of your own.
+-- With the swim swap on, swimming while not mounted works the same way, with
+-- the Hyjal Postal Clasp in place of the riding trinket (mountPrev when you
+-- don't own it).
 local function CheckMount()
   if taxiMap or UnitOnTaxi("player") then taxiEnd = GetTime() return end
   if taxiEnd and GetTime() - taxiEnd < HOLD then return end
   local now = IsMounted()
-  local changed = now ~= mounted
-  mounted = now
+  local swim = not now and not db.swimSwapOff and IsSwimming() or false
+  local changed = now ~= mounted or swim ~= swimming
+  mounted, swimming = now, swim
   if changed then nextTry = nil end -- first try at a new swap goes at once
   if db.mountSwapOff then return end
   local slot = db.mountSlot
   local worn = GetInventoryItemID("player", slot)
-  if not IsRiding(worn) and (changed or not now) then db.mountPrev = worn or 0 end
+  local active = now or swim
+  if not IsRiding(worn) and (changed or not active) then db.mountPrev = worn or 0 end
   local prev = db.mountPrev
-  if now then
+  if active then
     if DawnHolds(slot) then return end
-    local want = RidingTrinket() or prev
+    local want = (swim and Owned(CLASP) and CLASP) or (now and RidingTrinket()) or prev
     if want ~= 0 and worn ~= want and (IsRiding(worn) or IsDawn(worn) or (worn or 0) == prev) then
       Swap(want, slot)
     end
@@ -222,8 +233,9 @@ end
 -- trinket put on by hand is left alone. Away from there, while one is in the
 -- slot, dawnPrev goes back. Both are tried again until they take (see Swap).
 -- With the mount swap in the same slot: riding in, the riding trinket is
--- swapped for the Argent Dawn one; riding out, it is left for the mount swap
--- to swap for the riding trinket, and dawnPrev goes back once you're off.
+-- swapped for the Argent Dawn one; riding (or swimming) out, it is left for
+-- the mount swap to swap for the riding trinket (or the Hyjal Postal Clasp),
+-- and dawnPrev goes back once you're off (or out of the water).
 local function CheckDawn()
   if db.dawnSwapOff then return end
   local slot = db.dawnSlot
@@ -237,7 +249,7 @@ local function CheckDawn()
   if now then
     local want = BestDawn()
     if want and worn ~= want and (IsDawn(worn) or IsRiding(worn) or (worn or 0) == prev) then Swap(want, slot) end
-  elseif prev ~= 0 and IsDawn(worn) and not (mounted and not db.mountSwapOff and slot == db.mountSlot) then
+  elseif prev ~= 0 and IsDawn(worn) and not ((mounted or swimming) and not db.mountSwapOff and slot == db.mountSlot) then
     Swap(prev, slot)
   end
 end

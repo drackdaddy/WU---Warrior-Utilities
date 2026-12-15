@@ -85,6 +85,7 @@ local defaults = {
   gearOff = true, gearLayouts = {}, gearSize = 32, gearCombatOnly = false, gearVertical = false, -- usable gear bar, off by default
   trinketQueue = { [13] = {}, [14] = {} }, rotate13Off = true, rotate14Off = true, -- rotation (item IDs by slot)
   mountSwapOff = true, mountSlot = 14, mountPrev = 0, -- mount swap; mountPrev: trinket that belongs in the mount slot
+  swimSwapOff = true, -- swim swap: Hyjal Postal Clasp in the mount slot while swimming
   dawnSwapOff = true, dawnSlot = 13, dawnPrev = 0, -- Argent Dawn swap; dawnPrev: trinket that belongs in its slot
   ctRaised = false, ctX = 0, ctY = 0, -- self text: above other UI, offset in Blizzard's reference units
   cursorOff = true, cursorShow = "combat", cursorHideMenus = true, -- cursor ring, off by default (see Cursor.lua)

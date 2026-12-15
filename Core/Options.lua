@@ -39,7 +39,7 @@ local db = ns.db
 --   defensiveAlertOff, berserkerAlertOff, cdHide, cdOrder, cdNoGlow,
 --   customOff, customList, glowStyle, glowColor, glowSpeed, glowSize,
 --   glowOocOff, cdLook, trinketOff, trinketMenuOff, trinketTipOff, gearOff, trinketQueue,
---   rotate13Off, rotate14Off, mountSwapOff, mountSlot, dawnSwapOff, dawnSlot, trinketBorder,
+--   rotate13Off, rotate14Off, mountSwapOff, swimSwapOff, mountSlot, dawnSwapOff, dawnSlot, trinketBorder,
 --   trinketMenuSide, ctRaised,
 --   ctX, ctY, cursorOff, cursorShow, cursorHideWorld, cursorHideIn, cursorHideMenus,
 --   cursorMouselook, cursorGcdOff, cursorStyle, cursorSize, cursorColorMode, cursorColor,
@@ -1192,6 +1192,7 @@ function ns.BuildOptions()
     Text("Carrot on a Stick or Riding Crop, or The Desert Rose in Tanaris and Silithus.")
     OnOff("Mount Trinket", "mountSwapOff", ns.RefreshTrinkets)
     Choice("Put it in", "mountSlot", ns.RefreshTrinkets, function() return db.mountSwapOff end)
+    OnOff("Hyjal Postal Clasp while swimming", "swimSwapOff", Nothing, function() return db.mountSwapOff end)
 
     Heading("Argent Dawn")
     Text("Seal of the Dawn, then Rune of the Dawn, then Argent Dawn Commission, in the Plaguelands, Stratholme,"
