@@ -10,6 +10,11 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.13.4", date = "2026-12-15",
+    fixed = {
+      "Abilities with more than one rank, such as Intercept, Bloodthirst and Pummel, went missing from the stance cooldown bars once you trained a higher rank. The bars now show the rank you have.",
+    },
+  },
   { version = "3.13.3", date = "2026-12-12",
     added = {
       "Hyjal Postal Clasp while swimming on Trinket > Auto, under Mount Trinket (off by default): while you swim and aren't mounted, the Hyjal Postal Clasp (5% running and swimming speed) goes in the mount trinket's slot, and the trinket it replaced goes back when you leave the water. Needs Mount Trinket on.",

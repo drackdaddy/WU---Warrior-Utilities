@@ -221,6 +221,31 @@ function ns.AuraContainer(parent, unit, filter, ids, w, h, init)
 end
 
 --------------------------------------------------------------------------------
+-- Spellbook helper
+-- Shared by the range display and the cooldown bar. Training a new rank of a
+-- warrior ability replaces the old one, so a rank 1 spell ID stops counting as
+-- known; the spellbook holds the rank the player has.
+--------------------------------------------------------------------------------
+
+-- Calls fn(spellID, name) for each active spell the player has learned, at its
+-- highest known rank.
+function ns.EachSpell(fn)
+  local bank = Enum.SpellBookSpellBank.Player
+  for line = 1, C_SpellBook.GetNumSpellBookSkillLines() do
+    local lineInfo = C_SpellBook.GetSpellBookSkillLineInfo(line)
+    if lineInfo and not lineInfo.shouldHide then
+      for i = lineInfo.itemIndexOffset + 1, lineInfo.itemIndexOffset + lineInfo.numSpellBookItems do
+        local item = C_SpellBook.GetSpellBookItemInfo(i, bank)
+        if item and item.itemType == Enum.SpellBookItemType.Spell and not item.isPassive
+          and item.spellID and not C_SpellBook.IsSpellBookItemLowRank(i, bank) then
+          fn(item.spellID, item.name)
+        end
+      end
+    end
+  end
+end
+
+--------------------------------------------------------------------------------
 -- Edit Mode helpers
 -- Shared by the rage bar, the range display, the debuff tracker and the
 -- cooldown bar. LibEditMode registers a frame

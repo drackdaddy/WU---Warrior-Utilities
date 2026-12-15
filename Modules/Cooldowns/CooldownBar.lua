@@ -25,7 +25,8 @@ local db, LEM = ns.db, ns.LibEditMode
 --------------------------------------------------------------------------------
 
 -- Each stance: saved-settings key, stance spell ID, name and its abilities
--- (rank 1 spell IDs; every rank shares one cooldown), in default bar order.
+-- (rank 1 spell IDs, which settings are saved under; the bar shows the rank
+-- the player has), in default bar order.
 ns.STANCES = {
   { key = "battle", form = 2457, name = "Battle Stance", spells = {
     100, -- Charge
@@ -68,6 +69,7 @@ local GAP = 4 -- pixels between icons
 local DEFAULT_POS = { point = "CENTER", x = 0, y = -215 }
 local holder, PlacePosition
 local icons, count = {}, 0 -- icon frames (reused) and how many are in use
+local ranks = {} -- spell name -> spell ID of the rank in the player's spellbook
 
 -- Returns a new list of stance s's abilities in the player's order: the saved
 -- order (db.cdOrder), then any ability it doesn't list (such as one added in
@@ -83,6 +85,12 @@ function ns.CooldownOrder(s)
     if not seen[id] then order[#order + 1] = id end
   end
   return order
+end
+
+-- The spell ID of the rank the player has of an ability (given its rank 1
+-- ID), or nil if it isn't learned.
+local function KnownRank(id)
+  return C_SpellBook.IsSpellKnown(id) and id or ranks[C_Spell.GetSpellName(id)]
 end
 
 -- The stance the player is in, or nil when out of stance.
@@ -113,11 +121,12 @@ local function Update()
     local hide, noGlow = db.cdHide[s.key], db.cdNoGlow[s.key]
     local glow = not off and not db[s.key .. "AlertOff"]
     for _, id in ipairs(ns.CooldownOrder(s)) do
-      if IsPlayerSpell(id) and not hide[id] then
+      local rank = KnownRank(id)
+      if rank and not hide[id] then
         count = count + 1
         icons[count] = icons[count] or ns.NewCooldownIcon(holder)
         local f, tex = icons[count], C_Spell.GetSpellTexture(id)
-        f.spell = id
+        f.spell = rank
         ns.SetIconGlow(f, glow and not noGlow[id], db.cdGlowStyle[s.key][id])
         f.tex:SetTexture(tex)
         f.cdGrey.tex:SetTexture(tex)
@@ -139,12 +148,19 @@ local function Update()
   UpdateCooldowns()
 end
 
-ns.On("PLAYER_ENTERING_WORLD", function() if holder then Update() end end)
 local function Changed() if holder then Update() end end
+-- Reads the ranks in the spellbook again, then updates the bar.
+local function SpellsChanged()
+  if not holder then return end
+  wipe(ranks)
+  ns.EachSpell(function(id, name) ranks[name] = id end)
+  Update()
+end
+ns.On("PLAYER_ENTERING_WORLD", SpellsChanged)
 ns.On("PLAYER_REGEN_DISABLED", Changed)
 ns.On("PLAYER_REGEN_ENABLED", Changed)
 ns.On("UPDATE_SHAPESHIFT_FORM", Changed)
-ns.On("SPELLS_CHANGED", Changed)
+ns.On("SPELLS_CHANGED", SpellsChanged)
 ns.On("SPELL_UPDATE_COOLDOWN", function() if holder and holder:IsShown() then UpdateCooldowns() end end)
 
 -- Applies every cooldown bar setting; used when built, after a setting

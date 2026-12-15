@@ -186,28 +186,19 @@ local function BuildSteps()
     Group(range).interact = index
   end
 
-  local bank = Enum.SpellBookSpellBank.Player
-  for line = 1, C_SpellBook.GetNumSpellBookSkillLines() do
-    local lineInfo = C_SpellBook.GetSpellBookSkillLineInfo(line)
-    if lineInfo and not lineInfo.shouldHide then
-      for i = lineInfo.itemIndexOffset + 1, lineInfo.itemIndexOffset + lineInfo.numSpellBookItems do
-        local item = C_SpellBook.GetSpellBookItemInfo(i, bank)
-        local s = item and item.itemType == Enum.SpellBookItemType.Spell and not item.isPassive
-          and item.spellID and SpellInfo(item.spellID)
-        if s then
-          known[s.name] = item.spellID
-          local min, max = s.minRange or 0, s.maxRange or 0
-          if max > MAX_STEP then max = 0 end
-          if max > 0 and min == 0 then table.insert(Group(max).spells, item.spellID) end
-          if max > min and min > MELEE then
-            local g = Group(min)
-            g.minSpells = g.minSpells or {}
-            table.insert(g.minSpells, { item.spellID, max })
-          end
-        end
-      end
+  ns.EachSpell(function(id)
+    local s = SpellInfo(id)
+    if not s then return end
+    known[s.name] = id
+    local min, max = s.minRange or 0, s.maxRange or 0
+    if max > MAX_STEP then max = 0 end
+    if max > 0 and min == 0 then table.insert(Group(max).spells, id) end
+    if max > min and min > MELEE then
+      local g = Group(min)
+      g.minSpells = g.minSpells or {}
+      table.insert(g.minSpells, { id, max })
     end
-  end
+  end)
 
   for i = #groups, 1, -1 do
     local g = groups[i]
