@@ -2,6 +2,11 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.13.4 (2026-12-15)
+
+### Fixed
+- Abilities with more than one rank, such as Intercept, Bloodthirst and Pummel, went missing from the stance cooldown bars once you trained a higher rank. The bars now show the rank you have.
+
 ## 3.13.3 (2026-12-12)
 
 ### Added
