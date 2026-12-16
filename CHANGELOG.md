@@ -2,6 +2,14 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.13.5 (2026-12-15)
+
+### Added
+- A Swing Timer sub-tab under General, off until you turn it on: a bar for your main hand and one for your off hand that show when your next swing lands. Snap it to the top or bottom of the rage bar, where it takes the bar's width and look, or place it anywhere in Edit Mode (WU Swing Timer). The bars change color while Heroic Strike or Cleave is queued and can mark when to start Slam. Pick which weapons it shows with, what the off hand shows, the size, text, colors and opacity. Adapted from WeaponSwingTimer by LeftHandGlove, WatchYourSixx and Skad (GNU GPL version 3), with only the warrior parts.
+
+### Changed
+- The General tab has two sub-tabs on warriors: Setup (what was on it before) and Swing Timer.
+
 ## 3.13.4 (2026-12-15)
 
 ### Fixed

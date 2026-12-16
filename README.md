@@ -151,6 +151,38 @@ In combat, WU says the name out loud when **Sunder Armor** or **Demoralizing Sho
 | Voice | General | Orion (male, default) or Ara (female), recorded clips in `Assets\Voices`. **Test** plays it |
 | Sound channel | General | Master, Music, Effects, Ambience, Dialog (default): the game volume slider (Esc > Options > Audio) that sets how loud |
 
+## Swing timer (warriors only)
+
+Adapted from [WeaponSwingTimer](https://www.curseforge.com/wow/addons/weaponswingtimer-queuing) by LeftHandGlove, WatchYourSixx and Skad (GPL v3), with only the warrior parts. Off until you turn it on (**Turn on Swing Timer**) on the **Swing Timer** sub-tab under **General** (`/wu`).
+
+- A bar for your main hand and one for your off hand, each showing how far that hand's swing is and the time left. The game reports each swing and its length, so nothing is guessed.
+- **Snap to** puts it on the top or bottom edge of the rage bar, as wide as the bar and following it. Above the bar it leaves room for the mark values. Left on **Edit Mode spot**, click **WU Swing Timer** in Edit Mode to move it (its position is per layout).
+- The bars use the rage bar style's texture.
+- The bars change color while **Heroic Strike** or **Cleave** is queued for your next swing.
+- **Slam** marks: the end of the main-hand bar, and a line one global cooldown before it. Not shown until you know Slam, or with Improved Slam, which keeps your swing going.
+- A parry of yours, a finished Slam, a healing potion and a weapon swap all move the swing, as they do in the game. The off hand waits at 45% while you aren't attacking.
+- The game hides attack speed from addons in combat, so a haste effect shows from your next swing.
+- It only shows your swings: nothing is cast or queued for you. Enemies' swings can't be shown, as the game doesn't report them.
+- The game has a swing timer of its own. To see only this one, search for **swing** in the game's options and turn it off.
+
+| Setting | Notes |
+| --- | --- |
+| Turn on Swing Timer | (default off) |
+| Snap to | Edit Mode spot (default), Rage bar top, Rage bar bottom |
+| With a two-hander, While dual-wielding, With one weapon or a shield | What you wear when it shows (all on by default) |
+| Off hand | Its own bar (default), Spark on main hand, Hidden |
+| Bars | Fill up (default) or Empty as the swing comes |
+| Weapon names, Time left, Spark, Border | (default on) |
+| Fade out when idle | Fades once you stop attacking (default off) |
+| Push back failed swings (experimental) | When a swing fails because you're out of range or facing away, shows the retry (default off) |
+| Width, Height, Text size | 100 to 500 (default 268; not used while snapped), 8 to 40 (default 14), 6 to 24 (default 10) |
+| In combat (%), Out of combat (%) | Opacity (default 100 and 30) |
+| Main hand, Off hand, Text | Colors, each with **Default** |
+| Recolor | Both bars (default), Main-hand bar, Off-hand bar or Neither while an attack is queued, with a color for Heroic Strike and one for Cleave |
+| Mark Slam | With a two-hander (default), With any weapon, Never |
+| Mark length (ms) | How long before the swing Slam's mark starts, 0 to 500 (default 100) |
+| Global cooldown line, Color | The line (default on) and the color of both marks |
+
 ## Cooldown bar (warriors only)
 
 A row of icons for the stance you're in, each with the cooldown swipe and the time left. Switching stance swaps the bar. Abilities you haven't learned are left off.
@@ -293,7 +325,7 @@ On the right, **Sources**: a row for each of Weaponmaster Talent, Hand of Justic
 
 The minimap icon opens the options when clicked; on warriors, right-clicking it unlocks or locks the trinket bars for dragging. Drag the icon to move it around the minimap's edge. **Show minimap icon** on the General tab hides it (default on).
 
-- **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and sound channel (warriors)
+- **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and sound channel (warriors); on warriors these are on the **Setup** sub-tab, next to **Swing Timer** (off by default)
 - **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
 - **Combat Text** (warriors only) — moving the game's combat text, on the **Mover** sub-tab, and the cursor ring, on the **Cursor** sub-tab (off by default)
 - **Trinket** (warriors only) — the trinket and usable gear bars on **General**; the mount and Argent Dawn swaps and the rotation on **Auto**
@@ -333,6 +365,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\ShoutTimer.lua` | Battle Shout timer on the player frame |
 | `Modules\Debuffs.lua` | Sunder Armor and Demoralizing Shout tracker on the target and its Edit Mode settings |
 | `Modules\Alerts.lua` | Audio alerts for Sunder Armor, Demoralizing Shout and Battle Shout |
+| `Modules\SwingTimer.lua` | Swing timer for the main and off hand, snapped to the rage bar or placed in Edit Mode (from WeaponSwingTimer, GPL v3) |
 | `Modules\Cooldowns\CooldownLook.lua` | Cooldown icons shared by the cooldown bars: ready glow styles, on-cooldown look |
 | `Modules\Cooldowns\CooldownBar.lua` | Cooldown bar for each stance and its Edit Mode settings |
 | `Modules\Cooldowns\CustomBar.lua` | Custom cooldown bar for spells and items picked by ID, and its Edit Mode settings |
@@ -358,8 +391,13 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 - The range display is adapted from Good Range by Andrii Zolotarenko, MIT license; see `Licenses/GoodRange.txt`. Its range-check item list comes from LibRangeCheck-3.0 (MIT).
 - The cursor ring and its art in `Assets\Cursor` are adapted from Hello Cursor by Daniel Peters, MIT license; see `Licenses/HelloCursor.txt`.
 - The lightsaber sounds in `Assets\Fun` come from LightsaberCrit by 4rgs (CurseForge project 1365221), MIT license; see `Licenses/LightsaberCrit.txt`.
+- The swing timer (`Modules\SwingTimer.lua`) is adapted from WeaponSwingTimer by LeftHandGlove, WatchYourSixx and Skad, GNU GPL version 3; see `Licenses/WeaponSwingTimer.txt`.
 - The Changa Bold font in `Assets\Fonts` is by The Changa Project Authors, SIL Open Font License 1.1; see `Licenses/OFL-Changa.txt`.
 
 ## Disclaimer
 
 This addon was made with the assistance of Claude AI.
+
+## License
+
+WU's own code is under the MIT license (`LICENSE`). `Modules\SwingTimer.lua` is under the GNU GPL version 3, so the addon as a whole, with that file in it, is shared under the GPL version 3.

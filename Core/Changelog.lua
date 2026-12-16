@@ -10,6 +10,14 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.13.5", date = "2026-12-15",
+    added = {
+      "A Swing Timer sub-tab under General, off until you turn it on: a bar for your main hand and one for your off hand that show when your next swing lands. Snap it to the top or bottom of the rage bar, where it takes the bar's width and look, or place it anywhere in Edit Mode (WU Swing Timer). The bars change color while Heroic Strike or Cleave is queued and can mark when to start Slam. Pick which weapons it shows with, what the off hand shows, the size, text, colors and opacity. Adapted from WeaponSwingTimer by LeftHandGlove, WatchYourSixx and Skad (GNU GPL version 3), with only the warrior parts.",
+    },
+    changed = {
+      "The General tab has two sub-tabs on warriors: Setup (what was on it before) and Swing Timer.",
+    },
+  },
   { version = "3.13.4", date = "2026-12-15",
     fixed = {
       "Abilities with more than one rank, such as Intercept, Bloodthirst and Pummel, went missing from the stance cooldown bars once you trained a higher rank. The bars now show the rank you have.",

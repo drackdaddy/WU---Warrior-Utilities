@@ -4,7 +4,8 @@ local db = ns.db
 --------------------------------------------------------------------------------
 -- Options page
 -- General tab (how to use the addon, the minimap icon switch, slash commands,
--- the Discord link and, on warriors, the audio alert voice) and, on warriors
+-- the Discord link and, on warriors, the audio alert voice, on its Setup
+-- sub-tab, and the swing timer on its Swing Timer sub-tab) and, on warriors
 -- only, a Range tab (the range display, in three sub-tabs) and a CDM tab
 -- with Stances (each stance's cooldown bar), Battle Shout (the player frame
 -- timer), Debuffs (the debuff tracker), Custom (the custom cooldown bar) and
@@ -28,7 +29,8 @@ local db = ns.db
 --   shoutWarnSize, shoutColor, debuffOff, sunderOff, demoOff, debuffFont,
 --   debuffTextColor, debuffTextPos, sunderAlertOff,
 --   demoAlertOff, shoutAlertOff, sunderAlertSec, demoAlertSec, shoutAlertSec,
---   alertVoice, alertChannel, rangeOff,
+--   alertVoice, alertChannel, swingOff and the other swing settings listed in
+--   SwingTimer.lua (but swingLayouts), rangeOff,
 --   rangeOocOff, rangeFriendlyOff,
 --   rangeLook, rangeTextFont, rangeSize, rangeWidth, rangeHeight, rangeScale,
 --   rangeUnitOff, rangeOpacity, rangePlace, rangePlateY, rangePlateScale,
@@ -612,13 +614,22 @@ function ns.BuildOptions()
   end
 
   ------------------------------------------------------------------------------
-  -- General tab, in two columns so it fits the window: the rage bar on
-  -- the left; the range display (warriors), slash commands and Discord link on
-  -- the right. The link is a read-only edit box because addons can't open URLs
-  -- or write to the clipboard; clicking it selects the text for Ctrl+C.
+  -- General tab. On warriors it has two sub-tabs, Setup (this) and Swing
+  -- Timer (below); druids get Setup alone as the tab. In two columns so it
+  -- fits the window: the rage bar on the left; the range display (warriors),
+  -- slash commands and Discord link on the right. The link is a read-only edit
+  -- box because addons can't open URLs or write to the clipboard; clicking it
+  -- selects the text for Ctrl+C.
   ------------------------------------------------------------------------------
   local DISCORD = "https://discord.gg/Xja4mR87Bk"
-  local left, right = Columns(pages.general)
+  local setup, swing = pages.general, nil
+  if ns.isWarrior then
+    local list = { { "setup", "Setup" }, { "swing", "Swing Timer" } }
+    local sub, ShowSub = Tabs(pages.general, list, 0, 0, 0, 0)
+    subs.general = { list = list, show = ShowSub }
+    setup, swing = sub.setup, sub.swing
+  end
+  local left, right = Columns(setup)
 
   Begin(left)
   Heading("Rage bar setup")
@@ -700,6 +711,75 @@ function ns.BuildOptions()
     test:SetText("Test")
     test:SetScript("OnClick", function() ns.PlayAlert("sunder_armor") end)
     Place(test, 8, 4)
+  end
+
+  -- Swing Timer sub-tab (see SwingTimer.lua): the switch, where the bars sit
+  -- and what they show on the left; size, colors, queued attacks and Slam on
+  -- the right. It scrolls, as it is longer than the window. Off until turned
+  -- on; everything but the switch is greyed out while it is off.
+  if swing then
+    local scroll = CreateFrame("ScrollFrame", nil, swing, "UIPanelScrollFrameTemplate")
+    scroll:SetPoint("TOPLEFT")
+    scroll:SetPoint("BOTTOMRIGHT", -26, 0)
+    local body = CreateFrame("Frame", nil, scroll)
+    body:SetSize(WIDTH - NAV_W - 62, 860) -- the scroll frame's width; tall enough for the longer column
+    scroll:SetScrollChild(body)
+    local left, right = Columns(body)
+    local Apply = ns.PlaceSwing
+    local function Off() return db.swingOff end
+    local function NoRecolor() return db.swingOff or db.swingQueue == "none" end
+    local function NoSlam() return db.swingOff or db.swingSlam == "none" end
+
+    Begin(left)
+    Heading("Swing timer")
+    Text("A bar for each weapon that shows when its next swing lands. Snap it to the rage bar, or leave it on its own"
+      .. " spot and move that in " .. Key("Edit Mode") .. " (" .. Key("WU Swing Timer") .. ").")
+    OnOff("Turn on Swing Timer", "swingOff", Apply)
+    Choice("Snap to", "swingSnap", Apply, Off)
+    Heading("Show")
+    OnOff("With a two-hander", "swingTwoHandOff", Apply, Off)
+    OnOff("While dual-wielding", "swingDualOff", Apply, Off)
+    OnOff("With one weapon or a shield", "swingOneHandOff", Apply, Off)
+    Choice("Off hand", "swingOffhand", Apply, Off)
+    Choice("Bars", "swingFill", Apply, Off)
+    OnOff("Weapon names", "swingNameOff", Apply, Off)
+    OnOff("Time left", "swingTimeOff", Apply, Off)
+    OnOff("Spark", "swingSparkOff", Apply, Off)
+    OnOff("Border", "swingBorderOff", Apply, Off)
+    OnOff("Fade out when idle", "swingFadeOff", Apply, Off)
+    OnOff("Push back failed swings (experimental)", "swingPushOff", Nothing, Off)
+    Heading("Credits")
+    Text("Adapted from " .. Key("WeaponSwingTimer") .. " by " .. Key("LeftHandGlove") .. ", " .. Key("WatchYourSixx")
+      .. " and " .. Key("Skad") .. " (GNU GPL version 3).")
+
+    Begin(right)
+    Heading("Size and opacity")
+    Stepper("Width", "swingWidth", 100, 500, 2, Apply, function() return db.swingOff or db.swingSnap ~= "none" end)
+    Stepper("Height", "swingHeight", 8, 40, 1, Apply, Off)
+    Stepper("Text size", "swingFont", 6, 24, 1, Apply, Off)
+    Stepper("In combat (%)", "swingAlpha", 0, 100, 10, Nothing, Off)
+    Stepper("Out of combat (%)", "swingOocAlpha", 0, 100, 10, Nothing, Off)
+    Heading("Colors")
+    ColorSwatch("Main hand", "swingMainColor", Apply, Off)
+    ColorSwatch("Off hand", "swingOffColor", Apply, Off)
+    ColorSwatch("Text", "swingTextColor", Apply, Off, true)
+    Heading("Heroic Strike and Cleave")
+    Text("The bars change color while one is queued for your next swing.")
+    Choice("Recolor", "swingQueue", Apply, Off)
+    ColorSwatch("Heroic Strike", "swingHeroicColor", Apply, NoRecolor)
+    ColorSwatch("Cleave", "swingCleaveColor", Apply, NoRecolor)
+    Heading("Slam")
+    Text("Marks the end of the main-hand bar, and one global cooldown before it. Not shown until you know Slam, or with"
+      .. " " .. Key("Improved Slam") .. ", which keeps your swing going.")
+    Choice("Mark Slam", "swingSlam", Apply, Off)
+    Stepper("Mark length (ms)", "swingSlamMs", 0, 500, 10, Apply, NoSlam)
+    OnOff("Global cooldown line", "swingSlamGcdOff", Apply, NoSlam)
+    ColorSwatch("Color", "swingSlamColor", Apply, NoSlam)
+    Heading("Good to know")
+    Bullets({
+      "The game has a swing timer of its own. Search for " .. Key("swing") .. " in the game's options to turn it off.",
+      "The game hides attack speed from addons in combat, so haste shows from your next swing.",
+    })
   end
 
   ------------------------------------------------------------------------------
@@ -1636,7 +1716,7 @@ function ns.BuildOptions()
   end
   Paint(DrawNav)
 
-  Select("general")
+  Select("general", subs.general and "setup")
 end
 
 --------------------------------------------------------------------------------
@@ -1671,6 +1751,7 @@ SlashCmdList.WU = function(msg)
       ns.RefreshTrinkets()
       ns.RefreshCombatText()
       ns.RefreshCursor()
+      ns.RefreshSwing()
     end
     print("WU - Warrior Utilities reset")
   elseif a then

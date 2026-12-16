@@ -70,6 +70,7 @@ local function ApplyMarks()
     tick.text:SetShown(not db.hideTicks)
   end
   for i, g in ipairs(glows) do g:SetShown(not db.marksOff and curves[i] ~= nil) end
+  ns.PlaceSwing() -- the swing timer can sit on the bar's edge, above the mark values
 end
 
 -- Draws the current rage: fill, number and glow. UnitPower may be secret in
@@ -170,6 +171,19 @@ local COLORS = {
   yellow = { bar = { 1.0, 0.78, 0.12 }, glow = { { 1.0, 0.72, 0.08 }, { 0.70, 0.58, 0.22 }, { 1.0, 0.92, 0.45 } } },
   green = { bar = { 0.20, 0.85, 0.28 }, glow = { { 0.10, 0.70, 0.18 }, { 0.28, 0.62, 0.24 }, { 0.50, 0.95, 0.50 } } },
 }
+
+-- For the swing timer, which can sit on the bar's edge and matches its look:
+-- the bar, how far its border or mark values reach above and below it (px),
+-- and the style's texture for tinting.
+function ns.RageBarInfo()
+  local s, b, p = STYLES[db.style], db.style == "rage" and BORDERS[db.border], db.scale / 100
+  local out = b and b.out or NO_OUT
+  local above = out[2] * p
+  if not db.marksOff and not db.hideTicks and db.mark1 + db.mark2 + db.mark3 > 0 then
+    above = math.max(above, 15 - s.inset[2]) -- a mark's value ends 15 px above the fill
+  end
+  return holder, above, out[4] * p, s.tint
+end
 
 local function ApplyStyle()
   local s, c = STYLES[db.style], COLORS[db.color]

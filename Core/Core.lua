@@ -6,7 +6,7 @@
   alerts, a cooldown bar for each stance, a custom cooldown bar and trinket
   and usable gear bars with swapping (adapted from Forever Trinket Menu),
   moving the game's combat text (adapted from SCT Mover) and, off until turned
-  on, a ring around the cursor (adapted from Hello Cursor) and lightsaber sounds, RP emotes and a
+  on, a swing timer (adapted from WeaponSwingTimer), a ring around the cursor (adapted from Hello Cursor) and lightsaber sounds, RP emotes and a
   proc counter on extra attacks (Fun). Loads on warriors and
   druids; druids get the rage bar only (shown while in a form that uses rage),
   not the warrior features.
@@ -20,7 +20,7 @@
 
   Files (TOC load order): Libs\LibEditMode (embedded on the namespace as
   ns.LibEditMode, no LibStub), Core, RageBar, RangeEstimator, RangeTape, Range,
-  ShoutTimer, Debuffs, Alerts, CooldownLook, CooldownBar, CustomBar, Trinkets,
+  ShoutTimer, Debuffs, Alerts, SwingTimer, CooldownLook, CooldownBar, CustomBar, Trinkets,
   TrinketAuto, CombatText, Fun, Minimap, Changelog, Options.
   Code and state shared between files live on the addon namespace (ns); code
   used by one file stays local to it.
@@ -87,6 +87,17 @@ local defaults = {
   mountSwapOff = true, mountSlot = 14, mountPrev = 0, -- mount swap; mountPrev: trinket that belongs in the mount slot
   swimSwapOff = true, -- swim swap: Hyjal Postal Clasp in the mount slot while swimming
   dawnSwapOff = true, dawnSlot = 13, dawnPrev = 0, -- Argent Dawn swap; dawnPrev: trinket that belongs in its slot
+  swingOff = true, swingSnap = "none", swingLayouts = {}, -- swing timer, off by default (see SwingTimer.lua)
+  swingOneHandOff = false, swingDualOff = false, swingTwoHandOff = false, swingOffhand = "bar", swingFill = "fill",
+  swingNameOff = false, swingTimeOff = false, swingSparkOff = false, swingBorderOff = false,
+  swingFadeOff = true, swingPushOff = true,
+  swingWidth = 268, swingHeight = 14, swingFont = 10, swingAlpha = 100, swingOocAlpha = 30, -- alphas in percent
+  swingMainColor = { r = 0.1, g = 0.1, b = 0.9, a = 1 }, swingOffColor = { r = 0.1, g = 0.1, b = 0.9, a = 1 },
+  swingTextColor = { r = 1, g = 1, b = 1, a = 1 },
+  swingQueue = "both", -- bars that change color while Heroic Strike or Cleave is queued
+  swingHeroicColor = { r = 0.9, g = 0.6, b = 0.1, a = 1 }, swingCleaveColor = { r = 0.1, g = 0.8, b = 0.2, a = 1 },
+  swingSlam = "two", swingSlamMs = 100, swingSlamGcdOff = false, -- Slam's marks; swingSlamMs: milliseconds before the swing
+  swingSlamColor = { r = 0.9, g = 0.1, b = 0, a = 1 },
   ctRaised = false, ctX = 0, ctY = 0, -- self text: above other UI, offset in Blizzard's reference units
   cursorOff = true, cursorShow = "combat", cursorHideMenus = true, -- cursor ring, off by default (see Cursor.lua)
   cursorHideWorld = false, cursorHideIn = "none", cursorMouselook = "show_shrink", cursorGcdOff = false,
@@ -148,6 +159,11 @@ ns.LISTS.cursorStyle = { { "neon", "Modern" }, { "classic", "Classic" } }
 ns.LISTS.cursorSize = { { 48, "Compact" }, { 64, "Standard" }, { 80, "Medium" }, { 96, "Large" } }
 ns.LISTS.cursorColorMode = { { "custom", "Picked color" }, { "class", "Class color" }, { "target", "Target's reaction" } }
 ns.LISTS.cursorAggro = { { "none", "None" }, { "hostile", "Hostile target" }, { "threat", "Threat on you" } }
+ns.LISTS.swingSnap = { { "none", "Edit Mode spot" }, { "top", "Rage bar top" }, { "bottom", "Rage bar bottom" } }
+ns.LISTS.swingOffhand = { { "bar", "Its own bar" }, { "spark", "Spark on main hand" }, { "hide", "Hidden" } }
+ns.LISTS.swingFill = { { "fill", "Fill up" }, { "empty", "Empty" } }
+ns.LISTS.swingQueue = { { "both", "Both bars" }, { "main", "Main-hand bar" }, { "off", "Off-hand bar" }, { "none", "Neither" } }
+ns.LISTS.swingSlam = { { "two", "With a two-hander" }, { "any", "With any weapon" }, { "none", "Never" } }
 ns.LISTS.optTheme = { { "std", "Standard" }, { "arms", "Arms" }, { "fury", "Fury" }, { "prot", "Protection" } }
 ns.LISTS.cdLook = { { "normal", "Normal" }, { "grey", "Greyed out" }, { "faded", "Faded" }, { "hidden", "Hidden" } }
 ns.LISTS.debuffTextPos = { { "middle", "Middle" }, { "above", "Above the icon" }, { "below", "Below the icon" } }
@@ -350,6 +366,7 @@ ev:SetScript("OnEvent", function(self, event, ...)
       ns.BuildShoutTimer()
       ns.BuildDebuffs()
       ns.BuildAlerts()
+      ns.BuildSwing()
       ns.BuildCooldownLook()
       ns.BuildCooldownBar()
       ns.BuildCustomBar()
