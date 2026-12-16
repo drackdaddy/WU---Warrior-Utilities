@@ -169,6 +169,7 @@ Where it goes, its size and when it shows are set in **Edit Mode**: click **WU S
 | Setting | Where | Notes |
 | --- | --- | --- |
 | Turn on Swing Timer / Disable Swing Timer | Both | The same setting (default off) |
+| Only Show in Combat | Edit Mode | Hides the timer out of combat (default off) |
 | Snap To | Edit Mode | Edit Mode spot (default), Rage bar top, Rage bar bottom. Snapped, it takes the rage bar's width, moves with it and keeps clear of its border and mark values; dragging it doesn't move it. Its own spot is kept for when you unsnap it |
 | Bar Width | Edit Mode | 100 to 500 (default 268); not while snapped |
 | Bar Height, Text Size | Edit Mode | 8 to 40 (default 14), 6 to 24 (default 10) |
@@ -176,7 +177,7 @@ Where it goes, its size and when it shows are set in **Edit Mode**: click **WU S
 | Off-Hand | Edit Mode | Its own bar (default), Spark on main hand (a spark moving along the main-hand bar), Hidden |
 | Bars | Edit Mode | Fill up (default) or Empty |
 | Hide Weapon Names, Hide Time Left | Edit Mode | (default off) |
-| In Combat Opacity (%), Out of Combat Opacity (%) | Edit Mode | 0 to 100 (default 100 and 30) |
+| In Combat Opacity (%), Out of Combat Opacity (%) | Edit Mode | 0 to 100 (default 100 and 30). The second isn't used with **Only Show in Combat** |
 | Main hand, Off hand, Text | Options page | Colors. **Default** puts one back |
 | Heroic Strike and Cleave: Color on | Options page | The bars that change color: Both bars (default), Main-hand bar, Off-hand bar, Neither; with a color for each attack |
 | Slam: Show | Options page | Marks the end of the main-hand bar, where a Slam started then would land with or after your swing: With a two-hander (default), With any weapon, Never. Not shown without Slam or with Improved Slam |

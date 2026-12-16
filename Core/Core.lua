@@ -70,7 +70,7 @@ local defaults = {
   swingSnap = "none", swingWidth = 268, swingHeight = 14, swingTextSize = 10, -- size in pixels, of one bar
   swingHideTwoHand = false, swingHideDual = false, swingHideOne = false, -- hidden with these weapons
   swingOffHand = "bar", swingFill = "fill", swingHideNames = false, swingHideTime = false,
-  swingCombatAlpha = 100, swingOocAlpha = 30, -- opacity in and out of combat (%)
+  swingCombatOnly = false, swingCombatAlpha = 100, swingOocAlpha = 30, -- opacity in and out of combat (%)
   swingMainColor = { r = 0.85, g = 0.62, b = 0.22, a = 1 }, swingOffColor = { r = 0.42, g = 0.6, b = 0.78, a = 1 },
   swingTextColor = { r = 1, g = 1, b = 1, a = 1 },
   swingQueueOn = "both", -- bars that change color while Heroic Strike or Cleave is queued

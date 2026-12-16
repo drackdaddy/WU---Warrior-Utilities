@@ -13,7 +13,7 @@ ns.CHANGELOG = {
   { version = "3.13.5", date = "2026-12-15",
     added = {
       "A swing timer, off until you turn it on: General > Swing Timer > Turn on Swing Timer. A bar for each hand shows how far its swing is and the seconds left. It follows parries, weapon changes and Slam (unless you have Improved Slam). In combat, a change in haste shows from your next swing.",
-      "Set it up in Edit Mode (WU Swing Timer): snap it to the top or bottom of the rage bar or give it its own spot, size and text size, hide it with a two-hander, two weapons or one weapon, show the off hand as a bar, as a spark on the main-hand bar or not at all, fill up or empty, names and time, and its opacity in and out of combat.",
+      "Set it up in Edit Mode (WU Swing Timer): snap it to the top or bottom of the rage bar or give it its own spot, size and text size, hide it with a two-hander, two weapons or one weapon, show the off hand as a bar, as a spark on the main-hand bar or not at all, fill up or empty, names and time, only show it in combat, and its opacity in and out of combat.",
       "Its colors and effects are on the Swing Timer sub-tab: the bars change color while Heroic Strike or Cleave is queued, and the end of the main-hand bar is marked where a Slam started then would land with or after your swing, with a line a global cooldown before it. Plus a spark, a border and fading out when you aren't attacking.",
     },
     changed = {

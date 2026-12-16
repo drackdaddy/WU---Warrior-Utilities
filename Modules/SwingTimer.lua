@@ -31,8 +31,8 @@ local db, LEM = ns.db, ns.LibEditMode
 --   SPELLS_CHANGED, TRAIT_CONFIG_UPDATED, PLAYER_ENTERING_WORLD
 -- SavedVariables: swingOff, swingLayouts, swingSnap, swingWidth, swingHeight,
 --   swingTextSize, swingHideTwoHand, swingHideDual, swingHideOne,
---   swingOffHand, swingFill, swingHideNames, swingHideTime, swingCombatAlpha,
---   swingOocAlpha, swingMainColor, swingOffColor, swingTextColor,
+--   swingOffHand, swingFill, swingHideNames, swingHideTime,
+--   swingCombatOnly, swingCombatAlpha, swingOocAlpha, swingMainColor, swingOffColor, swingTextColor,
 --   swingQueueOn, swingHeroicColor, swingCleaveColor, swingSlam, swingSlamMs,
 --   swingSlamLineOff, swingSlamColor, swingSparkOff, swingBorderOff, swingFade
 --------------------------------------------------------------------------------
@@ -222,7 +222,8 @@ end
 local function WantedAlpha()
   if LEM:IsInEditMode() then return db.swingOff and 0.4 or 1 end
   if db.swingFade and not C_Spell.IsCurrentSpell(ATTACK) then return 0 end
-  return (UnitAffectingCombat("player") and db.swingCombatAlpha or db.swingOocAlpha) / 100
+  if UnitAffectingCombat("player") then return db.swingCombatAlpha / 100 end
+  return db.swingCombatOnly and 0 or db.swingOocAlpha / 100
 end
 
 -- Runs every frame while the timer is shown.
@@ -302,6 +303,7 @@ local function RegisterEditMode()
   local percent = { minValue = 0, maxValue = 100, valueStep = 5 }
   PlacePosition = ns.AddEditModeFrame(holder, "swingLayouts", DEFAULT_POS, "WU Swing Timer", {
     ns.EditModeOption(T.Checkbox, "Disable Swing Timer", "swingOff", Apply),
+    Option(T.Checkbox, "Only Show in Combat", "swingCombatOnly"),
     Option(T.Dropdown, "Snap To", "swingSnap", Choices("swingSnap")),
     Option(T.Slider, "Bar Width", "swingWidth", { minValue = 100, maxValue = 500, valueStep = 1 },
       function() return db.swingOff or db.swingSnap ~= "none" end),
@@ -315,7 +317,8 @@ local function RegisterEditMode()
     Option(T.Checkbox, "Hide Weapon Names", "swingHideNames"),
     Option(T.Checkbox, "Hide Time Left", "swingHideTime"),
     Option(T.Slider, "In Combat Opacity (%)", "swingCombatAlpha", percent),
-    Option(T.Slider, "Out of Combat Opacity (%)", "swingOocAlpha", percent),
+    Option(T.Slider, "Out of Combat Opacity (%)", "swingOocAlpha", percent,
+      function() return db.swingOff or db.swingCombatOnly end),
   }, Apply, Snap)
 end
 
