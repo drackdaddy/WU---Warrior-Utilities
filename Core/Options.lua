@@ -4,7 +4,8 @@ local db = ns.db
 --------------------------------------------------------------------------------
 -- Options page
 -- General tab (how to use the addon, the minimap icon switch, slash commands,
--- the Discord link and, on warriors, the audio alert voice) and, on warriors
+-- the Discord link and, on warriors, the audio alert voice; warriors get it as
+-- the Setup sub-tab, next to a Swing Timer sub-tab) and, on warriors
 -- only, a Range tab (the range display, in three sub-tabs) and a CDM tab
 -- with Stances (each stance's cooldown bar), Battle Shout (the player frame
 -- timer), Debuffs (the debuff tracker), Custom (the custom cooldown bar) and
@@ -43,7 +44,10 @@ local db = ns.db
 --   trinketMenuSide, ctRaised,
 --   ctX, ctY, cursorOff, cursorShow, cursorHideWorld, cursorHideIn, cursorHideMenus,
 --   cursorMouselook, cursorGcdOff, cursorStyle, cursorSize, cursorColorMode, cursorColor,
---   cursorAggro, funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
+--   cursorAggro, swingOff, swingMainColor, swingOffColor, swingTextColor, swingQueueOn,
+--   swingHeroicColor, swingCleaveColor, swingSlam, swingSlamMs, swingSlamLineOff,
+--   swingSlamColor, swingSparkOff, swingBorderOff, swingFade,
+--   funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
 --   funCounts, fun<source>SoundOff, fun<source>EmoteOff
 --------------------------------------------------------------------------------
 local WIDTH, HEIGHT, NAV_W, HEAD_H = 840, 640, 150, 40
@@ -395,12 +399,13 @@ function ns.BuildOptions()
     plus:SetPoint("LEFT", value, "RIGHT", 2, 0)
   end
 
-  -- Slider for a whole number from low to high: the label, with Blizzard's
-  -- slider (arrows at each end, the value on its right) under it. key is a db
+  -- Slider for a whole number from low to high, in steps of step (1 when
+  -- nil): the label, with Blizzard's slider (arrows at each end, the value on
+  -- its right) under it. key is a db
   -- key, or { get = function, set = function } for a game setting. apply runs
   -- after the player moves it, not when the page redraws it. The control is an
   -- empty box tall enough for both, so the label lines up with the others.
-  local function Slider(label, key, low, high, apply, disabled)
+  local function Slider(label, key, low, high, apply, disabled, step)
     local get = type(key) == "table" and key.get or function() return db[key] end
     local set = type(key) == "table" and key.set or function(v) db[key] = v end
     local sl = CreateFrame("Frame", nil, page)
@@ -408,7 +413,7 @@ function ns.BuildOptions()
     local bar = CreateFrame("Frame", nil, page, "MinimalSliderWithSteppersTemplate")
     bar:SetWidth(220)
     local Right = MinimalSliderWithSteppersMixin.Label.Right
-    bar:Init(get(), low, high, high - low, { [Right] = CreateMinimalSliderFormatter(Right) })
+    bar:Init(get(), low, high, (high - low) / (step or 1), { [Right] = CreateMinimalSliderFormatter(Right) })
     bar:RegisterCallback("OnValueChanged", function(_, v)
       if v ~= get() then
         set(v)
@@ -616,9 +621,62 @@ function ns.BuildOptions()
   -- the left; the range display (warriors), slash commands and Discord link on
   -- the right. The link is a read-only edit box because addons can't open URLs
   -- or write to the clipboard; clicking it selects the text for Ctrl+C.
+  -- Warriors get this page as the Setup sub-tab, with the swing timer's switch,
+  -- colors and effects on a second one (see SwingTimer.lua); the rest of its
+  -- settings are in Edit Mode.
   ------------------------------------------------------------------------------
   local DISCORD = "https://discord.gg/Xja4mR87Bk"
-  local left, right = Columns(pages.general)
+  local setup = pages.general
+  if ns.isWarrior then
+    local list = { { "setup", "Setup" }, { "swing", "Swing Timer" } }
+    local sub, ShowSub = Tabs(pages.general, list, 0, 0, 0, 0)
+    subs.general = { list = list, show = ShowSub }
+    setup = sub.setup
+
+    local Apply = ns.RefreshSwingTimer
+    local function Off() return db.swingOff end
+    local function NoQueue() return db.swingOff or db.swingQueueOn == "none" end
+    local function NoSlam() return db.swingOff or db.swingSlam == "never" end
+    local left, right = Columns(sub.swing)
+    Begin(left)
+    Heading("Swing timer")
+    Text("A bar for each hand that shows how long until your next swing.")
+    OnOff("Turn on Swing Timer", "swingOff", Apply)
+    Text("Move it, snap it to the rage bar and set its size, text and when it shows in " .. Key("Edit Mode")
+      .. " (" .. Key("WU Swing Timer") .. ").")
+    Heading("Colors")
+    ColorSwatch("Main hand", "swingMainColor", Apply, Off, true)
+    ColorSwatch("Off hand", "swingOffColor", Apply, Off, true)
+    ColorSwatch("Text", "swingTextColor", Apply, Off, true)
+    Heading("Effects")
+    OnOff("Spark at the moving edge", "swingSparkOff", Apply, Off)
+    OnOff("Border", "swingBorderOff", Apply, Off)
+    Check("Fade out when not attacking", function() return db.swingFade end, function(on)
+      db.swingFade = on
+      Apply()
+    end, Off)
+
+    Begin(right)
+    Heading("Heroic Strike and Cleave")
+    Text("The bars change color while one waits for your next swing.")
+    Choice("Color on", "swingQueueOn", Apply, Off)
+    ColorSwatch("Heroic Strike", "swingHeroicColor", Apply, NoQueue, true)
+    ColorSwatch("Cleave", "swingCleaveColor", Apply, NoQueue, true)
+    Heading("Slam")
+    Text("Marks the end of the main-hand bar, where a Slam started then would land with or after your swing, and a global"
+      .. " cooldown (1.5 sec) before the swing. Not shown with " .. Key("Improved Slam") .. ".")
+    Choice("Show", "swingSlam", Apply, Off)
+    Slider("Length of the mark (ms)", "swingSlamMs", 0, 500, Apply, NoSlam, 10)
+    OnOff("Global cooldown line", "swingSlamLineOff", Apply, NoSlam)
+    ColorSwatch("Mark color", "swingSlamColor", Apply, NoSlam, true)
+    Heading("Good to know")
+    Bullets({
+      "The game has its own swing timer: search " .. Key("swing") .. " in the game's options to turn it off.",
+      "In combat, a change in attack speed shows from your next swing.",
+    })
+    ShowSub("setup")
+  end
+  local left, right = Columns(setup)
 
   Begin(left)
   Heading("Rage bar setup")
@@ -1636,7 +1694,7 @@ function ns.BuildOptions()
   end
   Paint(DrawNav)
 
-  Select("general")
+  Select("general", ns.isWarrior and "setup" or nil)
 end
 
 --------------------------------------------------------------------------------
@@ -1671,6 +1729,7 @@ SlashCmdList.WU = function(msg)
       ns.RefreshTrinkets()
       ns.RefreshCombatText()
       ns.RefreshCursor()
+      ns.RefreshSwingTimer()
     end
     print("WU - Warrior Utilities reset")
   elseif a then

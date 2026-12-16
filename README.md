@@ -1,10 +1,10 @@
 # WU - Warrior Utilities
 
-A lightweight rage bar, range display, Battle Shout timer, debuff tracker and stance cooldown bar for warriors on **World of Warcraft: Forever**.
+A lightweight rage bar, range display, Battle Shout timer, debuff tracker, swing timer and stance cooldown bar for warriors on **World of Warcraft: Forever**.
 
-WU keeps your rage on screen with marks at the amounts you care about, shows how far your target is and what you can reach it with, shows how long your Battle Shout has left on the player frame, tracks Sunder Armor and Demoralizing Shout on your target, and tracks the key cooldowns for the stance you're in. The addon loads on warriors and druids, and settings are saved per character.
+WU keeps your rage on screen with marks at the amounts you care about, shows how far your target is and what you can reach it with, shows how long your Battle Shout has left on the player frame, tracks Sunder Armor and Demoralizing Shout on your target, can show how long until your next swing, and tracks the key cooldowns for the stance you're in. The addon loads on warriors and druids, and settings are saved per character.
 
-On druids you get the rage bar only: it shows in Bear Form and Dire Bear Form and hides in other forms (in Edit Mode it always shows so you can place it). The range display, Battle Shout timer, debuff tracker and cooldown bar are warriors only.
+On druids you get the rage bar only: it shows in Bear Form and Dire Bear Form and hides in other forms (in Edit Mode it always shows so you can place it). The range display, Battle Shout timer, debuff tracker, swing timer and cooldown bar are warriors only.
 
 ## Install
 
@@ -151,6 +151,43 @@ In combat, WU says the name out loud when **Sunder Armor** or **Demoralizing Sho
 | Voice | General | Orion (male, default) or Ara (female), recorded clips in `Assets\Voices`. **Test** plays it |
 | Sound channel | General | Master, Music, Effects, Ambience, Dialog (default): the game volume slider (Esc > Options > Audio) that sets how loud |
 
+## Swing timer (warriors only)
+
+A bar for your main hand and one for your off hand, showing how far each hand's swing is and the seconds left. **Off until you turn it on**: tick **Turn on Swing Timer** on the **Swing Timer** sub-tab under **General** on the options page (`/wu`).
+
+- The game tells WU when each swing starts and how long it takes. Between swings a bar shows **Ready**.
+- The game hides your attack speed from addons in combat, so a change in haste shows from your next swing. Out of combat it shows right away.
+- Parrying an attack speeds up your main-hand swing, as the game does (40% of the swing, down to 20% left).
+- Slam restarts both swings when it finishes, unless you have Improved Slam.
+- Changing a weapon restarts both swings. In combat WU can't read the new weapon's speed, so it uses the last one it saw with that weapon since you logged in. A weapon it hasn't seen yet shows **Ready** until its first swing.
+- The bars change color while Heroic Strike or Cleave waits for your next swing.
+- It only shows your swings; nothing is cast, queued or suggested.
+- The game has its own swing timer too: search "swing" in the game's options to turn it off.
+
+Where it goes, its size and when it shows are set in **Edit Mode**: click **WU Swing Timer**. It always shows there (faded while it's off). Colors and effects are on the options page.
+
+| Setting | Where | Notes |
+| --- | --- | --- |
+| Turn on Swing Timer / Disable Swing Timer | Both | The same setting (default off) |
+| Snap To | Edit Mode | Edit Mode spot (default), Rage bar top, Rage bar bottom. Snapped, it takes the rage bar's width, moves with it and keeps clear of its border and mark values; dragging it doesn't move it. Its own spot is kept for when you unsnap it |
+| Bar Width | Edit Mode | 100 to 500 (default 268); not while snapped |
+| Bar Height, Text Size | Edit Mode | 8 to 40 (default 14), 6 to 24 (default 10) |
+| Hide With a Two-Hander, Hide While Dual-Wielding, Hide With One Weapon | Edit Mode | One weapon is with or without a shield (default off) |
+| Off-Hand | Edit Mode | Its own bar (default), Spark on main hand (a spark moving along the main-hand bar), Hidden |
+| Bars | Edit Mode | Fill up (default) or Empty |
+| Hide Weapon Names, Hide Time Left | Edit Mode | (default off) |
+| In Combat Opacity (%), Out of Combat Opacity (%) | Edit Mode | 0 to 100 (default 100 and 30) |
+| Main hand, Off hand, Text | Options page | Colors. **Default** puts one back |
+| Heroic Strike and Cleave: Color on | Options page | The bars that change color: Both bars (default), Main-hand bar, Off-hand bar, Neither; with a color for each attack |
+| Slam: Show | Options page | Marks the end of the main-hand bar, where a Slam started then would land with or after your swing: With a two-hander (default), With any weapon, Never. Not shown without Slam or with Improved Slam |
+| Length of the mark (ms) | Options page | 0 to 500 (default 100) |
+| Global cooldown line | Options page | A thin line 1.5 seconds before the swing (default on) |
+| Mark color | Options page | The mark's and the line's color |
+| Spark at the moving edge, Border | Options page | (default on) |
+| Fade out when not attacking | Options page | Hides the timer while auto attack is off (default off) |
+
+The settings are per character; the position is per Edit Mode layout.
+
 ## Cooldown bar (warriors only)
 
 A row of icons for the stance you're in, each with the cooldown swipe and the time left. Switching stance swaps the bar. Abilities you haven't learned are left off.
@@ -293,7 +330,7 @@ On the right, **Sources**: a row for each of Weaponmaster Talent, Hand of Justic
 
 The minimap icon opens the options when clicked; on warriors, right-clicking it unlocks or locks the trinket bars for dragging. Drag the icon to move it around the minimap's edge. **Show minimap icon** on the General tab hides it (default on).
 
-- **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and sound channel (warriors)
+- **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and sound channel (warriors). On warriors this is its **Setup** sub-tab, and **Swing Timer** has the swing timer's switch (off by default), colors and effects
 - **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
 - **Combat Text** (warriors only) — moving the game's combat text, on the **Mover** sub-tab, and the cursor ring, on the **Cursor** sub-tab (off by default)
 - **Trinket** (warriors only) — the trinket and usable gear bars on **General**; the mount and Argent Dawn swaps and the rotation on **Auto**
@@ -309,7 +346,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 | `/wu range list` | Warriors: prints the range steps, the target's last answer at each, hidden answers counted and the zones |
 | `/wu range stats` | Warriors: the estimate's measured error at each step crossing, against the middle of the step |
 | `/wu range clear` | Warriors: clears those stats |
-| `/wu reset` | Reset all settings (including the Battle Shout timer, debuff tracker and cooldown bar settings) and bar, range display, debuff tracker and cooldown bar positions in every layout to default |
+| `/wu reset` | Reset all settings (including the Battle Shout timer, debuff tracker, swing timer and cooldown bar settings) and bar, range display, debuff tracker, swing timer and cooldown bar positions in every layout to default |
 
 ## Releases
 
@@ -333,6 +370,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\ShoutTimer.lua` | Battle Shout timer on the player frame |
 | `Modules\Debuffs.lua` | Sunder Armor and Demoralizing Shout tracker on the target and its Edit Mode settings |
 | `Modules\Alerts.lua` | Audio alerts for Sunder Armor, Demoralizing Shout and Battle Shout |
+| `Modules\SwingTimer.lua` | Swing timer for both hands, its Slam mark, snapping to the rage bar and its Edit Mode settings |
 | `Modules\Cooldowns\CooldownLook.lua` | Cooldown icons shared by the cooldown bars: ready glow styles, on-cooldown look |
 | `Modules\Cooldowns\CooldownBar.lua` | Cooldown bar for each stance and its Edit Mode settings |
 | `Modules\Cooldowns\CustomBar.lua` | Custom cooldown bar for spells and items picked by ID, and its Edit Mode settings |
