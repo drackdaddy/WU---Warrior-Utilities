@@ -29,6 +29,7 @@ local holder, bar, label, plate, trough
 local ticks = {}
 local glows = {} -- glow layers, dimmest first
 local curves = {} -- curves[i] gates glows[i]; nil when fewer marks are on
+local artTop, artBottom = 0, 0 -- px the border art sticks out past the holder, set by ApplyStyle
 
 --------------------------------------------------------------------------------
 -- Marks, glow and value
@@ -58,6 +59,8 @@ end
 
 -- Places the marks and shows or hides them, their values and the glow
 -- ("Disable Marks" turns off all marks and the glow; a mark at 0 is off).
+-- Every size, style and mark change ends here, so this also tells the swing
+-- timer, which may be snapped to the bar.
 local function ApplyMarks()
   local w, h = bar:GetWidth(), bar:GetHeight()
   for i, tick in ipairs(ticks) do
@@ -70,6 +73,7 @@ local function ApplyMarks()
     tick.text:SetShown(not db.hideTicks)
   end
   for i, g in ipairs(glows) do g:SetShown(not db.marksOff and curves[i] ~= nil) end
+  ns.RefreshSwingTimer()
 end
 
 -- Draws the current rage: fill, number and glow. UnitPower may be secret in
@@ -182,9 +186,10 @@ local function ApplyStyle()
   holder:SetBackdropBorderColor(BORDER[1], BORDER[2], BORDER[3], panel and 1 or 0)
   local b = db.style == "rage" and BORDERS[db.border]
   local frame, out, p = b and ASSET .. b.file or s.frame, b and b.out or NO_OUT, db.scale / 100
+  artTop, artBottom = out[2] * p, out[4] * p
   plate:ClearAllPoints()
-  plate:SetPoint("TOPLEFT", -out[1] * p, out[2] * p)
-  plate:SetPoint("BOTTOMRIGHT", out[3] * p, -out[4] * p)
+  plate:SetPoint("TOPLEFT", -out[1] * p, artTop)
+  plate:SetPoint("BOTTOMRIGHT", out[3] * p, -artBottom)
   plate:SetTexture(frame)
   plate:SetShown(frame ~= nil)
   trough:SetTexture(s.trough)
@@ -222,6 +227,20 @@ local function ApplyStyle()
     tick.text:SetTextColor(s.tick[1], s.tick[2], s.tick[3])
   end
   ApplyMarks()
+end
+
+-- What the swing timer needs to snap to the bar and match it: the bar's
+-- frame, its style's tintable fill texture, and how many pixels its border art
+-- and shown mark values reach above and below the frame.
+function ns.RageBarEdges()
+  local s, above = STYLES[db.style], artTop
+  for _, tick in ipairs(ticks) do
+    if tick:IsShown() and tick.text:IsShown() then
+      -- A mark ends 3 px above the fill (ApplyMarks), its value 2 px above that (MakeTick).
+      above = math.max(above, tick.text:GetStringHeight() + 5 - s.inset[2])
+    end
+  end
+  return holder, s.tint, above, artBottom
 end
 
 local function ApplySize()

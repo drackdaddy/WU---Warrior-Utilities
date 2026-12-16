@@ -6,8 +6,8 @@
   alerts, a cooldown bar for each stance, a custom cooldown bar and trinket
   and usable gear bars with swapping (adapted from Forever Trinket Menu),
   moving the game's combat text (adapted from SCT Mover) and, off until turned
-  on, a ring around the cursor (adapted from Hello Cursor) and lightsaber sounds, RP emotes and a
-  proc counter on extra attacks (Fun). Loads on warriors and
+  on, a swing timer, a ring around the cursor (adapted from Hello Cursor) and
+  lightsaber sounds, RP emotes and a proc counter on extra attacks (Fun). Loads on warriors and
   druids; druids get the rage bar only (shown while in a form that uses rage),
   not the warrior features.
 
@@ -20,8 +20,8 @@
 
   Files (TOC load order): Libs\LibEditMode (embedded on the namespace as
   ns.LibEditMode, no LibStub), Core, RageBar, RangeEstimator, RangeTape, Range,
-  ShoutTimer, Debuffs, Alerts, CooldownLook, CooldownBar, CustomBar, Trinkets,
-  TrinketAuto, CombatText, Fun, Minimap, Changelog, Options.
+  ShoutTimer, Debuffs, Alerts, SwingTimer, CooldownLook, CooldownBar, CustomBar,
+  Trinkets, TrinketAuto, CombatText, Cursor, Fun, Minimap, Changelog, Options.
   Code and state shared between files live on the addon namespace (ns); code
   used by one file stays local to it.
 ]]
@@ -66,6 +66,18 @@ local defaults = {
   sunderAlertOff = false, demoAlertOff = false, shoutAlertOff = false, -- audio alerts
   sunderAlertSec = 5, demoAlertSec = 5, shoutAlertSec = 5, -- seconds left when each alert plays
   alertVoice = "male", alertChannel = "Dialog", -- voice, and the channel it plays on (see Alerts.lua)
+  swingOff = true, swingLayouts = {}, -- swing timer, off by default; position per Edit Mode layout name
+  swingSnap = "none", swingWidth = 268, swingHeight = 14, swingTextSize = 10, -- size in pixels, of one bar
+  swingHideTwoHand = false, swingHideDual = false, swingHideOne = false, -- hidden with these weapons
+  swingOffHand = "bar", swingFill = "fill", swingHideNames = false, swingHideTime = false,
+  swingCombatOnly = false, swingCombatAlpha = 100, swingOocAlpha = 30, -- opacity in and out of combat (%)
+  swingMainColor = { r = 0.85, g = 0.62, b = 0.22, a = 1 }, swingOffColor = { r = 0.42, g = 0.6, b = 0.78, a = 1 },
+  swingTextColor = { r = 1, g = 1, b = 1, a = 1 },
+  swingQueueOn = "both", -- bars that change color while Heroic Strike or Cleave is queued
+  swingHeroicColor = { r = 1, g = 0.36, b = 0.1, a = 1 }, swingCleaveColor = { r = 0.35, g = 0.8, b = 0.3, a = 1 },
+  swingSlam = "twohand", swingSlamMs = 100, swingSlamLineOff = false, -- Slam mark on the main-hand bar
+  swingSlamColor = { r = 0.9, g = 0.1, b = 0.1, a = 1 },
+  swingSparkOff = false, swingBorderOff = false, swingFade = false, -- swingFade: hidden while not attacking
   cdLayouts = {}, -- cooldown bar position per Edit Mode layout name
   cdSize = 36, -- cooldown icon size in pixels
   cdCombatOnly = false,
@@ -150,6 +162,13 @@ ns.LISTS.cursorColorMode = { { "custom", "Picked color" }, { "class", "Class col
 ns.LISTS.cursorAggro = { { "none", "None" }, { "hostile", "Hostile target" }, { "threat", "Threat on you" } }
 ns.LISTS.optTheme = { { "std", "Standard" }, { "arms", "Arms" }, { "fury", "Fury" }, { "prot", "Protection" } }
 ns.LISTS.cdLook = { { "normal", "Normal" }, { "grey", "Greyed out" }, { "faded", "Faded" }, { "hidden", "Hidden" } }
+ns.LISTS.swingSnap = { { "none", "Edit Mode spot" }, { "top", "Rage bar top" }, { "bottom", "Rage bar bottom" } }
+ns.LISTS.swingOffHand = { { "bar", "Its own bar" }, { "spark", "Spark on main hand" }, { "hidden", "Hidden" } }
+ns.LISTS.swingFill = { { "fill", "Fill up" }, { "empty", "Empty" } }
+ns.LISTS.swingQueueOn = {
+  { "both", "Both bars" }, { "main", "Main-hand bar" }, { "off", "Off-hand bar" }, { "none", "Neither" },
+}
+ns.LISTS.swingSlam = { { "twohand", "With a two-hander" }, { "any", "With any weapon" }, { "never", "Never" } }
 ns.LISTS.debuffTextPos = { { "middle", "Middle" }, { "above", "Above the icon" }, { "below", "Below the icon" } }
 
 -- Spell IDs of every rank, shared by the files that watch these auras.
@@ -222,9 +241,9 @@ end
 
 --------------------------------------------------------------------------------
 -- Spellbook helper
--- Shared by the range display and the cooldown bar. Training a new rank of a
--- warrior ability replaces the old one, so a rank 1 spell ID stops counting as
--- known; the spellbook holds the rank the player has.
+-- Shared by the range display, the swing timer and the cooldown bar. Training
+-- a new rank of a warrior ability replaces the old one, so a rank 1 spell ID
+-- stops counting as known; the spellbook holds the rank the player has.
 --------------------------------------------------------------------------------
 
 -- Calls fn(spellID, name) for each active spell the player has learned, at its
@@ -247,8 +266,7 @@ end
 
 --------------------------------------------------------------------------------
 -- Edit Mode helpers
--- Shared by the rage bar, the range display, the debuff tracker and the
--- cooldown bar. LibEditMode registers a frame
+-- Shared by every frame the player can move. LibEditMode registers a frame
 -- with Blizzard's Edit Mode: it draws the selection highlight, handles
 -- dragging, arrow-key nudges and "Reset To Default Position", shows the
 -- settings panel when the frame is selected, and reports the active Edit Mode
@@ -285,14 +303,19 @@ end
 -- position saved per layout in db[key] (default: { point, x, y }). onToggle
 -- runs on entering and leaving Edit Mode. Returns a function that moves the
 -- frame to its saved spot in the active layout (used again after /wu reset).
-function ns.AddEditModeFrame(frame, key, default, name, settings, onToggle)
+-- snap, for a frame that can follow another one, puts it there and returns
+-- true while it does: dragging it, resetting its position or changing layout
+-- then only snaps it back, and its saved spot is left alone.
+function ns.AddEditModeFrame(frame, key, default, name, settings, onToggle, snap)
   local layoutName -- nil until the game reports the active layout
   local function Place()
+    if snap and snap() then return end
     local p = layoutName and db[key][layoutName] or default
     frame:ClearAllPoints()
     frame:SetPoint(p.point, UIParent, p.point, p.x, p.y)
   end
   LEM:AddFrame(frame, function(_, layout, point, x, y)
+    if snap and snap() then return end
     db[key][layout] = { point = point, x = x, y = y }
   end, default, name)
   LEM:AddFrameSettings(frame, settings)
@@ -350,6 +373,7 @@ ev:SetScript("OnEvent", function(self, event, ...)
       ns.BuildShoutTimer()
       ns.BuildDebuffs()
       ns.BuildAlerts()
+      ns.BuildSwingTimer()
       ns.BuildCooldownLook()
       ns.BuildCooldownBar()
       ns.BuildCustomBar()
