@@ -2,8 +2,8 @@
   WU - Warrior Utilities (WoW Forever)
   Rage bar with up to three marks, a range display (distance to the target,
   adapted from Good Range), a Battle Shout timer on the player frame, a
-  tracker for Sunder Armor and Demoralizing Shout on the target with audio
-  alerts, a cooldown bar for each stance, a custom cooldown bar and trinket
+  tracker for Sunder Armor, Demoralizing Shout and Rend on the target with
+  audio alerts, a cooldown bar for each stance, a custom cooldown bar and trinket
   and usable gear bars with swapping (adapted from Forever Trinket Menu),
   moving the game's combat text (adapted from SCT Mover) and, off until turned
   on, a swing timer, a ring around the cursor (adapted from Hello Cursor) and
@@ -58,13 +58,14 @@ local defaults = {
   shoutOff = false, shoutTextOff = false, shoutFlashOff = false, shoutWarnOff = false,
   shoutWarnSize = 14, -- "Battle Shout Missing" font size
   shoutColor = { r = 0.85, g = 0.32, b = 0.08, a = 0.75 }, -- Battle Shout bar
-  debuffOff = false, sunderOff = false, demoOff = false,
+  debuffOff = false, sunderOff = false, demoOff = false, rendOff = true, -- Rend off by default
   debuffLayouts = {}, -- debuff tracker position per Edit Mode layout name
   debuffSize = 36, debuffCombatOnly = false, -- debuff icon size in pixels
   debuffFont = "friz", debuffTextColor = { r = 1, g = 1, b = 1, a = 1 }, -- debuff countdown
   debuffTextPos = "middle",
   sunderAlertOff = false, demoAlertOff = false, shoutAlertOff = false, -- audio alerts
   sunderAlertSec = 5, demoAlertSec = 5, shoutAlertSec = 5, -- seconds left when each alert plays
+  rendAlertOff = true, rendAlertSec = 5, rendBleedOff = true, -- Rend alert and its "Do You Bleed?" sound, off by default
   alertVoice = "male", alertChannel = "Dialog", -- voice, and the channel it plays on (see Alerts.lua)
   swingOff = true, swingLayouts = {}, -- swing timer, off by default; position per Edit Mode layout name
   swingSnap = "none", swingWidth = 268, swingHeight = 14, swingTextSize = 10, -- size in pixels, of one bar
@@ -176,6 +177,7 @@ ns.RANKS = {
   sunder = { 7386, 7405, 8380, 11596, 11597 }, -- Sunder Armor
   demo = { 1160, 6190, 11554, 11555, 11556 }, -- Demoralizing Shout
   shout = { 6673, 5242, 6192, 11549, 11550, 11551, 25289, 27578 }, -- Battle Shout
+  rend = { 772, 6546, 6547, 6548, 11572, 11573, 11574 }, -- Rend
 }
 
 local db = {}

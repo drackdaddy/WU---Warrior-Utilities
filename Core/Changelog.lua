@@ -10,6 +10,13 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.13.6", date = "2026-12-18",
+    added = {
+      "Rend on the debuff tracker, off until you turn it on: CDM > Debuffs > Track Rend. It shows the time left on Rend on your target, with a dimmed icon while it is missing.",
+      "A Rend audio alert, off until you turn it on: CDM > Debuffs > Rend alert. Like Sunder Armor and Demoralizing Shout, it plays in combat a set number of seconds before Rend falls off your target (default 5), timed from your casts when the game hides the target's debuffs, and a dodged, parried or missed Rend is taken back when you're solo.",
+      "Play \"Do You Bleed?\" for Rend (off by default): the Rend alert plays a \"Do You Bleed?\" clip in place of the raid warning sound. Test plays it.",
+    },
+  },
   { version = "3.13.5", date = "2026-12-15",
     added = {
       "A swing timer, off until you turn it on: General > Swing Timer > Turn on Swing Timer. A bar for each hand shows how far its swing is and the seconds left. It follows parries, weapon changes and Slam (unless you have Improved Slam). In combat, a change in haste shows from your next swing.",

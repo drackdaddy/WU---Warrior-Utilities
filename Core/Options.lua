@@ -26,10 +26,10 @@ local db = ns.db
 -- The header shows the addon version from the TOC's ## Version line, and a
 -- Change Log button at the top right (see Changelog.lua).
 -- SavedVariables: minimapOff, optTheme, shoutOff, shoutTextOff, shoutFlashOff, shoutWarnOff,
---   shoutWarnSize, shoutColor, debuffOff, sunderOff, demoOff, debuffFont,
+--   shoutWarnSize, shoutColor, debuffOff, sunderOff, demoOff, rendOff, debuffFont,
 --   debuffTextColor, debuffTextPos, sunderAlertOff,
 --   demoAlertOff, shoutAlertOff, sunderAlertSec, demoAlertSec, shoutAlertSec,
---   alertVoice, alertChannel, rangeOff,
+--   rendAlertOff, rendAlertSec, rendBleedOff, alertVoice, alertChannel, rangeOff,
 --   rangeOocOff, rangeFriendlyOff,
 --   rangeLook, rangeTextFont, rangeSize, rangeWidth, rangeHeight, rangeScale,
 --   rangeUnitOff, rangeOpacity, rangePlace, rangePlateY, rangePlateScale,
@@ -1003,6 +1003,7 @@ function ns.BuildOptions()
       Key("Sunder Armor") .. " shows its stacks (from 2 up) and the time left.",
       Key("Demoralizing Shout") .. " shows the time left; " .. Key("Demoralizing Roar") .. " and "
         .. Key("Curse of Weakness") .. " count too.",
+      Key("Rend") .. " shows the time left (off until you turn it on).",
       "A dimmed icon means that debuff is missing.",
       "It shows while you target an enemy, and counts every player's debuffs.",
       "Move it and set its size in " .. Key("Edit Mode") .. " (" .. Key("WU Debuffs") .. ").",
@@ -1012,6 +1013,7 @@ function ns.BuildOptions()
     OnOff("Show debuff tracker", "debuffOff", ns.RefreshDebuffs)
     OnOff("Track Sunder Armor", "sunderOff", ns.RefreshDebuffs, TrackerOff)
     OnOff("Track Demoralizing Shout", "demoOff", ns.RefreshDebuffs, TrackerOff)
+    OnOff("Track Rend", "rendOff", ns.RefreshDebuffs, TrackerOff)
 
     Heading("Countdown")
     Choice("Position", "debuffTextPos", ns.RefreshDebuffs, TrackerOff)
@@ -1023,12 +1025,22 @@ function ns.BuildOptions()
     Bullets({
       "In combat, says the debuff's name when it is about to fall off your target.",
       "Read from the target (or its nameplate) when the game allows; otherwise timed from your casts.",
-      "A Sunder that is dodged, parried or misses is taken back when you're solo.",
+      "A Sunder or Rend that is dodged, parried or misses is taken back when you're solo.",
+      "Rend has no voice: it plays the raid warning sound, or " .. Key("Do You Bleed?") .. " when ticked.",
     })
     OnOff("Sunder Armor alert", "sunderAlertOff", Nothing)
     Stepper("Seconds left", "sunderAlertSec", 0, 10, 1, Nothing, function() return db.sunderAlertOff end)
     OnOff("Demoralizing Shout alert", "demoAlertOff", Nothing)
     Stepper("Seconds left", "demoAlertSec", 0, 10, 1, Nothing, function() return db.demoAlertOff end)
+    local function RendAlertOff() return db.rendAlertOff end
+    OnOff("Rend alert", "rendAlertOff", Nothing)
+    Stepper("Seconds left", "rendAlertSec", 0, 10, 1, Nothing, RendAlertOff)
+    OnOff("Play \"Do You Bleed?\" for Rend", "rendBleedOff", Nothing, RendAlertOff)
+    local rendTest = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+    rendTest:SetSize(80, 22)
+    rendTest:SetText("Test")
+    rendTest:SetScript("OnClick", ns.PlayRendAlert)
+    Place(rendTest, 8, 4)
     -- Custom sub-tab: the custom bar (see CustomBar.lua). On the left the bar
     -- switch and a box to add a spell or item by ID; on the right one row per
     -- entry, in bar order, with Up, Down and Remove. Like the stance rows,

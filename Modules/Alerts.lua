@@ -3,11 +3,13 @@ local db = ns.db
 
 --------------------------------------------------------------------------------
 -- Audio alerts (warriors only)
--- Says the aura's name when Sunder Armor on the target, Demoralizing Shout
--- or the player's Battle Shout is about to run out, a set number of seconds
--- before it does (0 = when it runs out). Battle Shout also alerts when the
--- player enters combat without it. Alerts only play in combat, and Sunder
--- and Demoralizing Shout only while the player targets an enemy.
+-- Says the aura's name when Sunder Armor or Rend on the target,
+-- Demoralizing Shout or the player's Battle Shout is about to run out, a set
+-- number of seconds before it does (0 = when it runs out). Battle Shout also
+-- alerts when the player enters combat without it. Alerts only play in
+-- combat, and the debuffs only while the player targets an enemy. Rend's
+-- alert is off until turned on; it has no recorded voice, so it plays the
+-- game's raid warning sound, or "Do You Bleed?" when that option is on.
 --
 -- Each aura has a clock (when it runs out), set the way Ultimate Warrior does:
 --   1. Read the aura list (the target's, or for Battle Shout the player's).
@@ -21,14 +23,14 @@ local db = ns.db
 --   2. While the list is hidden, the player's own casts
 --      (UNIT_SPELLCAST_SUCCEEDED, spell ID checked with issecretvalue)
 --      restart the clock for the aura's full duration.
---   3. A Sunder the target dodged, parried or that missed (UNIT_COMBAT on
+--   3. A Sunder or Rend the target dodged, parried or that missed (UNIT_COMBAT on
 --      the target within moments of the cast) is taken back. In a group that
 --      could be someone else's attack, so it is only believed when solo.
 -- An empty list only ends a running clock once the list has shown that aura
 -- on this target (so it is really readable) and the player is solo; in a
 -- group or instance the game can hand back an empty list for a mob that has
--- the debuff. Sunder keeps a clock per target; Demoralizing Shout hits
--- everything around the player, so it keeps one.
+-- the debuff. Sunder and Rend keep a clock per target; Demoralizing Shout
+-- hits everything around the player, so it keeps one.
 --
 -- The voice is one of WU's recorded clips (male or female, in Assets\Voices),
 -- played on the chosen game sound channel, so that channel's volume slider
@@ -37,20 +39,37 @@ local db = ns.db
 -- Events: PLAYER_ENTERING_WORLD, PLAYER_REGEN_DISABLED, PLAYER_REGEN_ENABLED,
 --   PLAYER_TARGET_CHANGED, UNIT_AURA, UNIT_SPELLCAST_SUCCEEDED, UNIT_COMBAT
 -- SavedVariables: sunderAlertOff, demoAlertOff, shoutAlertOff, sunderAlertSec,
---   demoAlertSec, shoutAlertSec, alertVoice, alertChannel
+--   demoAlertSec, shoutAlertSec, rendAlertOff, rendAlertSec, rendBleedOff,
+--   alertVoice, alertChannel
 --------------------------------------------------------------------------------
 
--- Each alert: settings prefix, its voice clip's name in Assets\Voices, the
--- unit and filter its aura is read with, the duration its clock starts with
--- until the real one is seen, whether a dodge can take its cast back (melee)
--- and whether it keeps a clock per target (byTarget, by GUID). Items without
--- byTarget hold their clock (expires, warned, seen, castAt) themselves.
+local VOICES = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Voices\\"
+
+-- Plays Rend's alert: "Do You Bleed?" when that option is on, otherwise the
+-- game's raid warning sound (there is no recorded Rend voice clip). Also used
+-- by the options page's Test button.
+function ns.PlayRendAlert()
+  if db.rendBleedOff then
+    PlaySound(SOUNDKIT.RAID_WARNING, db.alertChannel)
+  else
+    PlaySoundFile(VOICES .. "do_you_bleed.ogg", db.alertChannel)
+  end
+end
+
+-- Each alert: settings prefix, its voice clip's name in Assets\Voices (or
+-- play, a function that plays its sound), the unit and filter its aura is
+-- read with, the duration its clock starts with until the real one is seen
+-- (durs: by rank, for a cast), whether a dodge can take its cast back
+-- (melee) and whether it keeps a clock per target (byTarget, by GUID). Items
+-- without byTarget hold their clock (expires, warned, seen, castAt)
+-- themselves. Battle Shout must stay third (see PLAYER_REGEN_DISABLED).
 local ITEMS = {
   { key = "sunder", clip = "sunder_armor", unit = "target", filter = "HARMFUL", dur = 30, melee = true, byTarget = {} },
   { key = "demo", clip = "demo_shout", unit = "target", filter = "HARMFUL", dur = 45 },
   { key = "shout", clip = "battle_shout", unit = "player", filter = "HELPFUL", dur = 120 },
+  { key = "rend", play = ns.PlayRendAlert, unit = "target", filter = "HARMFUL", dur = 21, melee = true, byTarget = {},
+    durs = { [772] = 9, [6546] = 12, [6547] = 15, [6548] = 18, [11572] = 21, [11573] = 21, [11574] = 21 } },
 }
-local VOICES = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Voices\\"
 local INTERVAL = 0.2 -- seconds between checks in combat
 local GRACE = 1 -- seconds a fresh cast's aura may take to show in the list
 local MISS_WINDOW = 0.4 -- seconds between a cast and a miss that belong together
@@ -146,7 +165,7 @@ local function Check()
       local c = Clock(item)
       if c and c.expires and not c.warned and GetTime() >= c.expires - db[item.key .. "AlertSec"] then
         c.warned = true
-        ns.PlayAlert(item.clip)
+        if item.play then item.play() else ns.PlayAlert(item.clip) end
       end
     end
   end
@@ -171,7 +190,9 @@ end)
 ns.On("PLAYER_REGEN_ENABLED", function()
   if not ticker then return end
   ticker:Hide()
-  wipe(ITEMS[1].byTarget)
+  for _, item in ipairs(ITEMS) do
+    if item.byTarget then wipe(item.byTarget) end
+  end
   wipe(hidden)
   ReadAll()
 end)
@@ -179,8 +200,9 @@ ns.On("PLAYER_TARGET_CHANGED", function()
   if not ticker then return end
   ITEMS[2].seen = nil -- Demoralizing Shout's one clock: seen is per target
   hidden.target = nil
-  Read(ITEMS[1])
-  Read(ITEMS[2])
+  for _, item in ipairs(ITEMS) do
+    if item.unit == "target" then Read(item) end
+  end
 end)
 ns.On("UNIT_AURA", function()
   if ticker then Read(ITEMS[3]) end
@@ -199,7 +221,7 @@ ns.On("UNIT_SPELLCAST_SUCCEEDED", function(_, _, spellID)
       local solo = not (IsInGroup() or IsInInstance())
       if c and not (item.melee and solo and now - lastMissAt < MISS_WINDOW) then
         if item.melee then lastCast = { c = c, at = now, expires = c.expires, warned = c.warned } end
-        c.expires, c.warned, c.castAt = now + item.dur, nil, now
+        c.expires, c.warned, c.castAt = now + (item.durs and item.durs[spellID] or item.dur), nil, now
       end
     end
   end
