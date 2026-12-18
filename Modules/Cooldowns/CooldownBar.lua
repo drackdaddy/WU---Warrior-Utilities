@@ -34,6 +34,7 @@ ns.STANCES = {
     6343, -- Thunder Clap
     694, -- Mocking Blow
     12294, -- Mortal Strike
+    1464, -- Slam
     12292, -- Sweeping Strikes
     20230, -- Retaliation
     402927, -- Victory Rush (Forever ability)
@@ -54,6 +55,7 @@ ns.STANCES = {
   { key = "berserker", form = 2458, name = "Berserker Stance", spells = {
     20252, -- Intercept
     23881, -- Bloodthirst
+    1464, -- Slam
     1680, -- Whirlwind
     1329555, -- Reckless Swings (Forever ability)
     6552, -- Pummel
