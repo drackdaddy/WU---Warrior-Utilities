@@ -921,7 +921,10 @@ function ns.BuildOptions()
       .. " (top left is leftmost on the bar).")
     -- The stance's ability on the selected slot.
     local function Ability() return ns.CooldownOrder(stance)[selected] end
-    SlotGrid(10, 6, {
+    -- Room for the longest stance list, so every ability gets a slot.
+    local slotCount = 0
+    for _, s in ipairs(ns.STANCES) do slotCount = math.max(slotCount, #s.spells) end
+    SlotGrid(slotCount, 6, {
       list = function() return ns.CooldownOrder(stance) end,
       look = function(id)
         return C_Spell.GetSpellTexture(id), C_Spell.GetSpellName(id), db.cdHide[stance.key][id],

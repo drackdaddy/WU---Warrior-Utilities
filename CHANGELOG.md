@@ -10,6 +10,9 @@ Changes in each version of WU - Warrior Utilities, newest first. The same list i
 - Slam on the Battle Stance and Berserker Stance cooldown bars (CDM > Stances), after Mortal Strike and Bloodthirst, and Berserker Rage on the Battle Stance and Defensive Stance bars, before Victory Rush. If you had changed a bar's order, they go at the end; move or hide them on the same tab.
 - Play "Do You Bleed?" for Rend (off by default): the Rend alert plays a "Do You Bleed?" clip in place of the raid warning sound. Test plays it.
 
+### Fixed
+- The ability grid on CDM > Stances had room for only 10 icons, so an 11th ability in a stance couldn't be picked there. It now fits every ability.
+
 ## 3.13.5 (2026-12-15)
 
 ### Added
