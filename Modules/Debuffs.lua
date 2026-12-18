@@ -8,6 +8,7 @@ local db, LEM = ns.db, ns.LibEditMode
 --   Demoralizing Shout  time left; Demoralizing Roar (druid) and Curse of
 --                       Weakness (warlock) count too, since a raid keeps up
 --                       one of them
+--   Rend                time left (off until turned on)
 -- Each slot shows a dimmed icon while its debuff is missing and the debuff's
 -- own icon over it while it is up, from any caster.
 -- In combat the game won't tell addons what is on the target, so, as with the
@@ -24,7 +25,7 @@ local db, LEM = ns.db, ns.LibEditMode
 -- Debuffs tab under CDM on the options page.
 -- Events: PLAYER_ENTERING_WORLD, PLAYER_TARGET_CHANGED, PLAYER_REGEN_DISABLED,
 --   PLAYER_REGEN_ENABLED
--- SavedVariables: debuffOff, sunderOff, demoOff, debuffLayouts, debuffSize,
+-- SavedVariables: debuffOff, sunderOff, demoOff, rendOff, debuffLayouts, debuffSize,
 --   debuffCombatOnly, debuffFont, debuffTextColor, debuffTextPos
 --------------------------------------------------------------------------------
 
@@ -38,6 +39,7 @@ for _, id in ipairs({
 local SLOTS = {
   { key = "sunderOff", spells = ns.RANKS.sunder },
   { key = "demoOff", spells = demo },
+  { key = "rendOff", spells = ns.RANKS.rend },
 }
 local GAP = 4 -- pixels between icons
 local FONT = "Fonts\\FRIZQT__.TTF"
