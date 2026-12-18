@@ -200,8 +200,8 @@ A row of icons for the stance you're in, each with the cooldown swipe and the ti
 
 | Stance | Abilities |
 | --- | --- |
-| Battle | Charge, Overpower, Thunder Clap, Mocking Blow, Mortal Strike, Slam, Sweeping Strikes, Retaliation, Victory Rush, Bloodrage |
-| Defensive | Taunt, Shield Block, Revenge, Shield Slam, Shield Bash, Disarm, Last Stand, Shield Wall, Victory Rush, Bloodrage |
+| Battle | Charge, Overpower, Thunder Clap, Mocking Blow, Mortal Strike, Slam, Sweeping Strikes, Retaliation, Berserker Rage, Victory Rush, Bloodrage |
+| Defensive | Taunt, Shield Block, Revenge, Shield Slam, Shield Bash, Disarm, Last Stand, Shield Wall, Berserker Rage, Victory Rush, Bloodrage |
 | Berserker | Intercept, Bloodthirst, Slam, Whirlwind, Reckless Swings, Pummel, Berserker Rage, Death Wish, Recklessness, Victory Rush, Bloodrage |
 
 Set the bars up on the **Stances** sub-tab under **CDM** on the options page (`/wu`). Pick a stance from the **Stance** dropdown at the top to set up its bar:

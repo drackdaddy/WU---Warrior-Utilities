@@ -7,7 +7,7 @@ Changes in each version of WU - Warrior Utilities, newest first. The same list i
 ### Added
 - Rend on the debuff tracker, off until you turn it on: CDM > Debuffs > Track Rend. It shows the time left on Rend on your target, with a dimmed icon while it is missing.
 - A Rend audio alert, off until you turn it on: CDM > Debuffs > Rend alert. Like Sunder Armor and Demoralizing Shout, it plays in combat a set number of seconds before Rend falls off your target (default 5), timed from your casts when the game hides the target's debuffs, and a dodged, parried or missed Rend is taken back when you're solo.
-- Slam on the Battle Stance and Berserker Stance cooldown bars (CDM > Stances), after Mortal Strike and Bloodthirst. If you had changed a bar's order, Slam goes at the end; move or hide it on the same tab.
+- Slam on the Battle Stance and Berserker Stance cooldown bars (CDM > Stances), after Mortal Strike and Bloodthirst, and Berserker Rage on the Battle Stance and Defensive Stance bars, before Victory Rush. If you had changed a bar's order, they go at the end; move or hide them on the same tab.
 - Play "Do You Bleed?" for Rend (off by default): the Rend alert plays a "Do You Bleed?" clip in place of the raid warning sound. Test plays it.
 
 ## 3.13.5 (2026-12-15)

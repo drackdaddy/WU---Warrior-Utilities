@@ -37,6 +37,7 @@ ns.STANCES = {
     1464, -- Slam
     12292, -- Sweeping Strikes
     20230, -- Retaliation
+    18499, -- Berserker Rage
     402927, -- Victory Rush (Forever ability)
     2687, -- Bloodrage
   } },
@@ -49,6 +50,7 @@ ns.STANCES = {
     676, -- Disarm
     12975, -- Last Stand
     871, -- Shield Wall
+    18499, -- Berserker Rage
     402927, -- Victory Rush (Forever ability)
     2687, -- Bloodrage
   } },
