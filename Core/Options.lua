@@ -1029,7 +1029,7 @@ function ns.BuildOptions()
       "In combat, says the debuff's name when it is about to fall off your target.",
       "Read from the target (or its nameplate) when the game allows; otherwise timed from your casts.",
       "A Sunder or Rend that is dodged, parried or misses is taken back when you're solo.",
-      "Rend has no voice: it plays the raid warning sound, or " .. Key("Do You Bleed?") .. " when ticked.",
+      "Rend says " .. Key("Rend") .. " in your voice, or plays " .. Key("Do You Bleed?") .. " when ticked.",
     })
     OnOff("Sunder Armor alert", "sunderAlertOff", Nothing)
     Stepper("Seconds left", "sunderAlertSec", 0, 10, 1, Nothing, function() return db.sunderAlertOff end)

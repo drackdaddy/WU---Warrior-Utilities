@@ -2,6 +2,15 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.13.7 (2026-12-18)
+
+### Added
+- A third alert voice, Iris (General > Voice). Orion is still the default.
+
+### Changed
+- New recordings for every alert voice (Orion, Ara and Iris) for Sunder Armor, Demoralizing Shout and Battle Shout. If you had Ara picked, you keep Ara.
+- The Rend alert now says "Rend" in your chosen voice in place of the raid warning sound. "Do You Bleed?" still replaces it when ticked.
+
 ## 3.13.6 (2026-12-18)
 
 ### Added

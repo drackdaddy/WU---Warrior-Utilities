@@ -10,6 +10,15 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.13.7", date = "2026-12-18",
+    added = {
+      "A third alert voice, Iris (General > Voice). Orion is still the default.",
+    },
+    changed = {
+      "New recordings for every alert voice (Orion, Ara and Iris) for Sunder Armor, Demoralizing Shout and Battle Shout. If you had Ara picked, you keep Ara.",
+      "The Rend alert now says \"Rend\" in your chosen voice in place of the raid warning sound. \"Do You Bleed?\" still replaces it when ticked.",
+    },
+  },
   { version = "3.13.6", date = "2026-12-18",
     added = {
       "Rend on the debuff tracker, off until you turn it on: CDM > Debuffs > Track Rend. It shows the time left on Rend on your target, with a dimmed icon while it is missing.",

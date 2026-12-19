@@ -8,8 +8,8 @@ local db = ns.db
 -- number of seconds before it does (0 = when it runs out). Battle Shout also
 -- alerts when the player enters combat without it. Alerts only play in
 -- combat, and the debuffs only while the player targets an enemy. Rend's
--- alert is off until turned on; it has no recorded voice, so it plays the
--- game's raid warning sound, or "Do You Bleed?" when that option is on.
+-- alert is off until turned on; it says "Rend", or plays "Do You Bleed?"
+-- when that option is on.
 --
 -- Each aura has a clock (when it runs out), set the way Ultimate Warrior does:
 --   1. Read the aura list (the target's, or for Battle Shout the player's).
@@ -32,7 +32,7 @@ local db = ns.db
 -- the debuff. Sunder and Rend keep a clock per target; Demoralizing Shout
 -- hits everything around the player, so it keeps one.
 --
--- The voice is one of WU's recorded clips (male or female, in Assets\Voices),
+-- The voice is one of WU's recorded clips (Orion, Ara or Iris, in Assets\Voices),
 -- played on the chosen game sound channel, so that channel's volume slider
 -- sets how loud it is.
 -- Set up on the Battle Shout and Debuffs tabs under CDM on the options page.
@@ -45,12 +45,11 @@ local db = ns.db
 
 local VOICES = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Voices\\"
 
--- Plays Rend's alert: "Do You Bleed?" when that option is on, otherwise the
--- game's raid warning sound (there is no recorded Rend voice clip). Also used
--- by the options page's Test button.
+-- Plays Rend's alert: "Do You Bleed?" when that option is on, otherwise
+-- "Rend" in the chosen voice. Also used by the options page's Test button.
 function ns.PlayRendAlert()
   if db.rendBleedOff then
-    PlaySound(SOUNDKIT.RAID_WARNING, db.alertChannel)
+    ns.PlayAlert("rend")
   else
     PlaySoundFile(VOICES .. "do_you_bleed.ogg", db.alertChannel)
   end
