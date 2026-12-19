@@ -2,6 +2,14 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.14.0 (2026-12-18)
+
+### Added
+- A new Abilities sub-tab under CDM: pick a stance, then click any warrior ability to put it on that stance's cooldown bar or take it off. Each stance starts with the abilities it had before, and Concussion Blow, Challenging Shout and Intimidating Shout can now be added too. An ability you add goes at the end of the bar; move it on the Stances tab.
+
+### Changed
+- CDM > Stances now lists only the abilities on that stance's bar. Show on bar moved to the Abilities tab: anything you had hidden there stays off the bar.
+
 ## 3.13.7 (2026-12-18)
 
 ### Added

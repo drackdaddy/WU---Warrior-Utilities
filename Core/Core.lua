@@ -84,7 +84,8 @@ local defaults = {
   cdCombatOnly = false,
   battleCdOff = false, defensiveCdOff = false, berserkerCdOff = false,
   battleAlertOff = false, defensiveAlertOff = false, berserkerAlertOff = false,
-  cdHide = { battle = {}, defensive = {}, berserker = {} }, -- [spell ID] = true: left off that stance's bar
+  cdHide = { battle = {}, defensive = {}, berserker = {} }, -- [spell ID] = true: default ability taken off that stance's bar
+  cdAdd = { battle = {}, defensive = {}, berserker = {} }, -- [spell ID] = true: ability added to that stance's bar
   cdOrder = { battle = {}, defensive = {}, berserker = {} }, -- spell IDs in bar order; empty = default order
   cdNoGlow = { battle = {}, defensive = {}, berserker = {} }, -- [spell ID] = true: that ability never glows
   cdGlowStyle = { battle = {}, defensive = {}, berserker = {} }, -- [spell ID] = that ability's own glow type
