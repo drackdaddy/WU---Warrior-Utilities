@@ -17,8 +17,6 @@ ns.CHANGELOG = {
     changed = {
       "New recordings for every alert voice (Orion, Ara and Iris) for Sunder Armor, Demoralizing Shout and Battle Shout. If you had Ara picked, you keep Ara.",
       "The Rend alert now says \"Rend\" in your chosen voice in place of the raid warning sound. \"Do You Bleed?\" still replaces it when ticked.",
-      "CDM has a new Abilities sub-tab at the top of its list, holding each stance's ability icons (pick, order, show and glow settings) that used to be on the right of Stances. The selected ability's settings are on the right.",
-      "Stances now holds just each stance's bar switches. Both sub-tabs have the Stance dropdown and share the pick.",
     },
   },
   { version = "3.13.6", date = "2026-12-18",

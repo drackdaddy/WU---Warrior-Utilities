@@ -7,8 +7,7 @@ local db = ns.db
 -- the Discord link and, on warriors, the audio alert voice; warriors get it as
 -- the Setup sub-tab, next to a Swing Timer sub-tab) and, on warriors
 -- only, a Range tab (the range display, in three sub-tabs) and a CDM tab
--- with Abilities (each stance's abilities), Stances (each stance's cooldown
--- bar), Battle Shout (the player frame
+-- with Stances (each stance's cooldown bar), Battle Shout (the player frame
 -- timer), Debuffs (the debuff tracker), Custom (the custom cooldown bar) and
 -- Appearance (the look the cooldown bars share) sub-tabs, and a Trinket tab
 -- (the trinket and gear bars, rotation and mount swap), a Combat Text tab
@@ -351,7 +350,7 @@ function ns.BuildOptions()
 
   -- Checkbox for an "off" setting: checked while db[key] is false. key can be
   -- a function returning the key, for a page that switches what it shows
-  -- (the Stances tab, by stance). apply runs after a click.
+  -- (the Stances tab). apply runs after a click.
   local function OnOff(label, key, apply, disabled)
     local function K() return type(key) == "function" and key() or key end
     local cb = CreateFrame("CheckButton", nil, page, "UICheckButtonTemplate")
@@ -862,57 +861,63 @@ function ns.BuildOptions()
   end
 
   ------------------------------------------------------------------------------
-  -- CDM tab: sub-tabs for the stance cooldown bars (their abilities and
-  -- their switches), the Battle Shout timer,
+  -- CDM tab: sub-tabs for the stance cooldown bars, the Battle Shout timer,
   -- the debuff tracker, the custom bar and the look the cooldown bars share.
   -- Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.cdm then
     local list = {
-      { "abilities", "Abilities" }, { "stances", "Stances" }, { "shout", "Battle Shout" },
-      { "debuffs", "Debuffs" }, { "custom", "Custom" }, { "look", "Appearance" },
+      { "stances", "Stances" }, { "shout", "Battle Shout" }, { "debuffs", "Debuffs" },
+      { "custom", "Custom" }, { "look", "Appearance" },
     }
     local sub, ShowSub = Tabs(pages.cdm, list, 0, 0, 0, 0)
     subs.cdm = { list = list, show = ShowSub }
 
-    -- Abilities and Stances sub-tabs: one stance at a time, picked from the
-    -- dropdown at the top of either (they share the pick; see
-    -- CooldownBar.lua). Abilities: on the left the stance's abilities as icon
-    -- slots in bar order (click to select, drag to move), on the right the
-    -- selected ability's own settings: on the bar, glow when ready and its
-    -- glow type. Stances: the stance's bar and glow switches. Everything is
-    -- greyed out while that bar is off, and the glow settings while the
-    -- stance's glow is off.
+    -- Stances sub-tab: one stance at a time, picked from the dropdown at the
+    -- top (see CooldownBar.lua). On the left the stance's bar and glow
+    -- switches; on the right its abilities as icon slots in bar order (click
+    -- to select, drag to move) and the selected ability's own settings: on
+    -- the bar, glow when ready and its glow type. Everything is greyed out
+    -- while that bar is off, and the glow settings while the stance's glow is
+    -- off.
     local stance, selected = ns.STANCES[1], 1
     local function BarKey() return stance.key .. "CdOff" end
     local function GlowKey() return stance.key .. "AlertOff" end
     local function BarOff() return db[BarKey()] end
+    local left, right = Columns(sub.stances)
 
-    -- Adds the shared stance dropdown to the current page.
-    local function StancePick()
-      local pick = CreateFrame("Frame", nil, page)
-      pick:SetSize(26, 26)
-      local dd = CreateFrame("DropdownButton", nil, page, "WowStyle1DropdownTemplate")
-      dd:SetWidth(150)
-      dd:SetupMenu(function(_, root)
-        for _, s in ipairs(ns.STANCES) do
-          root:CreateRadio(s.name, function() return stance == s end, function()
-            stance, selected = s, 1
-            RefreshControls()
-          end)
-        end
-      end)
-      function pick:Draw() dd:GenerateMenu() end
-      function pick:SetEnabled() end
-      AddControl(pick, "Stance", -4)
-      dd:SetPoint("LEFT", pick, "LEFT", 130, 0)
-    end
-
-    local left, right = Columns(sub.abilities)
     Begin(left)
+    Heading("Stance bars")
+    local pick = CreateFrame("Frame", nil, page)
+    pick:SetSize(26, 26)
+    local dd = CreateFrame("DropdownButton", nil, page, "WowStyle1DropdownTemplate")
+    dd:SetWidth(150)
+    dd:SetupMenu(function(_, root)
+      for _, s in ipairs(ns.STANCES) do
+        root:CreateRadio(s.name, function() return stance == s end, function()
+          stance, selected = s, 1
+          RefreshControls()
+        end)
+      end
+    end)
+    function pick:Draw() dd:GenerateMenu() end
+    function pick:SetEnabled() end
+    AddControl(pick, "Stance", -4)
+    dd:SetPoint("LEFT", pick, "LEFT", 130, 0)
+    Bullets({
+      "Each stance has its own bar, shown while you are in it.",
+      "Each icon shows its cooldown and the time left.",
+      "Abilities you haven't learned are left off.",
+      "Change how the icons look on the " .. Key("Appearance") .. " tab; an ability can have its own glow type.",
+      "Move it and set its size in " .. Key("Edit Mode") .. " (" .. Key("WU Cooldown Bar") .. ").",
+    })
+    Heading("Settings")
+    OnOff("Show cooldown bar", BarKey, ns.RefreshCooldowns)
+    OnOff("Glow when ready", GlowKey, ns.RefreshCooldowns, BarOff)
+
+    Begin(right)
     Heading("Abilities")
-    StancePick()
-    Text(Key("Click") .. " an icon to set it up on the right. " .. Key("Drag") .. " it onto another to move it"
+    Text(Key("Click") .. " an icon to set it up below. " .. Key("Drag") .. " it onto another to move it"
       .. " (top left is leftmost on the bar).")
     -- The stance's ability on the selected slot.
     local function Ability() return ns.CooldownOrder(stance)[selected] end
@@ -937,8 +942,6 @@ function ns.BuildOptions()
     }).disabled = BarOff
 
     -- The selected ability's own settings.
-    Begin(right)
-    Heading("Selected ability")
     local name = CreateFrame("Frame", nil, page)
     name:SetSize(26, 26)
     function name:Draw()
@@ -960,21 +963,6 @@ function ns.BuildOptions()
         db.cdGlowStyle[stance.key][Ability()] = v ~= "default" and v or nil
         ns.RefreshCooldowns()
       end, NoGlow)
-
-    Begin(sub.stances)
-    Heading("Stance bars")
-    StancePick()
-    Bullets({
-      "Each stance has its own bar, shown while you are in it.",
-      "Each icon shows its cooldown and the time left.",
-      "Abilities you haven't learned are left off.",
-      "Pick and order each stance's abilities on the " .. Key("Abilities") .. " tab.",
-      "Change how the icons look on the " .. Key("Appearance") .. " tab; an ability can have its own glow type.",
-      "Move it and set its size in " .. Key("Edit Mode") .. " (" .. Key("WU Cooldown Bar") .. ").",
-    })
-    Heading("Settings")
-    OnOff("Show cooldown bar", BarKey, ns.RefreshCooldowns)
-    OnOff("Glow when ready", GlowKey, ns.RefreshCooldowns, BarOff)
 
     -- Battle Shout sub-tab: what the player frame timer shows and its
     -- switches (see ShoutTimer.lua), then its audio alert. The rest of the

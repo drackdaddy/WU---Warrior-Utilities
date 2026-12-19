@@ -5,7 +5,7 @@ local db, LEM = ns.db, ns.LibEditMode
 -- Cooldown bar (warriors only)
 -- A row of ability icons for the stance the player is in, each with
 -- Blizzard's cooldown swipe and countdown. Each stance has its own list, set
--- up on the Abilities and Stances tabs under CDM on the options page: the bar on or off, a
+-- up on the Stances tab under CDM on the options page: the bar on or off, a
 -- "ready" glow on or off for the whole bar and for each ability, each
 -- ability's own glow type, each ability on or off, and the order they show
 -- in. Abilities the player hasn't learned

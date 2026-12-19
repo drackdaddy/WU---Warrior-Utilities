@@ -204,13 +204,13 @@ A row of icons for the stance you're in, each with the cooldown swipe and the ti
 | Defensive | Taunt, Shield Block, Revenge, Shield Slam, Shield Bash, Disarm, Last Stand, Shield Wall, Berserker Rage, Victory Rush, Bloodrage |
 | Berserker | Intercept, Bloodthirst, Slam, Whirlwind, Reckless Swings, Pummel, Berserker Rage, Death Wish, Recklessness, Victory Rush, Bloodrage |
 
-Set the bars up on the **Abilities** and **Stances** sub-tabs under **CDM** on the options page (`/wu`). Each has a **Stance** dropdown at the top to pick which stance's bar to set up; the two share the pick:
+Set the bars up on the **Stances** sub-tab under **CDM** on the options page (`/wu`). Pick a stance from the **Stance** dropdown at the top to set up its bar:
 
-| Setting | Sub-tab | Notes |
-| --- | --- | --- |
-| Abilities | Abilities | One icon per ability, in bar order (top left is leftmost); off icons show faded and a gold tick marks the ones that glow. **Click** an icon to select it, then set it up under **Selected ability** on the right: **Show on bar**, **Glow when ready** and **Glow type** (the Appearance setting, or its own: Pulsing border, Marching sparks, Static border). **Drag** an icon onto another to move it |
-| Show cooldown bar | Stances | Turns that stance's bar on or off (default on) |
-| Glow when ready | Stances | Turns the ready glow off for that whole bar (default on) |
+| Setting | Notes |
+| --- | --- |
+| Show cooldown bar | Turns that stance's bar on or off (default on) |
+| Glow when ready | Turns the ready glow off for that whole bar (default on) |
+| Abilities | One icon per ability, in bar order (top left is leftmost); off icons show faded and a gold tick marks the ones that glow. **Click** an icon to select it, then set it up below the icons: **Show on bar**, **Glow when ready** and **Glow type** (the Appearance setting, or its own: Pulsing border, Marching sparks, Static border). **Drag** an icon onto another to move it |
 
 - The glow only shows when you could cast the ability: it's off cooldown, you have the rage for it, and any trigger it needs has happened (Victory Rush after a kill, Overpower after a dodge, Revenge after a block, dodge or parry). It stays on during the global cooldown, so it doesn't blink after every ability.
 - An icon greys out while you can't use it: not enough rage, or a trigger it needs hasn't happened (Victory Rush, Overpower, Revenge). The game answers that itself, so it works in combat too.
@@ -224,7 +224,7 @@ The **Appearance** sub-tab under **CDM** sets how the icons on every cooldown ba
 
 | Setting | Notes |
 | --- | --- |
-| Glow | Pulsing border, Marching sparks (bright dashes running around the edge) or Static border (default Pulsing border). An ability can have its own on the Abilities and Custom tabs |
+| Glow | Pulsing border, Marching sparks (bright dashes running around the edge) or Static border (default Pulsing border). An ability can have its own on the Stances and Custom tabs |
 | Glow color | **Default** puts back gold |
 | Speed | Slow, Medium, Fast (default Medium); not for the static border |
 | Thickness | 1 to 4 (default 2) |
@@ -341,7 +341,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 - **Combat Text** (warriors only) — moving the game's combat text, on the **Mover** sub-tab, and the cursor ring, on the **Cursor** sub-tab (off by default)
 - **Trinket** (warriors only) — the trinket and usable gear bars on **General**; the mount and Argent Dawn swaps and the rotation on **Auto**
 - **Fun** (warriors only) — lightsaber sounds, RP emotes and a proc counter on extra attacks, on the **Extra Attack** sub-tab (off by default)
-- **CDM** (warriors only) — each stance's abilities on **Abilities**, each stance's cooldown bar on **Stances**, the Battle Shout timer and its alert on **Battle Shout**, the debuff tracker and debuff alerts on **Debuffs**, the custom bar on **Custom**, and the cooldown icons' look on **Appearance**
+- **CDM** (warriors only) — each stance's cooldown bar on **Stances**, the Battle Shout timer and its alert on **Battle Shout**, the debuff tracker and debuff alerts on **Debuffs**, the custom bar on **Custom**, and the cooldown icons' look on **Appearance**
 
 ## Slash commands
 
