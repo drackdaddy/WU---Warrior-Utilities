@@ -10,6 +10,14 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.13.7", date = "2026-12-18",
+    added = {
+      "A new Abilities sub-tab under CDM: pick a stance, then click any warrior ability to put it on that stance's cooldown bar or take it off. Each stance starts with the abilities it had before, and Concussion Blow, Challenging Shout and Intimidating Shout can now be added too. An ability you add goes at the end of the bar; move it on the Stances tab.",
+    },
+    changed = {
+      "CDM > Stances now lists only the abilities on that stance's bar. Show on bar moved to the Abilities tab: anything you had hidden there stays off the bar.",
+    },
+  },
   { version = "3.13.6", date = "2026-12-18",
     added = {
       "Rend on the debuff tracker, off until you turn it on: CDM > Debuffs > Track Rend. It shows the time left on Rend on your target, with a dimmed icon while it is missing.",

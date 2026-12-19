@@ -7,7 +7,8 @@ local db = ns.db
 -- the Discord link and, on warriors, the audio alert voice; warriors get it as
 -- the Setup sub-tab, next to a Swing Timer sub-tab) and, on warriors
 -- only, a Range tab (the range display, in three sub-tabs) and a CDM tab
--- with Stances (each stance's cooldown bar), Battle Shout (the player frame
+-- with Stances (each stance's cooldown bar), Abilities (which abilities are
+-- on each stance's bar), Battle Shout (the player frame
 -- timer), Debuffs (the debuff tracker), Custom (the custom cooldown bar) and
 -- Appearance (the look the cooldown bars share) sub-tabs, and a Trinket tab
 -- (the trinket and gear bars, rotation and mount swap), a Combat Text tab
@@ -37,7 +38,7 @@ local db = ns.db
 --   rangeZone2, rangeZone3, rangeColorPrimary, rangeColorSecondary,
 --   rangeColorDead, rangeColorFar,
 --   battleCdOff, defensiveCdOff, berserkerCdOff, battleAlertOff,
---   defensiveAlertOff, berserkerAlertOff, cdHide, cdOrder, cdNoGlow,
+--   defensiveAlertOff, berserkerAlertOff, cdHide, cdAdd, cdOrder, cdNoGlow,
 --   customOff, customList, glowStyle, glowColor, glowSpeed, glowSize,
 --   glowOocOff, cdLook, trinketOff, trinketMenuOff, trinketTipOff, gearOff, trinketQueue,
 --   rotate13Off, rotate14Off, mountSwapOff, swimSwapOff, mountSlot, dawnSwapOff, dawnSlot, trinketBorder,
@@ -480,8 +481,9 @@ function ns.BuildOptions()
   -- entry's texture, name, whether it is left off the bar (drawn faded) and
   -- whether it glows (a gold tick in the corner). Clicking a slot selects it
   -- (spec.select(i); spec.selected() says which is, outlined in the accent color), and
-  -- dragging a slot onto another runs spec.move(from, to). spec.empty is
-  -- shown while the list is empty.
+  -- dragging a slot onto another runs spec.move(from, to) (no dragging when
+  -- spec.move is nil). spec.tip replaces the tooltip's how-to line.
+  -- spec.empty is shown while the list is empty.
   local SLOT, SLOT_GAP = 36, 6
   local function SlotGrid(max, perRow, spec)
     local grid = CreateFrame("Frame", nil, page)
@@ -528,7 +530,7 @@ function ns.BuildOptions()
       b.sel:SetPoint("BOTTOMRIGHT", 3, -3)
       b.sel:SetBackdrop({ edgeFile = "Interface\\Buttons\\WHITE8X8", edgeSize = 2 })
       Paint(function(t) b.sel:SetBackdropBorderColor(RGB(t.accent)) end)
-      b:RegisterForDrag("LeftButton")
+      if spec.move then b:RegisterForDrag("LeftButton") end
       b:SetScript("OnClick", function()
         spec.select(i)
         RefreshControls()
@@ -552,7 +554,7 @@ function ns.BuildOptions()
         local _, name = spec.look(spec.list()[i])
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(name or "?", 1, 1, 1)
-        GameTooltip:AddLine("Click: select. Drag: move.", 0.8, 0.8, 0.8, true)
+        GameTooltip:AddLine(spec.tip or "Click: select. Drag: move.", 0.8, 0.8, 0.8, true)
         GameTooltip:Show()
       end)
       b:SetScript("OnLeave", GameTooltip_Hide)
@@ -861,51 +863,61 @@ function ns.BuildOptions()
   end
 
   ------------------------------------------------------------------------------
-  -- CDM tab: sub-tabs for the stance cooldown bars, the Battle Shout timer,
-  -- the debuff tracker, the custom bar and the look the cooldown bars share.
+  -- CDM tab: sub-tabs for the stance cooldown bars, the abilities on them,
+  -- the Battle Shout timer, the debuff tracker, the custom bar and the look
+  -- the cooldown bars share.
   -- Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.cdm then
     local list = {
-      { "stances", "Stances" }, { "shout", "Battle Shout" }, { "debuffs", "Debuffs" },
+      { "stances", "Stances" }, { "abilities", "Abilities" }, { "shout", "Battle Shout" }, { "debuffs", "Debuffs" },
       { "custom", "Custom" }, { "look", "Appearance" },
     }
     local sub, ShowSub = Tabs(pages.cdm, list, 0, 0, 0, 0)
     subs.cdm = { list = list, show = ShowSub }
 
-    -- Stances sub-tab: one stance at a time, picked from the dropdown at the
-    -- top (see CooldownBar.lua). On the left the stance's bar and glow
-    -- switches; on the right its abilities as icon slots in bar order (click
-    -- to select, drag to move) and the selected ability's own settings: on
-    -- the bar, glow when ready and its glow type. Everything is greyed out
-    -- while that bar is off, and the glow settings while the stance's glow is
-    -- off.
+    -- The stance the Stances and Abilities sub-tabs show (shared, so switching
+    -- tabs keeps it) and the selected slot on the Stances tab.
     local stance, selected = ns.STANCES[1], 1
     local function BarKey() return stance.key .. "CdOff" end
     local function GlowKey() return stance.key .. "AlertOff" end
     local function BarOff() return db[BarKey()] end
+
+    -- Adds the Stance dropdown, which picks the stance both sub-tabs show.
+    local function StancePick()
+      local pick = CreateFrame("Frame", nil, page)
+      pick:SetSize(26, 26)
+      local dd = CreateFrame("DropdownButton", nil, page, "WowStyle1DropdownTemplate")
+      dd:SetWidth(150)
+      dd:SetupMenu(function(_, root)
+        for _, s in ipairs(ns.STANCES) do
+          root:CreateRadio(s.name, function() return stance == s end, function()
+            stance, selected = s, 1
+            RefreshControls()
+          end)
+        end
+      end)
+      function pick:Draw() dd:GenerateMenu() end
+      function pick:SetEnabled() end
+      AddControl(pick, "Stance", -4)
+      dd:SetPoint("LEFT", pick, "LEFT", 130, 0)
+    end
+
+    -- Stances sub-tab: one stance at a time, picked from the dropdown at the
+    -- top (see CooldownBar.lua). On the left the stance's bar and glow
+    -- switches; on the right the abilities on its bar (picked on the
+    -- Abilities tab) as icon slots in bar order (click to select, drag to
+    -- move) and the selected ability's own settings: glow when ready and its
+    -- glow type. Everything is greyed out while that bar is off, and the glow
+    -- settings while the stance's glow is off.
     local left, right = Columns(sub.stances)
 
     Begin(left)
     Heading("Stance bars")
-    local pick = CreateFrame("Frame", nil, page)
-    pick:SetSize(26, 26)
-    local dd = CreateFrame("DropdownButton", nil, page, "WowStyle1DropdownTemplate")
-    dd:SetWidth(150)
-    dd:SetupMenu(function(_, root)
-      for _, s in ipairs(ns.STANCES) do
-        root:CreateRadio(s.name, function() return stance == s end, function()
-          stance, selected = s, 1
-          RefreshControls()
-        end)
-      end
-    end)
-    function pick:Draw() dd:GenerateMenu() end
-    function pick:SetEnabled() end
-    AddControl(pick, "Stance", -4)
-    dd:SetPoint("LEFT", pick, "LEFT", 130, 0)
+    StancePick()
     Bullets({
       "Each stance has its own bar, shown while you are in it.",
+      "Pick which abilities are on it on the " .. Key("Abilities") .. " tab.",
       "Each icon shows its cooldown and the time left.",
       "Abilities you haven't learned are left off.",
       "Change how the icons look on the " .. Key("Appearance") .. " tab; an ability can have its own glow type.",
@@ -916,21 +928,27 @@ function ns.BuildOptions()
     OnOff("Glow when ready", GlowKey, ns.RefreshCooldowns, BarOff)
 
     Begin(right)
-    Heading("Abilities")
+    Heading("Bar order")
     Text(Key("Click") .. " an icon to set it up below. " .. Key("Drag") .. " it onto another to move it"
       .. " (top left is leftmost on the bar).")
-    -- The stance's ability on the selected slot.
-    local function Ability() return ns.CooldownOrder(stance)[selected] end
-    -- Room for the longest stance list, so every ability gets a slot.
-    local slotCount = 0
-    for _, s in ipairs(ns.STANCES) do slotCount = math.max(slotCount, #s.spells) end
-    SlotGrid(slotCount, 6, {
+    -- The stance's ability on the selected slot (nil when its bar has none).
+    -- Moves the selection back in range when abilities were taken off.
+    local function Ability()
+      local order = ns.CooldownOrder(stance)
+      selected = math.min(selected, math.max(#order, 1))
+      return order[selected]
+    end
+    local function NoAbility() return BarOff() or not Ability() end
+    SlotGrid(#ns.ABILITIES, 6, {
       list = function() return ns.CooldownOrder(stance) end,
       look = function(id)
-        return C_Spell.GetSpellTexture(id), C_Spell.GetSpellName(id), db.cdHide[stance.key][id],
+        return C_Spell.GetSpellTexture(id), C_Spell.GetSpellName(id), false,
           not db[GlowKey()] and not db.cdNoGlow[stance.key][id]
       end,
-      selected = function() return selected end,
+      selected = function()
+        Ability()
+        return selected
+      end,
       select = function(i) selected = i end,
       move = function(from, to)
         local order = ns.CooldownOrder(stance)
@@ -939,30 +957,56 @@ function ns.BuildOptions()
         if selected == from then selected = to end
         ns.RefreshCooldowns()
       end,
+      empty = "No abilities on this bar. Add them on the Abilities tab.",
     }).disabled = BarOff
 
     -- The selected ability's own settings.
     local name = CreateFrame("Frame", nil, page)
     name:SetSize(26, 26)
     function name:Draw()
-      self.label:SetText("|T" .. C_Spell.GetSpellTexture(Ability()) .. ":18|t  " .. Key(C_Spell.GetSpellName(Ability())))
+      local id = Ability()
+      self.label:SetText(id and "|T" .. C_Spell.GetSpellTexture(id) .. ":18|t  " .. Key(C_Spell.GetSpellName(id)) or "")
     end
     function name:SetEnabled() end
     AddControl(name, "", -4)
-    local function NoGlow() return BarOff() or db[GlowKey()] or db.cdNoGlow[stance.key][Ability()] end
-    Check("Show on bar", function() return not db.cdHide[stance.key][Ability()] end, function(on)
-      db.cdHide[stance.key][Ability()] = not on or nil
-      ns.RefreshCooldowns()
-    end, BarOff)
     Check("Glow when ready", function() return not db.cdNoGlow[stance.key][Ability()] end, function(on)
       db.cdNoGlow[stance.key][Ability()] = not on or nil
       ns.RefreshCooldowns()
-    end, function() return BarOff() or db[GlowKey()] end)
+    end, function() return NoAbility() or db[GlowKey()] end)
     Pick("Glow type", function() return ns.GLOW_TYPES end,
       function() return db.cdGlowStyle[stance.key][Ability()] or "default" end, function(v)
         db.cdGlowStyle[stance.key][Ability()] = v ~= "default" and v or nil
         ns.RefreshCooldowns()
-      end, NoGlow)
+      end, function() return NoAbility() or db[GlowKey()] or db.cdNoGlow[stance.key][Ability()] end)
+
+    -- Abilities sub-tab: every warrior ability a stance bar can show
+    -- (ns.ABILITIES), ticked when it is on the picked stance's bar. Clicking
+    -- one puts it on that bar or takes it off. New ones go at the end of the
+    -- bar; move them on the Stances tab.
+    Begin(sub.abilities)
+    Heading("Stance")
+    StancePick()
+    Bullets({
+      Key("Click") .. " an ability to put it on the stance's bar or take it off. A gold tick marks the ones on it.",
+      "An ability you add goes at the end of the bar; move it on the " .. Key("Stances") .. " tab.",
+      "Any ability can go on any stance's bar, even one you can't use in that stance (it shows greyed out).",
+      "Abilities you haven't learned are left off the bar.",
+    })
+    Heading("Abilities")
+    SlotGrid(#ns.ABILITIES, 10, {
+      list = function() return ns.ABILITIES end,
+      look = function(id)
+        local on = ns.StanceHas(stance, id)
+        return C_Spell.GetSpellTexture(id), C_Spell.GetSpellName(id), not on, on
+      end,
+      selected = function() end,
+      select = function(i)
+        local id = ns.ABILITIES[i]
+        ns.SetStanceHas(stance, id, not ns.StanceHas(stance, id))
+        ns.RefreshCooldowns()
+      end,
+      tip = "Click: put on this stance's bar or take off.",
+    })
 
     -- Battle Shout sub-tab: what the player frame timer shows and its
     -- switches (see ShoutTimer.lua), then its audio alert. The rest of the

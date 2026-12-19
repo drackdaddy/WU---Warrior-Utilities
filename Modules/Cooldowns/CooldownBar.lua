@@ -4,12 +4,12 @@ local db, LEM = ns.db, ns.LibEditMode
 --------------------------------------------------------------------------------
 -- Cooldown bar (warriors only)
 -- A row of ability icons for the stance the player is in, each with
--- Blizzard's cooldown swipe and countdown. Each stance has its own list, set
--- up on the Stances tab under CDM on the options page: the bar on or off, a
--- "ready" glow on or off for the whole bar and for each ability, each
--- ability's own glow type, each ability on or off, and the order they show
--- in. Abilities the player hasn't learned
--- are left out. The icons, their glow and how they look on cooldown or short
+-- Blizzard's cooldown swipe and countdown. Each stance has its own list:
+-- which warrior abilities are on it is picked on the Abilities tab under CDM
+-- on the options page (each stance starts with its default list), and the
+-- Stances tab sets the bar on or off, a "ready" glow on or off for the whole
+-- bar and for each ability, each ability's own glow type and the order they
+-- show in. Abilities the player hasn't learned are left out. The icons, their glow and how they look on cooldown or short
 -- of rage come from CooldownLook.lua, which never reads cooldown times. The
 -- icons are plain frames with no mouse input: they only show cooldowns and
 -- never cast anything.
@@ -21,12 +21,46 @@ local db, LEM = ns.db, ns.LibEditMode
 --   UPDATE_SHAPESHIFT_FORM, SPELLS_CHANGED, SPELL_UPDATE_COOLDOWN
 -- SavedVariables: cdLayouts, cdSize, cdCombatOnly, battleCdOff, defensiveCdOff,
 --   berserkerCdOff, battleAlertOff, defensiveAlertOff, berserkerAlertOff,
---   cdHide, cdOrder, cdNoGlow, cdGlowStyle
+--   cdHide, cdAdd, cdOrder, cdNoGlow, cdGlowStyle
 --------------------------------------------------------------------------------
 
--- Each stance: saved-settings key, stance spell ID, name and its abilities
--- (rank 1 spell IDs, which settings are saved under; the bar shows the rank
--- the player has), in default bar order.
+-- Every warrior ability a stance bar can show (rank 1 spell IDs, which
+-- settings are saved under; the bar shows the rank the player has), in the
+-- order the Abilities tab lists them.
+ns.ABILITIES = {
+  100, -- Charge
+  7384, -- Overpower
+  6343, -- Thunder Clap
+  694, -- Mocking Blow
+  12294, -- Mortal Strike
+  1464, -- Slam
+  12292, -- Sweeping Strikes
+  20230, -- Retaliation
+  12809, -- Concussion Blow
+  355, -- Taunt
+  2565, -- Shield Block
+  6572, -- Revenge
+  23922, -- Shield Slam
+  72, -- Shield Bash
+  676, -- Disarm
+  12975, -- Last Stand
+  871, -- Shield Wall
+  1161, -- Challenging Shout
+  20252, -- Intercept
+  23881, -- Bloodthirst
+  1680, -- Whirlwind
+  1329555, -- Reckless Swings (Forever ability)
+  6552, -- Pummel
+  12328, -- Death Wish
+  1719, -- Recklessness
+  5246, -- Intimidating Shout
+  18499, -- Berserker Rage
+  402927, -- Victory Rush (Forever ability)
+  2687, -- Bloodrage
+}
+
+-- Each stance: saved-settings key, stance spell ID, name and its default
+-- abilities (from ns.ABILITIES), in default bar order.
 ns.STANCES = {
   { key = "battle", form = 2457, name = "Battle Stance", spells = {
     100, -- Charge
@@ -75,19 +109,33 @@ local holder, PlacePosition
 local icons, count = {}, 0 -- icon frames (reused) and how many are in use
 local ranks = {} -- spell name -> spell ID of the rank in the player's spellbook
 
+-- Whether ability id is on stance s's bar: one of its defaults the player
+-- hasn't taken off (db.cdHide), or one they added (db.cdAdd).
+function ns.StanceHas(s, id)
+  return (db.cdAdd[s.key][id] or tContains(s.spells, id)) and not db.cdHide[s.key][id]
+end
+
+-- Puts ability id on stance s's bar (on true) or takes it off.
+function ns.SetStanceHas(s, id, on)
+  local default = tContains(s.spells, id)
+  db.cdHide[s.key][id] = not on and default or nil
+  db.cdAdd[s.key][id] = on and not default or nil
+end
+
 -- Returns a new list of stance s's abilities in the player's order: the saved
--- order (db.cdOrder), then any ability it doesn't list (such as one added in
--- a later version) in default order. Used by the bar and the options page.
+-- order (db.cdOrder), then any ability it doesn't list (a default added in a
+-- later version, or one just put on the bar) in default order, then in
+-- ns.ABILITIES order. Used by the bar and the options page.
 function ns.CooldownOrder(s)
   local order, seen = {}, {}
-  for _, id in ipairs(db.cdOrder[s.key]) do
-    if tContains(s.spells, id) and not seen[id] then
+  local function Add(id)
+    if not seen[id] and ns.StanceHas(s, id) then
       order[#order + 1], seen[id] = id, true
     end
   end
-  for _, id in ipairs(s.spells) do
-    if not seen[id] then order[#order + 1] = id end
-  end
+  for _, id in ipairs(db.cdOrder[s.key]) do Add(id) end
+  for _, id in ipairs(s.spells) do Add(id) end
+  for _, id in ipairs(ns.ABILITIES) do Add(id) end
   return order
 end
 
@@ -122,11 +170,11 @@ local function Update()
   local off = not s or db[s.key .. "CdOff"]
   count = 0
   if s then
-    local hide, noGlow = db.cdHide[s.key], db.cdNoGlow[s.key]
+    local noGlow = db.cdNoGlow[s.key]
     local glow = not off and not db[s.key .. "AlertOff"]
     for _, id in ipairs(ns.CooldownOrder(s)) do
       local rank = KnownRank(id)
-      if rank and not hide[id] then
+      if rank then
         count = count + 1
         icons[count] = icons[count] or ns.NewCooldownIcon(holder)
         local f, tex = icons[count], C_Spell.GetSpellTexture(id)
