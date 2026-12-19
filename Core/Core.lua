@@ -66,7 +66,7 @@ local defaults = {
   sunderAlertOff = false, demoAlertOff = false, shoutAlertOff = false, -- audio alerts
   sunderAlertSec = 5, demoAlertSec = 5, shoutAlertSec = 5, -- seconds left when each alert plays
   rendAlertOff = true, rendAlertSec = 5, rendBleedOff = true, -- Rend alert and its "Do You Bleed?" sound, off by default
-  alertVoice = "male", alertChannel = "Dialog", -- voice, and the channel it plays on (see Alerts.lua)
+  alertVoice = "orion", alertChannel = "Dialog", -- voice, and the channel it plays on (see Alerts.lua)
   swingOff = true, swingLayouts = {}, -- swing timer, off by default; position per Edit Mode layout name
   swingSnap = "none", swingWidth = 268, swingHeight = 14, swingTextSize = 10, -- size in pixels, of one bar
   swingHideTwoHand = false, swingHideDual = false, swingHideOne = false, -- hidden with these weapons
@@ -127,7 +127,7 @@ ns.LISTS = {
   rangeLook = {
     { "tape", "Tape" }, { "label", "Label + Number" }, { "badge", "Label Only" }, { "number", "Number Only" },
   },
-  alertVoice = { { "male", "Orion" }, { "female", "Ara" } },
+  alertVoice = { { "orion", "Orion" }, { "ara", "Ara" }, { "iris", "Iris" } },
   rangePlace = { { "screen", "Screen" }, { "plate", "Nameplate" }, { "both", "Screen and Nameplate" } },
   rangeTextFont = {
     { "changa", "Changa Bold" }, { "skurri", "Skurri" }, { "arial", "Arial Narrow" }, { "2002", "2002 Bold" },
@@ -191,6 +191,8 @@ function ns.LoadDB(saved)
   for k, v in pairs(saved or {}) do
     if defaults[k] ~= nil then db[k] = v end
   end
+  -- Up to 3.13.6 the voices were saved as "male" (Orion) and "female" (Ara).
+  db.alertVoice = ({ male = "orion", female = "ara" })[db.alertVoice] or db.alertVoice
   for k, v in pairs(defaults) do
     if db[k] == nil then db[k] = type(v) == "table" and CopyTable(v) or v end
   end

@@ -138,13 +138,13 @@ Set it up on the **Debuffs** sub-tab under **CDM** on the options page (`/wu`):
 
 ## Audio alerts (warriors only)
 
-In combat, WU says the name out loud when **Sunder Armor** or **Demoralizing Shout** is about to fall off your target (and, if you turn it on, plays a sound for **Rend**), or when your **Battle Shout** is about to run out. Battle Shout also alerts when you enter combat without it.
+In combat, WU says the name out loud when **Sunder Armor** or **Demoralizing Shout** is about to fall off your target (and, if you turn it on, **Rend**), or when your **Battle Shout** is about to run out. Battle Shout also alerts when you enter combat without it.
 
 - Each aura is tracked the way Ultimate Warrior does it. WU reads the target's debuffs (or your buffs) whenever the game allows, from any caster; when the target's list is hidden in combat it tries the same mob's nameplate. Anything the game hides is skipped, never read.
 - While the list is hidden, your own casts time it: casting Sunder, Rend, Demoralizing Shout or Battle Shout restarts that timer (Rend for that rank's duration). A Sunder or Rend that is dodged, parried or misses is taken back when you're solo (in a group the dodge could be someone else's attack).
 - An empty list only ends a timer early once WU has seen that debuff on the target and you're solo; in groups and instances the game can return an empty list for a mob that has the debuff. Sunder and Rend are timed per target; Demoralizing Shout once, as it hits everything around you.
 - Sunder, Rend and Demoralizing Shout only alert while you target an enemy.
-- Rend has no recorded voice: it plays the game's raid warning sound, or a "Do You Bleed?" clip (`Assets\Voices\do_you_bleed.ogg`) when that option is on.
+- Rend says "Rend" in the chosen voice, or plays a "Do You Bleed?" clip (`Assets\Voices\do_you_bleed.ogg`) when that option is on.
 
 | Setting | Where | Notes |
 | --- | --- | --- |
@@ -153,7 +153,7 @@ In combat, WU says the name out loud when **Sunder Armor** or **Demoralizing Sho
 | Rend alert | CDM > Debuffs | (default off) |
 | Play "Do You Bleed?" for Rend | CDM > Debuffs | Plays the "Do You Bleed?" clip for the Rend alert (default off). **Test** plays the Rend alert |
 | Seconds left | Next to each alert | When it plays, 0 to 10 (default 5); 0 plays when it runs out |
-| Voice | General | Orion (male, default) or Ara (female), recorded clips in `Assets\Voices`. **Test** plays it |
+| Voice | General | Orion (default), Ara or Iris, recorded clips in `Assets\Voices`. **Test** plays it |
 | Sound channel | General | Master, Music, Effects, Ambience, Dialog (default): the game volume slider (Esc > Options > Audio) that sets how loud |
 
 ## Swing timer (warriors only)

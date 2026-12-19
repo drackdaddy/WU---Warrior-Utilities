@@ -10,6 +10,15 @@ Changes in each version of WU - Warrior Utilities, newest first. The same list i
 ### Changed
 - CDM > Stances now lists only the abilities on that stance's bar. Show on bar moved to the Abilities tab: anything you had hidden there stays off the bar.
 
+## 3.13.7 (2026-12-18)
+
+### Added
+- A third alert voice, Iris (General > Voice). Orion is still the default.
+
+### Changed
+- New recordings for every alert voice (Orion, Ara and Iris) for Sunder Armor, Demoralizing Shout and Battle Shout. If you had Ara picked, you keep Ara.
+- The Rend alert now says "Rend" in your chosen voice in place of the raid warning sound. "Do You Bleed?" still replaces it when ticked.
+
 ## 3.13.6 (2026-12-18)
 
 ### Added
