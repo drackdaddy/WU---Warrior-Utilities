@@ -10,7 +10,7 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
-  { version = "3.13.7", date = "2026-12-18",
+  { version = "3.14.0", date = "2026-12-18",
     added = {
       "A new Abilities sub-tab under CDM: pick a stance, then click any warrior ability to put it on that stance's cooldown bar or take it off. Each stance starts with the abilities it had before, and Concussion Blow, Challenging Shout and Intimidating Shout can now be added too. An ability you add goes at the end of the bar; move it on the Stances tab.",
     },
