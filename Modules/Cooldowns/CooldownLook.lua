@@ -8,7 +8,7 @@ local db = ns.db
 --   glow     when an ability is ready: a pulsing border, marching sparks or a
 --            static border, in a chosen color, speed and thickness, and
 --            optionally only in combat. An icon can have its own glow type,
---            set per ability on the Stances and Custom tabs.
+--            set per ability on the Abilities and Custom tabs.
 --   on cooldown  normal, greyed out, faded or hidden
 -- In combat cooldown times and "usable" answers can be secret, so Lua never
 -- reads them. The game hands back a duration object for each spell's

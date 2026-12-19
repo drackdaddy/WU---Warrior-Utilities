@@ -2,6 +2,12 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.13.7 (2026-12-18)
+
+### Changed
+- CDM has a new Abilities sub-tab at the top of its list, holding each stance's ability icons (pick, order, show and glow settings) that used to be on the right of Stances. The selected ability's settings are on the right.
+- Stances now holds just each stance's bar switches. Both sub-tabs have the Stance dropdown and share the pick.
+
 ## 3.13.6 (2026-12-18)
 
 ### Added

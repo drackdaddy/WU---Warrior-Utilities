@@ -10,6 +10,12 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.13.7", date = "2026-12-18",
+    changed = {
+      "CDM has a new Abilities sub-tab at the top of its list, holding each stance's ability icons (pick, order, show and glow settings) that used to be on the right of Stances. The selected ability's settings are on the right.",
+      "Stances now holds just each stance's bar switches. Both sub-tabs have the Stance dropdown and share the pick.",
+    },
+  },
   { version = "3.13.6", date = "2026-12-18",
     added = {
       "Rend on the debuff tracker, off until you turn it on: CDM > Debuffs > Track Rend. It shows the time left on Rend on your target, with a dimmed icon while it is missing.",
