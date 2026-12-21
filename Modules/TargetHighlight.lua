@@ -8,8 +8,9 @@ local db = ns.db
 -- around it) or Arrow (pointing down onto the top of the health bar, over the unit's
 -- name, targetSize pixels).
 -- Border and Glow sit just outside the threat outline (see Threat.lua), so
--- both show. One frame, moved onto the target's nameplate whenever the target
--- or its nameplate changes, and only parented and anchored to it.
+-- both show. One frame, moved onto the target's nameplate health bar whenever
+-- the target or its nameplate changes, and only parented and anchored to it,
+-- so it hides with the bar when the game hides it.
 -- Bar color (targetBarOff, its own switch): the target's health bar in
 -- targetBarColor. The game keeps recoloring its bar (by threat, for one), so
 -- WU leaves the bar's color alone and lays a texture of its own over the
@@ -28,7 +29,7 @@ local BORDER = 2 -- Border thickness
 local GLOW = { 0.7, 0.5, 0.32, 0.18, 0.08 } -- Glow: each 1-pixel ring's alpha, inner to outer
 local ARROW_Y = 2 -- the arrow's tip sits this far above the health bar, over the unit's name
 
-local frame, border, glow, arrow
+local frame, border, glow, arrow, onPlate -- onPlate: the nameplate the frame is on
 local tints, tinted = {}, nil -- [health bar] = WU's texture over its fill; the one showing
 
 -- Four textures forming a ring thickness pixels wide, offset pixels outside
@@ -104,12 +105,14 @@ function ns.RefreshTargetHighlight()
     if ok then bar = found end
   end
   pcall(Tint, plate and bar ~= plate and not db.targetBarOff and bar or nil)
-  if not plate or db.targetOff then
+  if not plate or bar == plate or db.targetOff then
     frame:Hide()
     frame:SetParent(UIParent)
+    onPlate = nil
     return
   end
-  frame:SetParent(plate)
+  frame:SetParent(bar)
+  onPlate = plate
   frame:SetFrameLevel(bar:GetFrameLevel() + 3) -- above the threat outline
   AnchorRing(border, bar)
   for _, ring in ipairs(glow) do AnchorRing(ring, bar) end
@@ -143,9 +146,10 @@ function ns.BuildTargetHighlight()
       local ok, bar = pcall(ns.PlateHealthBar, plate)
       if ok and tints[bar] == tinted then Tint(nil) end
     end
-    if plate == frame:GetParent() then
+    if plate == onPlate then
       frame:Hide()
       frame:SetParent(UIParent)
+      onPlate = nil
     end
   end)
   ns.RefreshTargetHighlight()

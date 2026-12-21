@@ -59,9 +59,10 @@ local function Hide(region, hide)
 end
 
 -- WU's Modern pieces for a plate: a 1-pixel dark outline around bar and the
--- level text inside its right end.
+-- level text inside its right end. Parented to the bar, so they hide with it
+-- (the game hides it on plates for objects such as mailboxes and nodes).
 local function NewLook(plate, bar)
-  local f = CreateFrame("Frame", nil, plate)
+  local f = CreateFrame("Frame", nil, bar)
   f:SetFrameLevel(bar:GetFrameLevel() + 1)
   f.edges = {}
   for i = 1, 4 do
