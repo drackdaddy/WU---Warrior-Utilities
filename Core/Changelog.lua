@@ -15,8 +15,8 @@ ns.CHANGELOG = {
       "Threat, off until you turn it on: Combat > Threat > Turn on Threat. Enemy nameplates get an outline in your threat color: as a tank, green while you hold it, yellow while it is slipping, red once it is lost and blue while another tank in your group has it (damage dealers get the colors the other way round). Role is automatic (Tank in Defensive Stance), or pick Tank or Damage. Every color can be changed.",
       "A threat number left of each enemy nameplate: your threat, where 100% takes the enemy. While you hold it, it shows the next highest player instead, so you see who is closing in. Your target's nameplate also names who has it, or who is next.",
       "A threat list (WU Threat List in Edit Mode) with everyone on your target, highest first. A climber's row shows the seconds until they take aggro at their pace, and flashes red at 90% or 5 seconds out (both can be changed). Set its rows and width, and whether it shows solo, in Edit Mode.",
-      "A target highlight on the Threat page (Highlight your target, off by default): your target's nameplate gets a border, a soft glow or an arrow above it, in a color you pick, with a size for the arrow.",
-      "A Health bar choice on the Threat page: Modern (flat) or Classic (glossy) nameplate health bars, or the game's own (default). The game still colors them.",
+      "A target highlight on the Threat page (Highlight your target, off by default): your target's nameplate gets a border, a soft glow or an arrow on its health bar, in a style color, with a size for the arrow. Color your target's bar (off by default) paints the target's health bar in a bar color of its own (default magenta).",
+      "A Health bar choice on the Threat page: Modern (flat, a thin dark outline instead of the gold border, and the level inside the bar), Classic (glossy) or the game's own (default).",
     },
     changed = {
       "The Combat Text tab is now Combat, and its Mover sub-tab is now Text Mover.",

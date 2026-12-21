@@ -115,6 +115,7 @@ local defaults = {
   threatListOff = false, threatSolo = false, threatWidth = 200, threatRows = 6, threatLayouts = {}, -- threat list
   threatWarnPct = 90, threatWarnSec = 5, -- a list row flashes from this percent, or this many seconds before it takes the enemy
   targetOff = true, targetStyle = "border", targetColor = { r = 1, g = 1, b = 1, a = 1 }, targetSize = 32, -- target highlight, off by default
+  targetBarOff = true, targetBarColor = { r = 1, g = 0, b = 1, a = 1 }, -- target's health bar color, off by default
   plateBar = "default", -- nameplate health bar texture (see NameplateBar.lua)
   funOff = true, funSound = "random", funChannel = "SFX", funQuiet = 0, -- Fun on extra attacks, off by default
   funEmoteOff = true, funEmoteSec = 10, funCounts = {}, -- RP emotes in your chat (off by default), procs counted by source

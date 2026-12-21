@@ -362,6 +362,7 @@ local function Tick()
     end
   end
   if not LEM:IsInEditMode() then DrawList(GetTime()) end
+  ns.ColorTargetBar()
 end
 
 -- Applies the settings: reads five times a second while turned on and in

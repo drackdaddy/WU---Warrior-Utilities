@@ -319,8 +319,9 @@ Off until you turn it on (**Turn on Threat**) on the **Threat** sub-tab under **
 - **Name**: your target's nameplate also names who holds it, or who is next while you do.
 - **Threat list**: everyone on your target's threat list, the holder first, then highest first, as bars to 100%. WU follows each climber's pace: under 10 seconds out, their row shows the seconds until they take it, and it flashes red at the warn percent (default 90%) or the warn seconds (default 5). Move it and set it up in Edit Mode (**WU Threat List**): **Disable Threat List**, **Show When Solo** (default off), **Width** (140 to 400, default 200) and **Rows** (2 to 10, default 6).
 - Threat is read five times a second in combat. If the game hides a value from addons (a secret value), WU skips it instead of reading it: that nameplate or row shows nothing.
-- **Target highlight** (**Highlight your target**, default off): your target's nameplate gets a **Border** line around the health bar, a soft **Glow** around it, or an **Arrow** pointing down onto the top of the health bar (over the name), in a color you pick (default white). Border and Glow sit just outside the threat outline, so both show.
-- **Health bar**: **Modern** (flat) or **Classic** (glossy, like the Classic rage bar) on nameplate health bars, or **Game default** (default), which leaves them alone; going back to it shows after `/reload`. The game still colors the bars. This texture is the only thing WU sets on the game's nameplates; nothing is cast or targeted.
+- **Target highlight** (**Highlight your target**, default off): your target's nameplate gets a **Border** line around the health bar, a soft **Glow** around it, or an **Arrow** pointing down onto the top of the health bar (over the name), in the **Style color** (default white). Border and Glow sit just outside the threat outline, so both show. **Color your target's bar** (default off) paints the target's health bar in the **Bar color** (default magenta) in place of the game's color, and gives it back when you change target.
+- **Health bar**: **Modern** (a flat fill, a thin dark outline in place of the game's border, gold on your target, and the level inside the right end of the bar in place of its box), **Classic** (glossy, like the Classic rage bar) or **Game default** (default), which leaves the bars alone; going back to it from a texture shows after `/reload`.
+- What WU sets on the game's nameplates: the health bar's texture, the target's bar color (with Color your target's bar) and, for Modern, the border art and level box hidden (put back when you leave Modern). Nothing is cast or targeted.
 
 | Color | Tank | Damage |
 | --- | --- | --- |
@@ -335,7 +336,8 @@ Off until you turn it on (**Turn on Threat**) on the **Threat** sub-tab under **
 | Role | Automatic (default: Tank in Defensive Stance or with the tank role, Damage otherwise), Tank, Damage |
 | Health bar | Game default (default), Modern, Classic |
 | Color outline, Threat number, Name on your target's nameplate | (default on) |
-| Highlight your target | (default off); **Style** Border (default), Glow or Arrow; **Color** (default white); **Arrow size** 16 to 64 (default 32) |
+| Highlight your target | (default off); **Style** Border (default), Glow or Arrow; **Style color** (default white); **Arrow size** 16 to 64 (default 32) |
+| Color your target's bar | (default off); **Bar color** (default magenta) |
 | Safe, Warning, Danger, Other tank | The colors, each with **Default** |
 | Show threat list | (default on) |
 | Warn at (%) | 50 to 100 (default 90) |
@@ -427,8 +429,8 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
 | `Modules\Cursor.lua` | Ring around the mouse cursor (from Hello Cursor) |
 | `Modules\Threat.lua` | Threat outline and number on nameplates, the threat list and its Edit Mode settings |
-| `Modules\TargetHighlight.lua` | Border, glow or arrow on your target's nameplate |
-| `Modules\NameplateBar.lua` | Modern or Classic texture on nameplate health bars |
+| `Modules\TargetHighlight.lua` | Border, glow or arrow on your target's nameplate, and its health bar color |
+| `Modules\NameplateBar.lua` | Modern or Classic nameplate health bars (Modern: outline and level inside the bar) |
 | `Modules\Fun.lua` | Lightsaber sounds, RP emotes and proc counter on extra attacks |
 | `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the target highlight arrow (`Target`), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`, including the "Do You Bleed?" clip for Rend) |
 | `Licenses` | Licenses for the code, sounds and font WU uses from others (see Credits) |

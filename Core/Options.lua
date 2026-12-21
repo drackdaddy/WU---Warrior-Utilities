@@ -49,7 +49,8 @@ local db = ns.db
 --   cursorMouselook, cursorGcdOff, cursorStyle, cursorSize, cursorColorMode, cursorColor,
 --   cursorAggro, threatOff, threatRole, threatPlateOff, threatNumberOff, threatNameOff,
 --   threatColorSafe, threatColorWarn, threatColorDanger, threatColorOther, threatListOff,
---   threatWarnPct, threatWarnSec, targetOff, targetStyle, targetColor, targetSize, plateBar, swingOff, swingMainColor, swingOffColor, swingTextColor, swingQueueOn,
+--   threatWarnPct, threatWarnSec, targetOff, targetStyle, targetColor, targetSize, targetBarOff, targetBarColor,
+--   plateBar, swingOff, swingMainColor, swingOffColor, swingTextColor, swingQueueOn,
 --   swingHeroicColor, swingCleaveColor, swingSlam, swingSlamMs, swingSlamLineOff,
 --   swingSlamColor, swingSparkOff, swingBorderOff, swingFade,
 --   funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
@@ -1476,24 +1477,23 @@ function ns.BuildOptions()
     left, right = Columns(sub.threat)
     Begin(left)
     Heading("Threat")
-    Text("Who has each enemy, and who is about to take it.")
     OnOff("Turn on Threat", "threatOff", All)
     Choice("Role", "threatRole", Apply, ThreatOff)
-    Text(Key("Automatic") .. " is Tank in " .. Key("Defensive Stance") .. " or with the tank role.")
+    Text(Key("Automatic") .. ": Tank in " .. Key("Defensive Stance") .. " or with the tank role.")
     Heading("Nameplates")
     Choice("Health bar", "plateBar", Bar, ThreatOff)
     OnOff("Color outline", "threatPlateOff", Apply, ThreatOff)
     OnOff("Threat number", "threatNumberOff", Apply, ThreatOff)
     OnOff("Name on your target's nameplate", "threatNameOff", Apply, ThreatOff)
     Bullets({
-      "The number is your threat (100% takes the enemy), or the next player's while you hold it.",
-      "Back to " .. Key("Game default") .. " health bars after a " .. Key("/reload") .. ".",
+      "The number is your threat, or the next player's while you hold it.",
+      "Back to " .. Key("Game default") .. " bars after a " .. Key("/reload") .. ".",
     })
-    Heading("Target highlight")
-    OnOff("Highlight your target", "targetOff", Mark, ThreatOff)
-    Choice("Style", "targetStyle", Mark, MarkOff)
-    ColorSwatch("Color", "targetColor", Mark, MarkOff)
-    Stepper("Arrow size", "targetSize", 16, 64, 4, Mark, function() return MarkOff() or db.targetStyle ~= "arrow" end)
+    Heading("Threat list")
+    Text("Everyone on your target. Move it and size it in " .. Key("Edit Mode") .. " (" .. Key("WU Threat List") .. ").")
+    OnOff("Show threat list", "threatListOff", Apply, ThreatOff)
+    Stepper("Warn at (%)", "threatWarnPct", 50, 100, 5, Apply, ThreatOff)
+    Stepper("Warn seconds before", "threatWarnSec", 0, 10, 1, Apply, ThreatOff)
 
     Begin(right)
     Heading("Colors")
@@ -1502,20 +1502,20 @@ function ns.BuildOptions()
     ColorSwatch("Danger", "threatColorDanger", Apply, ThreatOff, true)
     ColorSwatch("Other tank", "threatColorOther", Apply, ThreatOff, true)
     Bullets({
-      Key("Tank") .. ": safe while you hold it, warning while it is slipping, danger once it is lost, other tank"
-        .. " while a tank or main tank in your group has it.",
-      Key("Damage") .. ": safe below 100%, warning at 100%, danger once it is on you.",
+      Key("Tank") .. ": safe while you hold it, warning while it slips, danger once lost, other tank while a"
+        .. " group tank has it.",
+      Key("Damage") .. ": the other way round.",
     })
-    Heading("Threat list")
-    Text("Everyone on your target, highest first. Move it and set its rows and width in " .. Key("Edit Mode")
-      .. " (" .. Key("WU Threat List") .. ").")
-    OnOff("Show threat list", "threatListOff", Apply, ThreatOff)
-    Stepper("Warn at (%)", "threatWarnPct", 50, 100, 5, Apply, ThreatOff)
-    Stepper("Warn seconds before", "threatWarnSec", 0, 10, 1, Apply, ThreatOff)
-    Text("A row shows the seconds until that player takes it, and flashes at the warn percent or seconds.")
+    Heading("Target highlight")
+    OnOff("Highlight your target", "targetOff", Mark, ThreatOff)
+    Choice("Style", "targetStyle", Mark, MarkOff)
+    ColorSwatch("Style color", "targetColor", Mark, MarkOff)
+    Stepper("Arrow size", "targetSize", 16, 64, 4, Mark, function() return MarkOff() or db.targetStyle ~= "arrow" end)
+    OnOff("Color your target's bar", "targetBarOff", Mark, ThreatOff)
+    ColorSwatch("Bar color", "targetBarColor", Mark, function() return db.threatOff or db.targetBarOff end, true)
     Heading("Credits")
-    Text("Ideas from " .. Key("Threat Plates") .. ", " .. Key("Threat Box") .. " (jonlipin) and "
-      .. Key("ThreatClassic2") .. " (dfherr). The code and art are WU's own.")
+    Text("Ideas from " .. Key("Threat Plates") .. ", " .. Key("Threat Box") .. " and " .. Key("ThreatClassic2")
+      .. ". The code and art are WU's own.")
     ShowSub("mover")
   end
 
