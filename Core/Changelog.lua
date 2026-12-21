@@ -20,7 +20,7 @@ ns.CHANGELOG = {
     },
     changed = {
       "The Combat Text tab is now Combat, and its Mover sub-tab is now Text Mover.",
-      "Text Mover: Target height now goes 100 steps up or down (was 40), so damage numbers over your target can move much further.",
+      "Text Mover: Target height now goes 200 steps up and 100 down (was 40 each way), so damage numbers over your target can move much further.",
     },
   },
   { version = "3.14.0", date = "2026-12-18",

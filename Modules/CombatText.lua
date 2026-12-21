@@ -24,7 +24,7 @@ local db = ns.db
 -- SavedVariables: ctRaised, ctX, ctY
 --------------------------------------------------------------------------------
 local HIT_CVAR, CRIT_CVAR = "WorldTextScreenY_v2", "WorldTextCritScreenY_v2"
-local STEP = 0.005 -- target height per step, as a fraction of the screen height (the slider goes 100 steps each way)
+local STEP = 0.005 -- target height per step, as a fraction of the screen height (the slider goes 100 steps down and 200 up)
 -- The self text offset is in Blizzard's reference units: a 1024 x 768 screen
 -- with the text starting at its centre, so these ranges reach every point.
 local REF_W, REF_H, START_Y = 1024, 768, 384
