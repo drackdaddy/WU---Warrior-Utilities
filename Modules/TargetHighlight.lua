@@ -25,7 +25,7 @@ local db = ns.db
 --------------------------------------------------------------------------------
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 -- The arrow styles' art (WU's own): a plain arrow, and the Amazing Arrow, a
--- medieval broadhead in its own colors (the style color tints it).
+-- dark steel medieval arrowhead in its own shading (the style color tints it).
 local ARROWS = {
   arrow = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\Target\\arrow.tga",
   amazing = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\Target\\amazing-arrow.tga",
