@@ -33,7 +33,8 @@ local db, LEM = ns.db, ns.LibEditMode
 -- Blizzard's nameplates; WU's frames are only parented and anchored to them.
 -- It only draws.
 -- The list is moved and set up in Edit Mode as "WU Threat List" (always shown
--- there, with sample rows); the rest is on the Combat > Threat sub-tab.
+-- there, with sample rows); the rest is on the Combat > Threat sub-tab
+-- (its General and Nameplates tabs).
 -- Events: NAME_PLATE_UNIT_ADDED, NAME_PLATE_UNIT_REMOVED, PLAYER_TARGET_CHANGED,
 --   GROUP_ROSTER_UPDATE, PLAYER_ROLES_ASSIGNED, PLAYER_ENTERING_WORLD,
 --   PLAYER_REGEN_DISABLED, PLAYER_REGEN_ENABLED

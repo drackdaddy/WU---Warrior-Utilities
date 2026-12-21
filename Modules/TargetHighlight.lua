@@ -13,10 +13,10 @@ local db = ns.db
 -- Bar color (targetBarOff, its own switch): the target's health bar in
 -- targetBarColor in place of the game's color. This one is set on Blizzard's
 -- health bar (SetStatusBarColor): again on each threat update in combat, as
--- the game may color it over, and put back to the game's color when the
--- plate stops being the target (the color the game keeps on the bar, or the
--- unit's selection color).
--- Set up on the Combat > Threat sub-tab of the options page.
+-- the game colors it over whenever its own color changes. When the plate
+-- stops being the target, the game's nameplate code works out its color
+-- again (CompactUnitFrame_UpdateHealthColor, which only sets the bar's color).
+-- Set up on the Combat > Threat > Target tab of the options page.
 -- Events: PLAYER_TARGET_CHANGED, NAME_PLATE_UNIT_ADDED, NAME_PLATE_UNIT_REMOVED
 -- SavedVariables: targetOff, targetStyle, targetColor, targetSize, targetBarOff,
 --   targetBarColor (and threatOff)
@@ -29,7 +29,7 @@ local GLOW = { 0.7, 0.5, 0.32, 0.18, 0.08 } -- Glow: each 1-pixel ring's alpha, 
 local ARROW_Y = 2 -- the arrow's tip sits this far above the health bar, over the unit's name
 
 local frame, border, glow, arrow
-local colored, coloredUnit -- the health bar WU colored and its plate's unit token
+local colored, coloredPlate -- the health bar WU colored and its nameplate
 
 -- Four textures forming a ring thickness pixels wide, offset pixels outside
 -- the frame's health bar (anchored later by Anchor).
@@ -69,18 +69,12 @@ local function DrawRing(ring, shown, c, alpha)
   end
 end
 
--- Puts the game's color back on the bar WU colored: the color the game keeps
--- on it, or the unit's selection color.
+-- Has the game color the bar WU colored again, with its own color.
 local function Uncolor()
   if not colored then return end
-  local bar, unit = colored, coloredUnit
-  colored, coloredUnit = nil, nil
-  local r, g, b = rawget(bar, "r"), rawget(bar, "g"), rawget(bar, "b")
-  if type(r) == "number" and not issecretvalue(r) and not issecretvalue(g) and not issecretvalue(b) then
-    pcall(bar.SetStatusBarColor, bar, r, g, b)
-  elseif unit then
-    pcall(function() bar:SetStatusBarColor(UnitSelectionColor(unit)) end)
-  end
+  local plate = coloredPlate
+  colored, coloredPlate = nil, nil
+  pcall(CompactUnitFrame_UpdateHealthColor, plate.UnitFrame)
 end
 
 -- Colors the target's health bar in the Bar color again. Used by the threat
@@ -106,7 +100,7 @@ function ns.RefreshTargetHighlight()
   end
   if colored and (colored ~= bar or db.targetBarOff) then Uncolor() end
   if plate and bar ~= plate and not db.targetBarOff then
-    colored, coloredUnit = bar, plate.namePlateUnitToken
+    colored, coloredPlate = bar, plate
     ns.ColorTargetBar()
   end
   if not plate or db.targetOff then
@@ -144,7 +138,7 @@ function ns.BuildTargetHighlight()
     -- The removed plate may still answer for "target", so compare plates. Its
     -- bar gets the game's color back before the plate is used for another unit.
     local plate = C_NamePlate.GetNamePlateForUnit(unit)
-    if colored and plate and colored == select(2, pcall(ns.PlateHealthBar, plate)) then Uncolor() end
+    if colored and plate == coloredPlate then Uncolor() end
     if plate == frame:GetParent() then
       frame:Hide()
       frame:SetParent(UIParent)

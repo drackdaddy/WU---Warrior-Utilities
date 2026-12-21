@@ -247,6 +247,41 @@ function ns.BuildOptions()
     return left, right
   end
 
+  -- Tab buttons across the top of p, one per entry of list ({ key, name }
+  -- each), with a page under them for each; the first shows. The shown
+  -- tab's name is in the accent color. Returns the pages by key.
+  local function InnerTabs(p, list)
+    local tabPages, buttons, shown, theme = {}, {}, list[1][1], nil
+    local function Draw()
+      for k, tabPage in pairs(tabPages) do tabPage:SetShown(k == shown) end
+      for k, b in pairs(buttons) do
+        if k == shown then b:LockHighlight() else b:UnlockHighlight() end
+        if theme then b:GetFontString():SetTextColor(RGB(k == shown and theme.accent or theme.text)) end
+      end
+    end
+    for i, info in ipairs(list) do
+      local b = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+      b:SetSize(110, 22)
+      b:SetText(info[2])
+      b:SetPoint("TOPLEFT", 4 + (i - 1) * 116, -2)
+      b:SetScript("OnClick", function()
+        shown = info[1]
+        Draw()
+      end)
+      buttons[info[1]] = b
+      local tabPage = CreateFrame("Frame", nil, p)
+      tabPage:SetPoint("TOPLEFT", 0, -32)
+      tabPage:SetPoint("BOTTOMRIGHT")
+      tabPages[info[1]] = tabPage
+    end
+    Paint(function(t)
+      theme = t
+      Draw()
+    end)
+    Draw()
+    return tabPages
+  end
+
   -- Anchors region under the previous one (gap pixels down, x pixels in). A
   -- stretched region also reaches the page's right edge, so text wraps there.
   local function Place(region, gap, x, stretch)
@@ -1363,10 +1398,12 @@ function ns.BuildOptions()
   -- ring shows on the left, its look on the right; off until turned on, and
   -- everything but the switch is greyed out while it is off. The ring shows
   -- while the sub-tab is open, so changes can be seen. A Threat sub-tab (see
-  -- Threat.lua, TargetHighlight.lua and NameplateBar.lua): the switch, role,
-  -- nameplate pieces and target highlight on the left; colors, the threat
-  -- list and its warning on the right. Off until turned on, and everything
-  -- but the switch is greyed out while it is off. Warriors only (see Tabs).
+  -- Threat.lua, TargetHighlight.lua and NameplateBar.lua) with three tabs of
+  -- its own: General (the switch, role, threat list, colors and credits),
+  -- Nameplates (health bar style and size, and threat on the nameplates) and
+  -- Target (the target highlight and the target's bar color). Off until
+  -- turned on, and everything but the switch and the nameplate size (a game
+  -- setting) is greyed out while it is off. Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.combat then
     local list = { { "mover", "Text Mover" }, { "cursor", "Cursor" }, { "threat", "Threat" } }
@@ -1474,27 +1511,24 @@ function ns.BuildOptions()
     end
     local function ThreatOff() return db.threatOff end
     local function MarkOff() return db.threatOff or db.targetOff end
-    left, right = Columns(sub.threat)
+    local SIZES = { { 1, "Small" }, { 2, "Medium" }, { 3, "Large" }, { 4, "Extra large" }, { 5, "Huge" } }
+    local tab = InnerTabs(sub.threat, { { "general", "General" }, { "plates", "Nameplates" }, { "target", "Target" } })
+
+    left, right = Columns(tab.general)
     Begin(left)
     Heading("Threat")
+    Text("Who has each enemy, and who is about to take it.")
     OnOff("Turn on Threat", "threatOff", All)
     Choice("Role", "threatRole", Apply, ThreatOff)
-    Text(Key("Automatic") .. ": Tank in " .. Key("Defensive Stance") .. " or with the tank role.")
-    Heading("Nameplates")
-    Choice("Health bar", "plateBar", Bar, ThreatOff)
-    OnOff("Color outline", "threatPlateOff", Apply, ThreatOff)
-    OnOff("Threat number", "threatNumberOff", Apply, ThreatOff)
-    OnOff("Name on your target's nameplate", "threatNameOff", Apply, ThreatOff)
-    Bullets({
-      "The number is your threat, or the next player's while you hold it.",
-      "Back to " .. Key("Game default") .. " bars after a " .. Key("/reload") .. ".",
-    })
+    Text(Key("Automatic") .. ": Tank in " .. Key("Defensive Stance") .. " or with the tank role, Damage otherwise.")
     Heading("Threat list")
-    Text("Everyone on your target. Move it and size it in " .. Key("Edit Mode") .. " (" .. Key("WU Threat List") .. ").")
+    Text("Everyone on your target, highest first. Move it and set its rows and width in " .. Key("Edit Mode")
+      .. " (" .. Key("WU Threat List") .. ").")
     OnOff("Show threat list", "threatListOff", Apply, ThreatOff)
     Stepper("Warn at (%)", "threatWarnPct", 50, 100, 5, Apply, ThreatOff)
     Stepper("Warn seconds before", "threatWarnSec", 0, 10, 1, Apply, ThreatOff)
-
+    Text("A climber's row shows the seconds until they take it at their pace, and flashes at the warn percent"
+      .. " or seconds.")
     Begin(right)
     Heading("Colors")
     ColorSwatch("Safe", "threatColorSafe", Apply, ThreatOff, true)
@@ -1502,20 +1536,59 @@ function ns.BuildOptions()
     ColorSwatch("Danger", "threatColorDanger", Apply, ThreatOff, true)
     ColorSwatch("Other tank", "threatColorOther", Apply, ThreatOff, true)
     Bullets({
-      Key("Tank") .. ": safe while you hold it, warning while it slips, danger once lost, other tank while a"
-        .. " group tank has it.",
-      Key("Damage") .. ": the other way round.",
+      Key("Tank") .. ": safe while you hold it, warning while it is slipping, danger once it is lost, other tank"
+        .. " while a tank or main tank in your group has it.",
+      Key("Damage") .. ": safe below 100%, warning at 100%, danger once it is on you.",
     })
+    Heading("Credits")
+    Text("Ideas from " .. Key("Threat Plates") .. ", " .. Key("Threat Box") .. " (jonlipin) and "
+      .. Key("ThreatClassic2") .. " (dfherr). The code and art are WU's own.")
+
+    left, right = Columns(tab.plates)
+    Begin(left)
+    Heading("Health bar")
+    Choice("Style", "plateBar", Bar, ThreatOff)
+    Pick("Nameplate size", function() return SIZES end, ns.GetNameplateSize, ns.SetNameplateSize)
+    Bullets({
+      Key("Modern") .. " looks like Threat Plates: a shaded bar with a thin dark outline, no gold border, and the"
+        .. " level inside the bar.",
+      Key("Classic") .. " is the glossy fill of the Classic rage bar.",
+      "Back to " .. Key("Game default") .. " bars after a " .. Key("/reload") .. ".",
+      Key("Nameplate size") .. " is the game's own setting, so it works with Threat off and stays with WU off."
+        .. " Picked in combat, it changes when combat ends.",
+    })
+    Begin(right)
+    Heading("Threat on nameplates")
+    OnOff("Color outline", "threatPlateOff", Apply, ThreatOff)
+    OnOff("Threat number", "threatNumberOff", Apply, ThreatOff)
+    OnOff("Name on your target's nameplate", "threatNameOff", Apply, ThreatOff)
+    Bullets({
+      "The outline is in your threat color (see " .. Key("General") .. ").",
+      "The number is your threat, where 100% takes the enemy. While you hold it, it is the next highest"
+        .. " player's instead.",
+      "The name is who holds your target, or who is next while you do.",
+    })
+
+    left, right = Columns(tab.target)
+    Begin(left)
     Heading("Target highlight")
     OnOff("Highlight your target", "targetOff", Mark, ThreatOff)
     Choice("Style", "targetStyle", Mark, MarkOff)
     ColorSwatch("Style color", "targetColor", Mark, MarkOff)
     Stepper("Arrow size", "targetSize", 16, 64, 4, Mark, function() return MarkOff() or db.targetStyle ~= "arrow" end)
+    Bullets({
+      Key("Border") .. " is a line around the health bar, " .. Key("Glow") .. " a soft fade around it, and "
+        .. Key("Arrow") .. " points down onto it, over the name.",
+      "Border and Glow sit just outside the threat outline, so both show.",
+    })
+    Begin(right)
+    Heading("Target health bar")
     OnOff("Color your target's bar", "targetBarOff", Mark, ThreatOff)
     ColorSwatch("Bar color", "targetBarColor", Mark, function() return db.threatOff or db.targetBarOff end, true)
-    Heading("Credits")
-    Text("Ideas from " .. Key("Threat Plates") .. ", " .. Key("Threat Box") .. " and " .. Key("ThreatClassic2")
-      .. ". The code and art are WU's own.")
+    Bullets({
+      "Paints your target's health bar in the bar color in place of the game's color.",
+      "The game's color comes back when you change target.",
+    })
     ShowSub("mover")
   end
 
