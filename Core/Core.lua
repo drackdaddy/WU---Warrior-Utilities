@@ -186,7 +186,8 @@ ns.LISTS.swingQueueOn = {
 ns.LISTS.swingSlam = { { "twohand", "With a two-hander" }, { "any", "With any weapon" }, { "never", "Never" } }
 ns.LISTS.debuffTextPos = { { "middle", "Middle" }, { "above", "Above the icon" }, { "below", "Below the icon" } }
 ns.LISTS.threatRole = { { "auto", "Automatic" }, { "tank", "Tank" }, { "dps", "Damage" } }
-ns.LISTS.targetStyle = { { "border", "Border" }, { "glow", "Glow" }, { "arrow", "Arrow" }, { "amazing", "Amazing Arrow" } }
+ns.LISTS.targetStyle = { { "border", "Border" }, { "glow", "Glow" }, { "arrow", "Arrow" }, { "amazing", "Amazing Arrow" },
+  { "curveLeft", "Curved Arrow (from left)" }, { "curveRight", "Curved Arrow (from right)" } }
 ns.LISTS.plateBar = { { "default", "Game default" }, { "modern", "Modern" }, { "classic", "Classic" } }
 
 -- Spell IDs of every rank, shared by the files that watch these auras.

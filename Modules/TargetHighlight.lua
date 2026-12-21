@@ -5,8 +5,9 @@ local db = ns.db
 -- Target highlight (warriors only, off until turned on, and only with Threat on)
 -- Marks your target's nameplate, an idea from Threat Plates (the art is WU's
 -- own). Styles: Border (a line around the health bar), Glow (a soft fade
--- around it), Arrow or Amazing Arrow (a medieval broadhead), the arrows
--- pointing down onto the top of the health bar, over the unit's name,
+-- around it), Arrow or Amazing Arrow (a medieval arrowhead), pointing down
+-- onto the top of the health bar over the unit's name, or Curved Arrow from
+-- the left or right, arcing in onto that end of the bar. Arrows are
 -- targetSize pixels.
 -- Border and Glow sit just outside the threat outline (see Threat.lua), so
 -- both show. One frame, moved onto the target's nameplate health bar whenever
@@ -24,16 +25,23 @@ local db = ns.db
 --   targetBarColor (and threatOff)
 --------------------------------------------------------------------------------
 local WHITE = "Interface\\Buttons\\WHITE8X8"
--- The arrow styles' art (WU's own): a plain arrow, and the Amazing Arrow, a
--- dark steel medieval arrowhead in its own shading (the style color tints it).
+-- The arrow styles' art (WU's own): a plain arrow, the Amazing Arrow (a dark
+-- steel medieval arrowhead in its own shading; the style color tints it) and
+-- the curved arrow, which arcs in from above and lands on the right end of
+-- the bar, or, mirrored, the left end (side 1 or -1).
+local ART = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\Target\\"
 local ARROWS = {
-  arrow = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\Target\\arrow.tga",
-  amazing = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\Target\\amazing-arrow.tga",
+  arrow = { file = ART .. "arrow.tga" },
+  amazing = { file = ART .. "amazing-arrow.tga" },
+  curveLeft = { file = ART .. "curved-arrow.tga", side = -1 },
+  curveRight = { file = ART .. "curved-arrow.tga", side = 1 },
 }
 local GAP = 3 -- pixels between the health bar and the highlight, room for the threat outline
 local BORDER = 2 -- Border thickness
 local GLOW = { 0.7, 0.5, 0.32, 0.18, 0.08 } -- Glow: each 1-pixel ring's alpha, inner to outer
-local ARROW_Y = 2 -- the arrow's tip sits this far above the health bar, over the unit's name
+local ARROW_Y = 2 -- a straight arrow's tip sits this far above the health bar, over the unit's name
+local TIP_X, TIP_Y = 0.158, 0.124 -- the curved art's tip, as a share of its size from its lower left
+local CURVE_IN, CURVE_UP = 10, 3 -- the curved arrow's tip: this far in from the bar's end and above it
 
 local frame, border, glow, arrow, onPlate -- onPlate: the nameplate the frame is on
 local tints, tinted = {}, nil -- [health bar] = WU's texture over its fill; the one showing
@@ -122,15 +130,25 @@ function ns.RefreshTargetHighlight()
   frame:SetFrameLevel(bar:GetFrameLevel() + 3) -- above the threat outline
   AnchorRing(border, bar)
   for _, ring in ipairs(glow) do AnchorRing(ring, bar) end
-  arrow:ClearAllPoints()
-  arrow:SetPoint("BOTTOM", bar, "TOP", 0, ARROW_Y)
-  arrow:SetSize(db.targetSize, db.targetSize)
   local c, style = db.targetColor, db.targetStyle
+  local size, art = db.targetSize, ARROWS[style]
+  arrow:ClearAllPoints()
+  arrow:SetSize(size, size)
+  if art and art.side == 1 then
+    arrow:SetTexCoord(0, 1, 0, 1)
+    arrow:SetPoint("BOTTOMLEFT", bar, "TOPRIGHT", -CURVE_IN - TIP_X * size, CURVE_UP - TIP_Y * size)
+  elseif art and art.side == -1 then
+    arrow:SetTexCoord(1, 0, 0, 1) -- mirrored
+    arrow:SetPoint("BOTTOMRIGHT", bar, "TOPLEFT", CURVE_IN + TIP_X * size, CURVE_UP - TIP_Y * size)
+  else
+    arrow:SetTexCoord(0, 1, 0, 1)
+    arrow:SetPoint("BOTTOM", bar, "TOP", 0, ARROW_Y)
+  end
   DrawRing(border, style == "border", c, 1)
   for i, ring in ipairs(glow) do DrawRing(ring, style == "glow", c, GLOW[i]) end
   arrow:SetVertexColor(c.r, c.g, c.b, c.a)
-  if ARROWS[style] then arrow:SetTexture(ARROWS[style]) end
-  arrow:SetShown(ARROWS[style] ~= nil)
+  if art then arrow:SetTexture(art.file) end
+  arrow:SetShown(art ~= nil)
   frame:Show()
 end
 

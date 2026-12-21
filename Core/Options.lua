@@ -1586,12 +1586,13 @@ function ns.BuildOptions()
     Choice("Style", "targetStyle", Mark, MarkOff)
     ColorSwatch("Style color", "targetColor", Mark, MarkOff)
     Stepper("Arrow size", "targetSize", 16, 64, 4, Mark, function()
-      return MarkOff() or (db.targetStyle ~= "arrow" and db.targetStyle ~= "amazing")
+      return MarkOff() or db.targetStyle == "border" or db.targetStyle == "glow"
     end)
     Bullets({
       Key("Border") .. " is a line around the health bar and " .. Key("Glow") .. " a soft fade around it. "
-        .. Key("Arrow") .. " and " .. Key("Amazing Arrow") .. " (a medieval broadhead) point down onto it.",
-      "The style color tints the Amazing Arrow; white keeps its own colors.",
+        .. Key("Arrow") .. " and " .. Key("Amazing Arrow") .. " point down onto it; " .. Key("Curved Arrow")
+        .. " arcs in onto its left or right end.",
+      "The style color tints the arrows; white keeps the Amazing Arrow's steel.",
       "Border and Glow sit just outside the threat outline, so both show.",
     })
     Begin(right)
