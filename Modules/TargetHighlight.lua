@@ -2,24 +2,25 @@ local _, ns = ...
 local db = ns.db
 
 --------------------------------------------------------------------------------
--- Target highlight (warriors only, off until turned on)
+-- Target highlight (warriors only, off until turned on, and only with Threat on)
 -- Marks your target's nameplate, an idea from Threat Plates (the art is WU's
 -- own). Styles: Border (a line around the health bar), Glow (a soft fade
--- around it) or Arrow (pointing down above the nameplate, targetSize pixels).
+-- around it) or Arrow (pointing down onto the top of the health bar, over the unit's
+-- name, targetSize pixels).
 -- Border and Glow sit just outside the threat outline (see Threat.lua), so
 -- both show. One frame, moved onto the target's nameplate whenever the target
 -- or its nameplate changes. Nothing is written onto Blizzard's nameplates;
 -- the frame is only parented and anchored to them. It only draws.
--- Set up on the Combat > Target sub-tab of the options page.
+-- Set up on the Combat > Threat sub-tab of the options page.
 -- Events: PLAYER_TARGET_CHANGED, NAME_PLATE_UNIT_ADDED, NAME_PLATE_UNIT_REMOVED
--- SavedVariables: targetOff, targetStyle, targetColor, targetSize
+-- SavedVariables: targetOff, targetStyle, targetColor, targetSize (and threatOff)
 --------------------------------------------------------------------------------
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local ARROW = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\Target\\arrow.tga"
 local GAP = 3 -- pixels between the health bar and the highlight, room for the threat outline
 local BORDER = 2 -- Border thickness
 local GLOW = { 0.7, 0.5, 0.32, 0.18, 0.08 } -- Glow: each 1-pixel ring's alpha, inner to outer
-local ARROW_Y = 16 -- the arrow's gap above the health bar, clear of the unit's name
+local ARROW_Y = 2 -- the arrow's tip sits this far above the health bar, over the unit's name
 
 local frame, border, glow, arrow
 
@@ -62,11 +63,11 @@ local function DrawRing(ring, shown, c, alpha)
 end
 
 -- Moves the highlight onto the target's nameplate in the chosen style, or
--- hides it (turned off, no target or no nameplate). Used on the events above,
+-- hides it (it or Threat turned off, no target or no nameplate). Used on the events above,
 -- after a change on the options page and after /wu reset.
 function ns.RefreshTargetHighlight()
   if not frame then return end -- not built (druids)
-  local plate = not db.targetOff and C_NamePlate.GetNamePlateForUnit("target")
+  local plate = not db.threatOff and not db.targetOff and C_NamePlate.GetNamePlateForUnit("target")
   if not plate then
     frame:Hide()
     frame:SetParent(UIParent)

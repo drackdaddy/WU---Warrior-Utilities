@@ -13,8 +13,8 @@ local db = ns.db
 -- Appearance (the look the cooldown bars share) sub-tabs, and a Trinket tab
 -- (the trinket and gear bars, rotation and mount swap), a Combat tab
 -- (moving the game's combat text on its Text Mover sub-tab, the cursor ring on
--- its Cursor sub-tab, threat on its Threat sub-tab and the target highlight
--- on its Target sub-tab) and a Fun tab (lightsaber sounds, RP emotes and
+-- its Cursor sub-tab, and threat, the target highlight and the nameplate
+-- health bar style on its Threat sub-tab) and a Fun tab (lightsaber sounds, RP emotes and
 -- a proc counter on extra attacks, on its Extra Attack sub-tab). The page is
 -- its own window, opened and
 -- closed with /wu or the minimap icon, so it opens in combat too (Blizzard's
@@ -49,7 +49,7 @@ local db = ns.db
 --   cursorMouselook, cursorGcdOff, cursorStyle, cursorSize, cursorColorMode, cursorColor,
 --   cursorAggro, threatOff, threatRole, threatPlateOff, threatNumberOff, threatNameOff,
 --   threatColorSafe, threatColorWarn, threatColorDanger, threatColorOther, threatListOff,
---   threatWarnPct, threatWarnSec, targetOff, targetStyle, targetColor, targetSize, swingOff, swingMainColor, swingOffColor, swingTextColor, swingQueueOn,
+--   threatWarnPct, threatWarnSec, targetOff, targetStyle, targetColor, targetSize, plateBar, swingOff, swingMainColor, swingOffColor, swingTextColor, swingQueueOn,
 --   swingHeroicColor, swingCleaveColor, swingSlam, swingSlamMs, swingSlamLineOff,
 --   swingSlamColor, swingSparkOff, swingBorderOff, swingFade,
 --   funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
@@ -1362,14 +1362,13 @@ function ns.BuildOptions()
   -- ring shows on the left, its look on the right; off until turned on, and
   -- everything but the switch is greyed out while it is off. The ring shows
   -- while the sub-tab is open, so changes can be seen. A Threat sub-tab (see
-  -- Threat.lua): the switch, role and nameplate pieces on the left; colors,
-  -- the threat list and its warning on the right. Off until turned on, and
-  -- everything but the switch is greyed out while it is off. A Target sub-tab
-  -- (see TargetHighlight.lua): the switch, style, color and arrow size, off
-  -- until turned on. Warriors only (see Tabs).
+  -- Threat.lua, TargetHighlight.lua and NameplateBar.lua): the switch, role,
+  -- nameplate pieces and target highlight on the left; colors, the threat
+  -- list and its warning on the right. Off until turned on, and everything
+  -- but the switch is greyed out while it is off. Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.combat then
-    local list = { { "mover", "Text Mover" }, { "cursor", "Cursor" }, { "threat", "Threat" }, { "target", "Target" } }
+    local list = { { "mover", "Text Mover" }, { "cursor", "Cursor" }, { "threat", "Threat" } }
     local sub, ShowSub = Tabs(pages.combat, list, 0, 0, 0, 0)
     subs.combat = { list = list, show = ShowSub }
     local left, right = Columns(sub.mover)
@@ -1465,28 +1464,36 @@ function ns.BuildOptions()
     Heading("Credits")
     Text("Adapted from " .. Key("Hello Cursor") .. " by " .. Key("Daniel Peters") .. " (MIT license).")
 
-    local Apply = ns.RefreshThreat
+    -- The switch also turns the target highlight and health bar style on or off.
+    local Apply, Mark, Bar = ns.RefreshThreat, ns.RefreshTargetHighlight, ns.RefreshNameplateBar
+    local function All()
+      Apply()
+      Mark()
+      Bar()
+    end
     local function ThreatOff() return db.threatOff end
+    local function MarkOff() return db.threatOff or db.targetOff end
     left, right = Columns(sub.threat)
     Begin(left)
     Heading("Threat")
-    Text("Who has each enemy, and who is about to take it: colors and a number on enemy nameplates, and a list"
-      .. " of everyone on your target that shows who is climbing.")
-    OnOff("Turn on Threat", "threatOff", Apply)
+    Text("Who has each enemy, and who is about to take it.")
+    OnOff("Turn on Threat", "threatOff", All)
     Choice("Role", "threatRole", Apply, ThreatOff)
-    Text(Key("Automatic") .. " is Tank in " .. Key("Defensive Stance") .. " or with the tank role, Damage otherwise.")
+    Text(Key("Automatic") .. " is Tank in " .. Key("Defensive Stance") .. " or with the tank role.")
     Heading("Nameplates")
+    Choice("Health bar", "plateBar", Bar, ThreatOff)
     OnOff("Color outline", "threatPlateOff", Apply, ThreatOff)
     OnOff("Threat number", "threatNumberOff", Apply, ThreatOff)
     OnOff("Name on your target's nameplate", "threatNameOff", Apply, ThreatOff)
     Bullets({
-      "The number is your threat, where 100% takes the enemy. While you hold it, it is the next highest"
-        .. " player's instead.",
-      "The name is who holds your target, or who is next while you do.",
+      "The number is your threat (100% takes the enemy), or the next player's while you hold it.",
+      "Back to " .. Key("Game default") .. " health bars after a " .. Key("/reload") .. ".",
     })
-    Heading("Credits")
-    Text("Ideas from " .. Key("Threat Plates") .. ", " .. Key("Threat Box") .. " (jonlipin) and "
-      .. Key("ThreatClassic2") .. " (dfherr). The code is WU's own.")
+    Heading("Target highlight")
+    OnOff("Highlight your target", "targetOff", Mark, ThreatOff)
+    Choice("Style", "targetStyle", Mark, MarkOff)
+    ColorSwatch("Color", "targetColor", Mark, MarkOff)
+    Stepper("Arrow size", "targetSize", 16, 64, 4, Mark, function() return MarkOff() or db.targetStyle ~= "arrow" end)
 
     Begin(right)
     Heading("Colors")
@@ -1505,27 +1512,10 @@ function ns.BuildOptions()
     OnOff("Show threat list", "threatListOff", Apply, ThreatOff)
     Stepper("Warn at (%)", "threatWarnPct", 50, 100, 5, Apply, ThreatOff)
     Stepper("Warn seconds before", "threatWarnSec", 0, 10, 1, Apply, ThreatOff)
-    Text("A climber's row shows the seconds until they take it at their pace, and flashes at the warn percent"
-      .. " or seconds.")
-
-    local Mark = ns.RefreshTargetHighlight
-    local function MarkOff() return db.targetOff end
-    left, right = Columns(sub.target)
-    Begin(left)
-    Heading("Target highlight")
-    Text("Marks your target's nameplate so it stands out in a pack.")
-    OnOff("Highlight your target", "targetOff", Mark)
-    Choice("Style", "targetStyle", Mark, MarkOff)
-    ColorSwatch("Color", "targetColor", Mark, MarkOff)
-    Stepper("Arrow size", "targetSize", 16, 64, 4, Mark, function() return db.targetOff or db.targetStyle ~= "arrow" end)
-    Bullets({
-      Key("Border") .. " is a line around the health bar, " .. Key("Glow") .. " a soft fade around it, and "
-        .. Key("Arrow") .. " points down at it from above the name.",
-      "Border and Glow sit just outside the threat outline, so both show.",
-      "The nameplate's own colors aren't changed: WU leaves the game's nameplates as they are.",
-    })
+    Text("A row shows the seconds until that player takes it, and flashes at the warn percent or seconds.")
     Heading("Credits")
-    Text("An idea from " .. Key("Threat Plates") .. "' target highlight. The art and code are WU's own.")
+    Text("Ideas from " .. Key("Threat Plates") .. ", " .. Key("Threat Box") .. " (jonlipin) and "
+      .. Key("ThreatClassic2") .. " (dfherr). The code and art are WU's own.")
     ShowSub("mover")
   end
 
@@ -1861,6 +1851,7 @@ SlashCmdList.WU = function(msg)
       ns.RefreshCursor()
       ns.RefreshThreat()
       ns.RefreshTargetHighlight()
+      ns.RefreshNameplateBar()
       ns.RefreshSwingTimer()
     end
     print("WU - Warrior Utilities reset")
