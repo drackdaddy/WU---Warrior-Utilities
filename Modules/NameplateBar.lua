@@ -10,13 +10,15 @@ local db = ns.db
 --                 bar, its box beside the bar hidden
 --   Classic       the glossy fill of the Classic rage bar
 --   Game default  leaves the bars alone
+-- Show level (plateLevelOff): off hides the level on every nameplate, the
+-- level box with any style and the level WU writes inside Modern bars.
 -- The game still colors the bar (or the target highlight does, see
 -- TargetHighlight.lua) and still draws its health text.
 -- What WU sets on Blizzard's nameplates: the health bar's texture (with its
--- own SetStatusBarTexture) and, for Modern, the alpha of the bar's
--- selectedBorder and of the PlayerLevelDiffFrame (SetAlpha(0); the game only
--- shows and hides these, so they stay hidden, and WU puts them back when
--- Modern is left). Nothing about what the bar shows is read or changed. A
+-- own SetStatusBarTexture) and, for Modern (or with the level off), the
+-- alpha of the bar's selectedBorder and of the PlayerLevelDiffFrame
+-- (SetAlpha(0); the game only shows and hides these, so they stay hidden, and
+-- WU puts them back when they are wanted again). Nothing about what the bar shows is read or changed. A
 -- plate the game keeps from addons (forbidden) is skipped. WU keeps none of
 -- the game's textures, so going back from Modern or Classic to Game default
 -- shows after /reload.
@@ -26,7 +28,7 @@ local db = ns.db
 -- combat: a pick made in combat is set when combat ends.
 -- Set on the Combat > Threat > Nameplates tab of the options page.
 -- Events: NAME_PLATE_UNIT_ADDED, PLAYER_TARGET_CHANGED, PLAYER_REGEN_ENABLED
--- SavedVariables: plateBar (and threatOff)
+-- SavedVariables: plateBar, plateLevelOff (and threatOff)
 --------------------------------------------------------------------------------
 local ASSETS = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\"
 local TEXTURES = {
@@ -47,7 +49,17 @@ local function Chosen()
   return db.plateBar
 end
 
--- Hides region for Modern, or shows it again if WU hid it.
+-- True while the level is turned off (with Threat on).
+local function NoLevel()
+  return not db.threatOff and db.plateLevelOff
+end
+
+-- True while WU changes anything on the nameplates.
+local function Active()
+  return Chosen() or NoLevel()
+end
+
+-- Hides region, or shows it again if WU hid it.
 local function Hide(region, hide)
   if hide then
     hidden[region] = true
@@ -108,8 +120,8 @@ local function DrawLevel(fs, unit)
   end
 end
 
--- Styles plate (shown for unit) in the chosen style, or puts back what WU
--- hid on it when the style is not Modern.
+-- Styles plate (shown for unit) in the chosen style, with or without the
+-- level, and puts back what WU hid on it that is wanted again.
 local function Style(plate, unit)
   if plate:IsForbidden() then return end
   local bar = ns.PlateHealthBar(plate)
@@ -119,24 +131,23 @@ local function Style(plate, unit)
   local modern = style == "modern"
   if bar.selectedBorder then Hide(bar.selectedBorder, modern) end
   local levelBox = plate.UnitFrame.PlayerLevelDiffFrame
-  if levelBox then Hide(levelBox, modern) end
+  if levelBox then Hide(levelBox, modern or NoLevel()) end
   local look = looks[plate] or (modern and NewLook(plate, bar))
   if look then
     look:SetShown(modern)
+    look.level:SetShown(not NoLevel())
     if modern then DrawLevel(look.level, unit) end
   end
 end
 
--- Restyles every nameplate on screen, and puts back all WU hid when Modern is
--- left. Used when built, after a change on the options page and after /wu
--- reset.
+-- Restyles every nameplate on screen: puts back all WU hid, then styles each
+-- plate again. Used when built, after a change on the options page and after
+-- /wu reset.
 function ns.RefreshNameplateBar()
   if not built then return end -- not built (druids)
-  if Chosen() ~= "modern" then
-    for region in pairs(hidden) do Hide(region, false) end
-    for _, look in pairs(looks) do look:Hide() end
-  end
-  if not Chosen() then return end
+  for region in pairs(hidden) do Hide(region, false) end
+  for _, look in pairs(looks) do look:Hide() end
+  if not Active() then return end
   for _, plate in ipairs(C_NamePlate.GetNamePlates()) do pcall(Style, plate, plate.namePlateUnitToken) end
 end
 
@@ -160,12 +171,12 @@ function ns.BuildNameplateBar()
   built = true
   ns.On("NAME_PLATE_UNIT_ADDED", function(unit)
     local plate = C_NamePlate.GetNamePlateForUnit(unit)
-    if plate and Chosen() then pcall(Style, plate, unit) end
+    if plate and Active() then pcall(Style, plate, unit) end
   end)
   -- Keeps the level right on the plate that becomes the target.
   ns.On("PLAYER_TARGET_CHANGED", function()
     local plate = C_NamePlate.GetNamePlateForUnit("target")
-    if plate and Chosen() == "modern" then pcall(Style, plate, "target") end
+    if plate and Active() then pcall(Style, plate, "target") end
   end)
   ns.On("PLAYER_REGEN_ENABLED", function()
     if pendingSize then ns.SetNameplateSize(pendingSize) end

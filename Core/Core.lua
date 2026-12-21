@@ -118,7 +118,7 @@ local defaults = {
   threatWarnPct = 90, threatWarnSec = 5, -- a list row flashes from this percent, or this many seconds before it takes the enemy
   targetOff = true, targetStyle = "border", targetColor = { r = 1, g = 1, b = 1, a = 1 }, targetSize = 32, -- target highlight, off by default
   targetBarOff = true, targetBarColor = { r = 1, g = 0, b = 1, a = 1 }, -- target's health bar color, off by default
-  plateBar = "default", -- nameplate health bar style (see NameplateBar.lua)
+  plateBar = "default", plateLevelOff = false, -- nameplate health bar style and level (see NameplateBar.lua)
   funOff = true, funSound = "random", funChannel = "SFX", funQuiet = 0, -- Fun on extra attacks, off by default
   funEmoteOff = true, funEmoteSec = 10, funCounts = {}, -- RP emotes in your chat (off by default), procs counted by source
   -- Sound and emote per source (see ns.FUN_SOURCES in Fun.lua)
@@ -186,7 +186,7 @@ ns.LISTS.swingQueueOn = {
 ns.LISTS.swingSlam = { { "twohand", "With a two-hander" }, { "any", "With any weapon" }, { "never", "Never" } }
 ns.LISTS.debuffTextPos = { { "middle", "Middle" }, { "above", "Above the icon" }, { "below", "Below the icon" } }
 ns.LISTS.threatRole = { { "auto", "Automatic" }, { "tank", "Tank" }, { "dps", "Damage" } }
-ns.LISTS.targetStyle = { { "border", "Border" }, { "glow", "Glow" }, { "arrow", "Arrow" } }
+ns.LISTS.targetStyle = { { "border", "Border" }, { "glow", "Glow" }, { "arrow", "Arrow" }, { "amazing", "Amazing Arrow" } }
 ns.LISTS.plateBar = { { "default", "Game default" }, { "modern", "Modern" }, { "classic", "Classic" } }
 
 -- Spell IDs of every rank, shared by the files that watch these auras.

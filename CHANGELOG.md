@@ -5,11 +5,11 @@ Changes in each version of WU - Warrior Utilities, newest first. The same list i
 ## 3.15.0 (2026-12-21)
 
 ### Added
-- Threat, off until you turn it on: Combat > Threat > General > Turn on Threat. Enemy nameplates get an outline in your threat color: as a tank, green while you hold it, yellow while it slips, red once lost and blue while another group tank has it (the other way round for damage). Role is automatic (Tank with the tank role), Tank or Damage. Every color can be changed.
+- Threat, off until you turn it on: Combat > Threat > General > Turn on Threat. Enemy nameplates get an outline in your threat color: as a tank, green while you hold it, yellow while it slips, red once lost and blue while another group tank has it (the other way round for damage). Role is automatic (Tank with the tank role), Tank or Damage.
 - A threat number left of each enemy nameplate: your threat (100% takes it), or the next highest player's while you hold it. Your target's nameplate also names who has it, or who is next.
 - A threat list (WU Threat List in Edit Mode) with everyone on your target, highest first. A climber's row shows the seconds until they take aggro at their pace, and flashes red at 90% or 5 seconds out (both can be changed).
-- Nameplates tab: a Modern health bar like Threat Plates (shaded, thin dark outline, no gold border, level inside the bar), Classic (glossy) or the game's own, and the game's Nameplate Size (Small, Medium or Large).
-- Target tab, off by default: a border, glow or arrow on your target's nameplate in a style color, and the target's health bar in a bar color of its own.
+- Nameplates tab: a Modern health bar like Threat Plates (shaded, thin dark outline, no gold border, level inside the bar), Classic (glossy) or the game's own, a Show level switch, and the game's Nameplate Size (Small, Medium or Large).
+- Target tab, off by default: a border, glow, arrow or medieval Amazing Arrow on your target's nameplate in a style color, and the target's health bar in a bar color of its own.
 - Setup (General on druids): Show item and spell IDs on tooltips, off by default.
 
 ### Changed

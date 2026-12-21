@@ -320,8 +320,9 @@ Off until you turn it on (**Turn on Threat**) on the **Threat** sub-tab under **
 - **Threat list**: everyone on your target's threat list, the holder first, then highest first, as bars to 100%. WU follows each climber's pace: under 10 seconds out, their row shows the seconds until they take it, and it flashes red at the warn percent (default 90%) or the warn seconds (default 5). Move it and set it up in Edit Mode (**WU Threat List**): **Disable Threat List**, **Show When Solo** (default off), **Width** (140 to 400, default 200) and **Rows** (2 to 10, default 6).
 - Threat is read five times a second in combat. If the game hides a value from addons (a secret value), WU skips it instead of reading it: that nameplate or row shows nothing.
 - **Health bar style**: **Modern**, like Threat Plates' bars (a shaded fill, a thin dark outline, no gold target border, and the level inside the right end of the bar in place of its box; nothing is drawn on plates without a bar, such as mailboxes and mining nodes), **Classic** (glossy, like the Classic rage bar) or **Game default** (default), which leaves the bars alone; going back to it from Modern or Classic shows after `/reload`. The game still colors the bars and draws their health text.
+- **Show level** (default on): off hides the level on every nameplate (the game's level box, and the level inside Modern bars).
 - **Nameplate size**: the game's own Nameplate Size setting (Small, Medium or Large), so it works with Threat off and stays with WU off. Picked in combat, it changes when combat ends.
-- **Target highlight** (**Highlight your target**, default off): your target's nameplate gets a **Border** line around the health bar, a soft **Glow** around it, or an **Arrow** pointing down onto the top of the health bar (over the name), in the **Style color** (default white). Border and Glow sit just outside the threat outline, so both show.
+- **Target highlight** (**Highlight your target**, default off): your target's nameplate gets a **Border** line around the health bar, a soft **Glow** around it, or an **Arrow** or **Amazing Arrow** (a medieval broadhead with a steel blade, gold collar and red fletching) pointing down onto the top of the health bar (over the name), in the **Style color** (default white; white keeps the Amazing Arrow's own colors, other colors tint it). Border and Glow sit just outside the threat outline, so both show.
 - **Target health bar** (**Color your target's bar**, default off): your target's health bar in the **Bar color** (default magenta). WU lays its own texture over the bar's fill (under the health text), so the game's threat colors don't flash through; it goes when you change target.
 - What WU sets on the game's nameplates: the health bar's texture, a texture of its own over the target's bar fill and, for Modern, the gold target border and the level box hidden (put back when you leave Modern). Nothing is cast or targeted.
 
@@ -342,8 +343,9 @@ Off until you turn it on (**Turn on Threat**) on the **Threat** sub-tab under **
 | General | Safe, Warning, Danger, Other tank | The colors, each with **Default** |
 | Nameplates | Style | Game default (default), Modern, Classic |
 | Nameplates | Nameplate size | The game's setting: Small, Medium (the game's default) or Large |
+| Nameplates | Show level | (default on) |
 | Nameplates | Color outline, Threat number, Name on your target's nameplate | (default on) |
-| Target | Highlight your target | (default off); **Style** Border (default), Glow or Arrow; **Style color** (default white); **Arrow size** 16 to 64 (default 32) |
+| Target | Highlight your target | (default off); **Style** Border (default), Glow, Arrow or Amazing Arrow; **Style color** (default white); **Arrow size** 16 to 64 (default 32) |
 | Target | Color your target's bar | (default off); **Bar color** (default magenta) |
 
 ## Fun: lightsaber sounds, RP emotes and proc counter (warriors only)
@@ -438,7 +440,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\TargetHighlight.lua` | Border, glow or arrow on your target's nameplate, and its health bar color |
 | `Modules\NameplateBar.lua` | Modern or Classic nameplate health bars (Modern: outline and level inside the bar) and the nameplate size |
 | `Modules\Fun.lua` | Lightsaber sounds, RP emotes and proc counter on extra attacks |
-| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the target highlight arrow (`Target`), the Modern nameplate bar (`Nameplates`), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`, including the "Do You Bleed?" clip for Rend) |
+| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the target highlight arrows (`Target`), the Modern nameplate bar (`Nameplates`), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`, including the "Do You Bleed?" clip for Rend) |
 | `Licenses` | Licenses for the code, sounds and font WU uses from others (see Credits) |
 
 ## Glow

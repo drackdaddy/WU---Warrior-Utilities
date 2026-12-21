@@ -50,7 +50,7 @@ local db = ns.db
 --   cursorAggro, threatOff, threatRole, threatPlateOff, threatNumberOff, threatNameOff,
 --   threatColorSafe, threatColorWarn, threatColorDanger, threatColorOther, threatListOff,
 --   threatWarnPct, threatWarnSec, targetOff, targetStyle, targetColor, targetSize, targetBarOff, targetBarColor,
---   plateBar, swingOff, swingMainColor, swingOffColor, swingTextColor, swingQueueOn,
+--   plateBar, plateLevelOff, swingOff, swingMainColor, swingOffColor, swingTextColor, swingQueueOn,
 --   swingHeroicColor, swingCleaveColor, swingSlam, swingSlamMs, swingSlamLineOff,
 --   swingSlamColor, swingSparkOff, swingBorderOff, swingFade,
 --   funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
@@ -1558,6 +1558,7 @@ function ns.BuildOptions()
       Mark() -- the Bar color takes the new fill
     end, ThreatOff)
     Pick("Nameplate size", function() return SIZES end, ns.GetNameplateSize, ns.SetNameplateSize)
+    OnOff("Show level", "plateLevelOff", Bar, ThreatOff)
     Bullets({
       Key("Modern") .. " looks like Threat Plates: a shaded bar with a thin dark outline, no gold border, and the"
         .. " level inside the bar.",
@@ -1584,10 +1585,13 @@ function ns.BuildOptions()
     OnOff("Highlight your target", "targetOff", Mark, ThreatOff)
     Choice("Style", "targetStyle", Mark, MarkOff)
     ColorSwatch("Style color", "targetColor", Mark, MarkOff)
-    Stepper("Arrow size", "targetSize", 16, 64, 4, Mark, function() return MarkOff() or db.targetStyle ~= "arrow" end)
+    Stepper("Arrow size", "targetSize", 16, 64, 4, Mark, function()
+      return MarkOff() or (db.targetStyle ~= "arrow" and db.targetStyle ~= "amazing")
+    end)
     Bullets({
-      Key("Border") .. " is a line around the health bar, " .. Key("Glow") .. " a soft fade around it, and "
-        .. Key("Arrow") .. " points down onto it, over the name.",
+      Key("Border") .. " is a line around the health bar and " .. Key("Glow") .. " a soft fade around it. "
+        .. Key("Arrow") .. " and " .. Key("Amazing Arrow") .. " (a medieval broadhead) point down onto it.",
+      "The style color tints the Amazing Arrow; white keeps its own colors.",
       "Border and Glow sit just outside the threat outline, so both show.",
     })
     Begin(right)

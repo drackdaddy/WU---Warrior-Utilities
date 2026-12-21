@@ -5,8 +5,9 @@ local db = ns.db
 -- Target highlight (warriors only, off until turned on, and only with Threat on)
 -- Marks your target's nameplate, an idea from Threat Plates (the art is WU's
 -- own). Styles: Border (a line around the health bar), Glow (a soft fade
--- around it) or Arrow (pointing down onto the top of the health bar, over the unit's
--- name, targetSize pixels).
+-- around it), Arrow or Amazing Arrow (a medieval broadhead), the arrows
+-- pointing down onto the top of the health bar, over the unit's name,
+-- targetSize pixels.
 -- Border and Glow sit just outside the threat outline (see Threat.lua), so
 -- both show. One frame, moved onto the target's nameplate health bar whenever
 -- the target or its nameplate changes, and only parented and anchored to it,
@@ -23,7 +24,12 @@ local db = ns.db
 --   targetBarColor (and threatOff)
 --------------------------------------------------------------------------------
 local WHITE = "Interface\\Buttons\\WHITE8X8"
-local ARROW = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\Target\\arrow.tga"
+-- The arrow styles' art (WU's own): a plain arrow, and the Amazing Arrow, a
+-- medieval broadhead in its own colors (the style color tints it).
+local ARROWS = {
+  arrow = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\Target\\arrow.tga",
+  amazing = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\Target\\amazing-arrow.tga",
+}
 local GAP = 3 -- pixels between the health bar and the highlight, room for the threat outline
 local BORDER = 2 -- Border thickness
 local GLOW = { 0.7, 0.5, 0.32, 0.18, 0.08 } -- Glow: each 1-pixel ring's alpha, inner to outer
@@ -123,7 +129,8 @@ function ns.RefreshTargetHighlight()
   DrawRing(border, style == "border", c, 1)
   for i, ring in ipairs(glow) do DrawRing(ring, style == "glow", c, GLOW[i]) end
   arrow:SetVertexColor(c.r, c.g, c.b, c.a)
-  arrow:SetShown(style == "arrow")
+  if ARROWS[style] then arrow:SetTexture(ARROWS[style]) end
+  arrow:SetShown(ARROWS[style] ~= nil)
   frame:Show()
 end
 
@@ -133,7 +140,6 @@ function ns.BuildTargetHighlight()
   glow = {}
   for i = 1, #GLOW do glow[i] = Ring(GAP + i - 1, 1) end
   arrow = frame:CreateTexture(nil, "OVERLAY")
-  arrow:SetTexture(ARROW)
   frame:Hide()
 
   ns.On("PLAYER_TARGET_CHANGED", ns.RefreshTargetHighlight)
