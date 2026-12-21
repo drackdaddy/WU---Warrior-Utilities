@@ -753,11 +753,6 @@ function ns.BuildOptions()
   Heading("Options window")
   Choice("Colors", "optTheme", Repaint)
 
-  Heading("Tooltips")
-  Check("Show item and spell IDs on tooltips", function() return db.tooltipIds end, function(on)
-    db.tooltipIds = on
-  end)
-
   Begin(right)
   if ns.isWarrior then
     Heading("Range display")
@@ -806,6 +801,12 @@ function ns.BuildOptions()
     test:SetScript("OnClick", function() ns.PlayAlert("sunder_armor") end)
     Place(test, 8, 4)
   end
+
+  -- In the right column, where there is room (the left is full).
+  Heading("Tooltips")
+  Check("Show item and spell IDs on tooltips", function() return db.tooltipIds end, function(on)
+    db.tooltipIds = on
+  end)
 
   ------------------------------------------------------------------------------
   -- Range tab (see Range.lua), in three sub-tabs: Display (what it shows, when
