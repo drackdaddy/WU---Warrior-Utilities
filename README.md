@@ -383,6 +383,8 @@ On the right, **Sources**: a row for each of Weaponmaster Talent, Hand of Justic
 
 The minimap icon opens the options when clicked; on warriors, right-clicking it unlocks or locks the trinket bars for dragging. Drag the icon to move it around the minimap's edge. **Show minimap icon** on the General tab hides it (default on).
 
+**Show item and spell IDs on tooltips** on the General tab (Setup on warriors; default off) adds a grey **Item ID** or **Spell ID** line to item, toy, spell, buff and debuff tooltips, handy for looking things up or setting up other addons.
+
 - **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and sound channel (warriors). On warriors this is its **Setup** sub-tab, and **Swing Timer** has the swing timer's switch (off by default), colors and effects
 - **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
 - **Combat** (warriors only) — moving the game's combat text, on the **Text Mover** sub-tab, the cursor ring, on the **Cursor** sub-tab (off by default), and threat, the target highlight and the nameplate health bar style, on the **Threat** sub-tab (off by default)
@@ -417,6 +419,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Core\Minimap.lua` | Minimap icon that opens the options |
 | `Core\Options.lua` | Options window (including the CDM sub-tabs), slash commands |
 | `Modules\RageBar.lua` | Rage bar, marks, glow, styles, borders, size, Edit Mode position and settings |
+| `Modules\TooltipIDs.lua` | Item and spell IDs on tooltips |
 | `Modules\Range\Range.lua` | Range display: range checks, zones, nameplate, focus and mouseover, Edit Mode positions and the `/wu range` commands |
 | `Modules\Range\RangeEstimator.lua` | Range display: turns range check answers into a smooth distance (from Good Range) |
 | `Modules\Range\RangeTape.lua` | Range display: the tape's looks and the focus and mouseover label (from Good Range) |

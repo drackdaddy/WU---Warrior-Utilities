@@ -10,6 +10,7 @@ Changes in each version of WU - Warrior Utilities, newest first. The same list i
 - A threat list (WU Threat List in Edit Mode) with everyone on your target, highest first. A climber's row shows the seconds until they take aggro at their pace, and flashes red at 90% or 5 seconds out (both can be changed).
 - Nameplates tab: a Modern health bar like Threat Plates (shaded, thin dark outline, no gold border, level inside the bar), Classic (glossy) or the game's own, and the game's Nameplate Size (Small, Medium or Large).
 - Target tab, off by default: a border, glow or arrow on your target's nameplate in a style color, and the target's health bar in a bar color of its own.
+- Setup (General on druids): Show item and spell IDs on tooltips, off by default.
 
 ### Changed
 - The Combat Text tab is now Combat, and its Mover sub-tab is now Text Mover.

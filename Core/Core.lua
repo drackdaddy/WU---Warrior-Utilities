@@ -10,8 +10,9 @@
   threat colors and numbers on nameplates with a threat list, a target
   highlight and a Modern or Classic nameplate health bar (Threat) and
   lightsaber sounds, RP emotes and a proc counter on extra attacks (Fun). Loads on warriors and
-  druids; druids get the rage bar only (shown while in a form that uses rage),
-  not the warrior features.
+  druids; druids get the rage bar (shown while in a form that uses rage) and
+  the item and spell IDs on tooltips (off until turned on), not the warrior
+  features.
 
   Forever runs the Midnight (12.x) UI engine and its addon restrictions: in
   combat some values are "secret" (they can be shown, but not compared, indexed
@@ -21,7 +22,7 @@
   Blizzard's Cooldown widget and curves, so it never reads their times.
 
   Files (TOC load order): Libs\LibEditMode (embedded on the namespace as
-  ns.LibEditMode, no LibStub), Core, RageBar, RangeEstimator, RangeTape, Range,
+  ns.LibEditMode, no LibStub), Core, RageBar, TooltipIDs, RangeEstimator, RangeTape, Range,
   ShoutTimer, Debuffs, Alerts, SwingTimer, CooldownLook, CooldownBar, CustomBar,
   Trinkets, TrinketAuto, CombatText, Cursor, Threat, TargetHighlight, NameplateBar, Fun, Minimap, Changelog, Options.
   Code and state shared between files live on the addon namespace (ns); code
@@ -40,6 +41,7 @@ local LEM = ns.LibEditMode
 local defaults = {
   minimapOff = false, minimapAngle = 225, -- minimap icon; angle in degrees, counterclockwise from the right
   optTheme = "std", -- options window colors (see Options.lua)
+  tooltipIds = false, -- item and spell IDs on tooltips, off by default (see TooltipIDs.lua)
   barOff = false, marksOff = false, mark1 = 30, mark2 = 60, mark3 = 0, hideTicks = false, -- mark 0 = off
   layouts = {}, -- rage bar position per Edit Mode layout name: { point, x, y }
   combatOnly = false, scale = 100,
@@ -387,6 +389,7 @@ ev:SetScript("OnEvent", function(self, event, ...)
     if class ~= "WARRIOR" and class ~= "DRUID" then return end
     ns.isWarrior = class == "WARRIOR"
     ns.BuildBar()
+    ns.BuildTooltipIDs()
     if ns.isWarrior then
       ns.BuildRange()
       ns.BuildShoutTimer()

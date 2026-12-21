@@ -3,8 +3,8 @@ local db = ns.db
 
 --------------------------------------------------------------------------------
 -- Options page
--- General tab (how to use the addon, the minimap icon switch, slash commands,
--- the Discord link and, on warriors, the audio alert voice; warriors get it as
+-- General tab (how to use the addon, the minimap icon switch, the tooltip IDs
+-- switch, slash commands, the Discord link and, on warriors, the audio alert voice; warriors get it as
 -- the Setup sub-tab, next to a Swing Timer sub-tab) and, on warriors
 -- only, a Range tab (the range display, in three sub-tabs) and a CDM tab
 -- with Stances (each stance's cooldown bar), Abilities (which abilities are
@@ -28,7 +28,7 @@ local db = ns.db
 -- settings are in Edit Mode (see RageBar.lua), so the page only explains them.
 -- The header shows the addon version from the TOC's ## Version line, and a
 -- Change Log button at the top right (see Changelog.lua).
--- SavedVariables: minimapOff, optTheme, shoutOff, shoutTextOff, shoutFlashOff, shoutWarnOff,
+-- SavedVariables: minimapOff, optTheme, tooltipIds, shoutOff, shoutTextOff, shoutFlashOff, shoutWarnOff,
 --   shoutWarnSize, shoutColor, debuffOff, sunderOff, demoOff, rendOff, debuffFont,
 --   debuffTextColor, debuffTextPos, sunderAlertOff,
 --   demoAlertOff, shoutAlertOff, sunderAlertSec, demoAlertSec, shoutAlertSec,
@@ -752,6 +752,11 @@ function ns.BuildOptions()
 
   Heading("Options window")
   Choice("Colors", "optTheme", Repaint)
+
+  Heading("Tooltips")
+  Check("Show item and spell IDs on tooltips", function() return db.tooltipIds end, function(on)
+    db.tooltipIds = on
+  end)
 
   Begin(right)
   if ns.isWarrior then

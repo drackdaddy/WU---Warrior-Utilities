@@ -12,6 +12,7 @@ Libs\LibEditMode\embed.xml
 
 Core\Core.lua
 Modules\RageBar.lua
+Modules\TooltipIDs.lua
 Modules\Range\RangeEstimator.lua
 Modules\Range\RangeTape.lua
 Modules\Range\Range.lua
