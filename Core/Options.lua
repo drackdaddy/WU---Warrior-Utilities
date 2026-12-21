@@ -1511,7 +1511,7 @@ function ns.BuildOptions()
     end
     local function ThreatOff() return db.threatOff end
     local function MarkOff() return db.threatOff or db.targetOff end
-    local SIZES = { { 1, "Small" }, { 2, "Medium" }, { 3, "Large" }, { 4, "Extra large" }, { 5, "Huge" } }
+    local SIZES = { { 1, "Small" }, { 2, "Medium" }, { 3, "Large" } }
     local tab = InnerTabs(sub.threat, { { "general", "General" }, { "plates", "Nameplates" }, { "target", "Target" } })
 
     left, right = Columns(tab.general)
@@ -1520,7 +1520,7 @@ function ns.BuildOptions()
     Text("Who has each enemy, and who is about to take it.")
     OnOff("Turn on Threat", "threatOff", All)
     Choice("Role", "threatRole", Apply, ThreatOff)
-    Text(Key("Automatic") .. ": Tank in " .. Key("Defensive Stance") .. " or with the tank role, Damage otherwise.")
+    Text(Key("Automatic") .. ": Tank with the tank role, Damage otherwise.")
     Heading("Threat list")
     Text("Everyone on your target, highest first. Move it and set its rows and width in " .. Key("Edit Mode")
       .. " (" .. Key("WU Threat List") .. ").")
@@ -1547,7 +1547,10 @@ function ns.BuildOptions()
     left, right = Columns(tab.plates)
     Begin(left)
     Heading("Health bar")
-    Choice("Style", "plateBar", Bar, ThreatOff)
+    Choice("Style", "plateBar", function()
+      Bar()
+      Mark() -- the Bar color takes the new fill
+    end, ThreatOff)
     Pick("Nameplate size", function() return SIZES end, ns.GetNameplateSize, ns.SetNameplateSize)
     Bullets({
       Key("Modern") .. " looks like Threat Plates: a shaded bar with a thin dark outline, no gold border, and the"
@@ -1586,7 +1589,7 @@ function ns.BuildOptions()
     OnOff("Color your target's bar", "targetBarOff", Mark, ThreatOff)
     ColorSwatch("Bar color", "targetBarColor", Mark, function() return db.threatOff or db.targetBarOff end, true)
     Bullets({
-      "Paints your target's health bar in the bar color in place of the game's color.",
+      "Paints your target's health bar in the bar color, so the game's threat colors don't show on it.",
       "The game's color comes back when you change target.",
     })
     ShowSub("mover")

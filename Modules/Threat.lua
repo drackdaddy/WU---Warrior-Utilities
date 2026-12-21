@@ -11,8 +11,8 @@ local db, LEM = ns.db, ns.LibEditMode
 --               you take the enemy or, while you hold it, the next highest
 --               unit's. Your target's nameplate also names who holds it, or
 --               who is next while you do.
---   colors      by role (threatRole; Automatic is a tank in Defensive Stance
---               or with the tank role). Tank: Safe while you hold it
+--   colors      by role (threatRole; Automatic is Tank with the tank role,
+--               Damage otherwise). Tank: Safe while you hold it
 --               securely, Warning while someone is above you or you are
 --               about to take it back, Danger once you have lost it, Other
 --               tank while a group member with the tank role or the main tank
@@ -51,7 +51,6 @@ local EDGE = 2 -- outline thickness in pixels
 local ROW_H, HEAD_H = 16, 18
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local FONT = "Fonts\\FRIZQT__.TTF"
-local DEFENSIVE = 71 -- Defensive Stance's form spell ID
 local DEFAULT_POS = { point = "CENTER", x = 320, y = -140 }
 -- Outline color setting by the player's threat status (0 to 3), per role.
 local TANK = { [0] = "threatColorDanger", "threatColorWarn", "threatColorWarn", "threatColorSafe" }
@@ -91,11 +90,9 @@ local function ReadRoster()
 end
 
 -- True when the player counts as a tank: the Role setting or, with Automatic,
--- in Defensive Stance or with the tank role.
+-- with the tank role.
 local function IsTankRole()
   if db.threatRole ~= "auto" then return db.threatRole == "tank" end
-  local form = GetShapeshiftForm()
-  if form > 0 and select(4, GetShapeshiftFormInfo(form)) == DEFENSIVE then return true end
   local role = UnitGroupRolesAssigned("player")
   return not issecretvalue(role) and role == "TANK"
 end
@@ -363,7 +360,6 @@ local function Tick()
     end
   end
   if not LEM:IsInEditMode() then DrawList(GetTime()) end
-  ns.ColorTargetBar()
 end
 
 -- Applies the settings: reads five times a second while turned on and in

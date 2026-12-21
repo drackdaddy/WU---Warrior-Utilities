@@ -20,8 +20,8 @@ local db = ns.db
 -- plate the game keeps from addons (forbidden) is skipped. WU keeps none of
 -- the game's textures, so going back from Modern or Classic to Game default
 -- shows after /reload.
--- Size: the game's own Nameplate Size setting (the nameplateSize CVar, Small
--- to Huge), not a WU setting, so it works with Threat off and stays with WU
+-- Size: the game's own Nameplate Size setting (the nameplateSize CVar: Small,
+-- Medium or Large here), not a WU setting, so it works with Threat off and stays with WU
 -- off. The game resizes every plate when it changes. Changed only out of
 -- combat: a pick made in combat is set when combat ends.
 -- Set on the Combat > Threat > Nameplates tab of the options page.
@@ -139,7 +139,8 @@ function ns.RefreshNameplateBar()
   for _, plate in ipairs(C_NamePlate.GetNamePlates()) do pcall(Style, plate, plate.namePlateUnitToken) end
 end
 
--- The game's Nameplate Size: 1 (Small) to 5 (Huge), 2 (Medium) by default.
+-- The game's Nameplate Size: 1 (Small), 2 (Medium, the game's default) or 3
+-- (Large) from the options page.
 -- A pick made in combat waits for it to end.
 function ns.GetNameplateSize()
   return pendingSize or tonumber(C_CVar.GetCVar(SIZE_CVAR)) or 2

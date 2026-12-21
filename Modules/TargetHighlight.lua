@@ -11,11 +11,11 @@ local db = ns.db
 -- both show. One frame, moved onto the target's nameplate whenever the target
 -- or its nameplate changes, and only parented and anchored to it.
 -- Bar color (targetBarOff, its own switch): the target's health bar in
--- targetBarColor in place of the game's color. This one is set on Blizzard's
--- health bar (SetStatusBarColor): again on each threat update in combat, as
--- the game colors it over whenever its own color changes. When the plate
--- stops being the target, the game's nameplate code works out its color
--- again (CompactUnitFrame_UpdateHealthColor, which only sets the bar's color).
+-- targetBarColor. The game keeps recoloring its bar (by threat, for one), so
+-- WU leaves the bar's color alone and lays a texture of its own over the
+-- fill instead: added to the health bar under its health text, anchored to
+-- the fill so it follows the health, with the fill's own texture (desaturated)
+-- in the Bar color. It hides when the plate stops being the target.
 -- Set up on the Combat > Threat > Target tab of the options page.
 -- Events: PLAYER_TARGET_CHANGED, NAME_PLATE_UNIT_ADDED, NAME_PLATE_UNIT_REMOVED
 -- SavedVariables: targetOff, targetStyle, targetColor, targetSize, targetBarOff,
@@ -29,7 +29,7 @@ local GLOW = { 0.7, 0.5, 0.32, 0.18, 0.08 } -- Glow: each 1-pixel ring's alpha, 
 local ARROW_Y = 2 -- the arrow's tip sits this far above the health bar, over the unit's name
 
 local frame, border, glow, arrow
-local colored, coloredPlate -- the health bar WU colored and its nameplate
+local tints, tinted = {}, nil -- [health bar] = WU's texture over its fill; the one showing
 
 -- Four textures forming a ring thickness pixels wide, offset pixels outside
 -- the frame's health bar (anchored later by Anchor).
@@ -69,27 +69,32 @@ local function DrawRing(ring, shown, c, alpha)
   end
 end
 
--- Has the game color the bar WU colored again, with its own color.
-local function Uncolor()
-  if not colored then return end
-  local plate = coloredPlate
-  colored, coloredPlate = nil, nil
-  pcall(CompactUnitFrame_UpdateHealthColor, plate.UnitFrame)
-end
-
--- Colors the target's health bar in the Bar color again. Used by the threat
--- update in combat (see Threat.lua), as the game may color it over.
-function ns.ColorTargetBar()
-  if colored then
-    local c = db.targetBarColor
-    pcall(colored.SetStatusBarColor, colored, c.r, c.g, c.b)
+-- Shows WU's Bar color texture over bar's fill (made the first time), with
+-- the fill's current texture, or hides the one showing when bar is nil.
+local function Tint(bar)
+  if tinted and tinted ~= bar then tinted:Hide() end
+  tinted = nil
+  if not bar then return end
+  local fill = bar:GetStatusBarTexture()
+  local t = tints[bar]
+  if not t then
+    t = bar:CreateTexture(nil, "ARTWORK", nil, 7) -- over the fill, under the health text
+    t:SetAllPoints(fill)
+    t:SetDesaturated(true)
+    tints[bar] = t
   end
+  local atlas = fill:GetAtlas()
+  if atlas then t:SetAtlas(atlas) else t:SetTexture(fill:GetTexture()) end
+  local c = db.targetBarColor
+  t:SetVertexColor(c.r, c.g, c.b)
+  t:Show()
+  tinted = t
 end
 
 -- Moves the highlight onto the target's nameplate in the chosen style and
--- colors its health bar, or hides and puts back the color (turned off, Threat
+-- shows the Bar color on its health bar, or hides them (turned off, Threat
 -- off, no target or no nameplate). Used on the events above, after a change
--- on the options page and after /wu reset.
+-- on the options page (the health bar style too) and after /wu reset.
 function ns.RefreshTargetHighlight()
   if not frame then return end -- not built (druids)
   local plate = not db.threatOff and C_NamePlate.GetNamePlateForUnit("target")
@@ -98,11 +103,7 @@ function ns.RefreshTargetHighlight()
     local ok, found = pcall(ns.PlateHealthBar, plate)
     if ok then bar = found end
   end
-  if colored and (colored ~= bar or db.targetBarOff) then Uncolor() end
-  if plate and bar ~= plate and not db.targetBarOff then
-    colored, coloredPlate = bar, plate
-    ns.ColorTargetBar()
-  end
+  pcall(Tint, plate and bar ~= plate and not db.targetBarOff and bar or nil)
   if not plate or db.targetOff then
     frame:Hide()
     frame:SetParent(UIParent)
@@ -136,9 +137,12 @@ function ns.BuildTargetHighlight()
   ns.On("NAME_PLATE_UNIT_ADDED", ns.RefreshTargetHighlight)
   ns.On("NAME_PLATE_UNIT_REMOVED", function(unit)
     -- The removed plate may still answer for "target", so compare plates. Its
-    -- bar gets the game's color back before the plate is used for another unit.
+    -- Bar color goes before the game uses the plate for another unit.
     local plate = C_NamePlate.GetNamePlateForUnit(unit)
-    if colored and plate == coloredPlate then Uncolor() end
+    if plate and tinted then
+      local ok, bar = pcall(ns.PlateHealthBar, plate)
+      if ok and tints[bar] == tinted then Tint(nil) end
+    end
     if plate == frame:GetParent() then
       frame:Hide()
       frame:SetParent(UIParent)
