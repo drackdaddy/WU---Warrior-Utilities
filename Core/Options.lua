@@ -13,7 +13,8 @@ local db = ns.db
 -- Appearance (the look the cooldown bars share) sub-tabs, and a Trinket tab
 -- (the trinket and gear bars, rotation and mount swap), a Combat tab
 -- (moving the game's combat text on its Text Mover sub-tab, the cursor ring on
--- its Cursor sub-tab and threat on its Threat sub-tab) and a Fun tab (lightsaber sounds, RP emotes and
+-- its Cursor sub-tab, threat on its Threat sub-tab and the target highlight
+-- on its Target sub-tab) and a Fun tab (lightsaber sounds, RP emotes and
 -- a proc counter on extra attacks, on its Extra Attack sub-tab). The page is
 -- its own window, opened and
 -- closed with /wu or the minimap icon, so it opens in combat too (Blizzard's
@@ -48,7 +49,7 @@ local db = ns.db
 --   cursorMouselook, cursorGcdOff, cursorStyle, cursorSize, cursorColorMode, cursorColor,
 --   cursorAggro, threatOff, threatRole, threatPlateOff, threatNumberOff, threatNameOff,
 --   threatColorSafe, threatColorWarn, threatColorDanger, threatColorOther, threatListOff,
---   threatWarnPct, threatWarnSec, swingOff, swingMainColor, swingOffColor, swingTextColor, swingQueueOn,
+--   threatWarnPct, threatWarnSec, targetOff, targetStyle, targetColor, targetSize, swingOff, swingMainColor, swingOffColor, swingTextColor, swingQueueOn,
 --   swingHeroicColor, swingCleaveColor, swingSlam, swingSlamMs, swingSlamLineOff,
 --   swingSlamColor, swingSparkOff, swingBorderOff, swingFade,
 --   funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
@@ -1363,11 +1364,12 @@ function ns.BuildOptions()
   -- while the sub-tab is open, so changes can be seen. A Threat sub-tab (see
   -- Threat.lua): the switch, role and nameplate pieces on the left; colors,
   -- the threat list and its warning on the right. Off until turned on, and
-  -- everything but the switch is greyed out while it is off. Warriors only
-  -- (see Tabs).
+  -- everything but the switch is greyed out while it is off. A Target sub-tab
+  -- (see TargetHighlight.lua): the switch, style, color and arrow size, off
+  -- until turned on. Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.combat then
-    local list = { { "mover", "Text Mover" }, { "cursor", "Cursor" }, { "threat", "Threat" } }
+    local list = { { "mover", "Text Mover" }, { "cursor", "Cursor" }, { "threat", "Threat" }, { "target", "Target" } }
     local sub, ShowSub = Tabs(pages.combat, list, 0, 0, 0, 0)
     subs.combat = { list = list, show = ShowSub }
     local left, right = Columns(sub.mover)
@@ -1505,6 +1507,25 @@ function ns.BuildOptions()
     Stepper("Warn seconds before", "threatWarnSec", 0, 10, 1, Apply, ThreatOff)
     Text("A climber's row shows the seconds until they take it at their pace, and flashes at the warn percent"
       .. " or seconds.")
+
+    local Mark = ns.RefreshTargetHighlight
+    local function MarkOff() return db.targetOff end
+    left, right = Columns(sub.target)
+    Begin(left)
+    Heading("Target highlight")
+    Text("Marks your target's nameplate so it stands out in a pack.")
+    OnOff("Highlight your target", "targetOff", Mark)
+    Choice("Style", "targetStyle", Mark, MarkOff)
+    ColorSwatch("Color", "targetColor", Mark, MarkOff)
+    Stepper("Arrow size", "targetSize", 16, 64, 4, Mark, function() return db.targetOff or db.targetStyle ~= "arrow" end)
+    Bullets({
+      Key("Border") .. " is a line around the health bar, " .. Key("Glow") .. " a soft fade around it, and "
+        .. Key("Arrow") .. " points down at it from above the name.",
+      "Border and Glow sit just outside the threat outline, so both show.",
+      "The nameplate's own colors aren't changed: WU leaves the game's nameplates as they are.",
+    })
+    Heading("Credits")
+    Text("An idea from " .. Key("Threat Plates") .. "' target highlight. The art and code are WU's own.")
     ShowSub("mover")
   end
 
@@ -1839,6 +1860,7 @@ SlashCmdList.WU = function(msg)
       ns.RefreshCombatText()
       ns.RefreshCursor()
       ns.RefreshThreat()
+      ns.RefreshTargetHighlight()
       ns.RefreshSwingTimer()
     end
     print("WU - Warrior Utilities reset")

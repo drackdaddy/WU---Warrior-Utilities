@@ -155,12 +155,14 @@ end
 -- Nameplates
 --------------------------------------------------------------------------------
 
--- The nameplate's health bar, or the nameplate when it has none.
+-- The nameplate's health bar, or the nameplate when it has none. Also used
+-- by the target highlight (see TargetHighlight.lua).
 local function HealthBar(plate)
   local uf = plate.UnitFrame
   local bar = uf and (uf.healthBar or uf.HealthBarsContainer and uf.HealthBarsContainer.healthBar)
   return bar or plate
 end
+ns.PlateHealthBar = HealthBar
 
 -- New overlay on a nameplate: an outline around the health bar (four edges),
 -- the number left of it and the name under the number.

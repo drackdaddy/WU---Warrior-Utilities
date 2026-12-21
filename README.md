@@ -338,6 +338,20 @@ Off until you turn it on (**Turn on Threat**) on the **Threat** sub-tab under **
 | Warn at (%) | 50 to 100 (default 90) |
 | Warn seconds before | 0 to 10 (default 5) |
 
+## Target highlight (warriors only)
+
+Off until you turn it on (**Highlight your target**) on the **Target** sub-tab under **Combat** (`/wu`). An idea from Threat Plates; the art and code are WU's own.
+
+- Marks your target's nameplate so it stands out in a pack: a **Border** line around the health bar, a soft **Glow** around it, or an **Arrow** pointing down from above the name.
+- Border and Glow sit just outside the threat outline, so both show. The nameplate's own colors aren't changed: nothing is written onto the game's nameplates.
+
+| Setting | Notes |
+| --- | --- |
+| Highlight your target | (default off) |
+| Style | Border (default), Glow, Arrow |
+| Color | (default white), with **Default** |
+| Arrow size | 16 to 64 pixels (default 32), for the Arrow style |
+
 ## Fun: lightsaber sounds, RP emotes and proc counter (warriors only)
 
 Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`).
@@ -377,7 +391,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 
 - **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and sound channel (warriors). On warriors this is its **Setup** sub-tab, and **Swing Timer** has the swing timer's switch (off by default), colors and effects
 - **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
-- **Combat** (warriors only) — moving the game's combat text, on the **Text Mover** sub-tab, the cursor ring, on the **Cursor** sub-tab (off by default), and threat, on the **Threat** sub-tab (off by default)
+- **Combat** (warriors only) — moving the game's combat text, on the **Text Mover** sub-tab, the cursor ring, on the **Cursor** sub-tab (off by default), threat, on the **Threat** sub-tab (off by default), and the target highlight, on the **Target** sub-tab (off by default)
 - **Trinket** (warriors only) — the trinket and usable gear bars on **General**; the mount and Argent Dawn swaps and the rotation on **Auto**
 - **Fun** (warriors only) — lightsaber sounds, RP emotes and a proc counter on extra attacks, on the **Extra Attack** sub-tab (off by default)
 - **CDM** (warriors only) — each stance's cooldown bar on **Stances**, the abilities on each bar on **Abilities**, the Battle Shout timer and its alert on **Battle Shout**, the debuff tracker and debuff alerts on **Debuffs**, the custom bar on **Custom**, and the cooldown icons' look on **Appearance**
@@ -424,8 +438,9 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
 | `Modules\Cursor.lua` | Ring around the mouse cursor (from Hello Cursor) |
 | `Modules\Threat.lua` | Threat outline and number on nameplates, the threat list and its Edit Mode settings |
+| `Modules\TargetHighlight.lua` | Border, glow or arrow on your target's nameplate |
 | `Modules\Fun.lua` | Lightsaber sounds, RP emotes and proc counter on extra attacks |
-| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`, including the "Do You Bleed?" clip for Rend) |
+| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the target highlight arrow (`Target`), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`, including the "Do You Bleed?" clip for Rend) |
 | `Licenses` | Licenses for the code, sounds and font WU uses from others (see Credits) |
 
 ## Glow
