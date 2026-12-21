@@ -1415,7 +1415,7 @@ function ns.BuildOptions()
     if ns.HasTargetText() then
       Text("The numbers above your target: damage you deal, heals, misses. Lift them when nameplates hide them."
         .. " This is a game setting, so it stays even with WU off.")
-      Slider("Target height", { get = ns.GetTargetHeight, set = ns.SetTargetHeight }, -40, 40, Nothing)
+      Slider("Target height", { get = ns.GetTargetHeight, set = ns.SetTargetHeight }, -100, 100, Nothing)
       local reset = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
       reset:SetSize(120, 22)
       reset:SetText("Reset height")

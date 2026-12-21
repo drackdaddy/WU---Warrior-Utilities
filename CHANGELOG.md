@@ -13,6 +13,7 @@ Changes in each version of WU - Warrior Utilities, newest first. The same list i
 
 ### Changed
 - The Combat Text tab is now Combat, and its Mover sub-tab is now Text Mover.
+- Text Mover: Target height now goes 100 steps up or down (was 40), so damage numbers over your target can move much further.
 
 ## 3.14.0 (2026-12-18)
 
