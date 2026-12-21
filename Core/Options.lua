@@ -11,8 +11,9 @@ local db = ns.db
 -- on each stance's bar), Battle Shout (the player frame
 -- timer), Debuffs (the debuff tracker), Custom (the custom cooldown bar) and
 -- Appearance (the look the cooldown bars share) sub-tabs, and a Trinket tab
--- (the trinket and gear bars, rotation and mount swap), a Combat Text tab
--- (moving the game's combat text, and the cursor ring on its Cursor sub-tab) and a Fun tab (lightsaber sounds, RP emotes and
+-- (the trinket and gear bars, rotation and mount swap), a Combat tab
+-- (moving the game's combat text on its Text Mover sub-tab, the cursor ring on
+-- its Cursor sub-tab and threat on its Threat sub-tab) and a Fun tab (lightsaber sounds, RP emotes and
 -- a proc counter on extra attacks, on its Extra Attack sub-tab). The page is
 -- its own window, opened and
 -- closed with /wu or the minimap icon, so it opens in combat too (Blizzard's
@@ -45,7 +46,9 @@ local db = ns.db
 --   trinketMenuSide, ctRaised,
 --   ctX, ctY, cursorOff, cursorShow, cursorHideWorld, cursorHideIn, cursorHideMenus,
 --   cursorMouselook, cursorGcdOff, cursorStyle, cursorSize, cursorColorMode, cursorColor,
---   cursorAggro, swingOff, swingMainColor, swingOffColor, swingTextColor, swingQueueOn,
+--   cursorAggro, threatOff, threatRole, threatPlateOff, threatNumberOff, threatNameOff,
+--   threatColorSafe, threatColorWarn, threatColorDanger, threatColorOther, threatListOff,
+--   threatWarnPct, threatWarnSec, swingOff, swingMainColor, swingOffColor, swingTextColor, swingQueueOn,
 --   swingHeroicColor, swingCleaveColor, swingSlam, swingSlamMs, swingSlamLineOff,
 --   swingSlamColor, swingSparkOff, swingBorderOff, swingFade,
 --   funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
@@ -214,7 +217,7 @@ function ns.BuildOptions()
     TABS[2] = { "range", "Range" }
     TABS[3] = { "cdm", "CDM" }
     TABS[4] = { "trinket", "Trinket" }
-    TABS[5] = { "combat", "Combat Text" }
+    TABS[5] = { "combat", "Combat" }
     TABS[6] = { "fun", "Fun" }
   end
   local pages, ShowTab = Tabs(opt, TABS, NAV_W + 18, -HEAD_H - 14, -18, 16)
@@ -1352,15 +1355,19 @@ function ns.BuildOptions()
   end
 
   ------------------------------------------------------------------------------
-  -- Combat Text tab (see CombatText.lua), with a Mover sub-tab: target text
+  -- Combat tab, with a Text Mover sub-tab (see CombatText.lua): target text
   -- on the left, self text on the right. The self text controls are greyed out while self text is
   -- off in the game's options. A Cursor sub-tab (see Cursor.lua): when the
   -- ring shows on the left, its look on the right; off until turned on, and
   -- everything but the switch is greyed out while it is off. The ring shows
-  -- while the sub-tab is open, so changes can be seen. Warriors only (see Tabs).
+  -- while the sub-tab is open, so changes can be seen. A Threat sub-tab (see
+  -- Threat.lua): the switch, role and nameplate pieces on the left; colors,
+  -- the threat list and its warning on the right. Off until turned on, and
+  -- everything but the switch is greyed out while it is off. Warriors only
+  -- (see Tabs).
   ------------------------------------------------------------------------------
   if pages.combat then
-    local list = { { "mover", "Mover" }, { "cursor", "Cursor" } }
+    local list = { { "mover", "Text Mover" }, { "cursor", "Cursor" }, { "threat", "Threat" } }
     local sub, ShowSub = Tabs(pages.combat, list, 0, 0, 0, 0)
     subs.combat = { list = list, show = ShowSub }
     local left, right = Columns(sub.mover)
@@ -1455,6 +1462,49 @@ function ns.BuildOptions()
     })
     Heading("Credits")
     Text("Adapted from " .. Key("Hello Cursor") .. " by " .. Key("Daniel Peters") .. " (MIT license).")
+
+    local Apply = ns.RefreshThreat
+    local function ThreatOff() return db.threatOff end
+    left, right = Columns(sub.threat)
+    Begin(left)
+    Heading("Threat")
+    Text("Who has each enemy, and who is about to take it: colors and a number on enemy nameplates, and a list"
+      .. " of everyone on your target that shows who is climbing.")
+    OnOff("Turn on Threat", "threatOff", Apply)
+    Choice("Role", "threatRole", Apply, ThreatOff)
+    Text(Key("Automatic") .. " is Tank in " .. Key("Defensive Stance") .. " or with the tank role, Damage otherwise.")
+    Heading("Nameplates")
+    OnOff("Color outline", "threatPlateOff", Apply, ThreatOff)
+    OnOff("Threat number", "threatNumberOff", Apply, ThreatOff)
+    OnOff("Name on your target's nameplate", "threatNameOff", Apply, ThreatOff)
+    Bullets({
+      "The number is your threat, where 100% takes the enemy. While you hold it, it is the next highest"
+        .. " player's instead.",
+      "The name is who holds your target, or who is next while you do.",
+    })
+    Heading("Credits")
+    Text("Ideas from " .. Key("Threat Plates") .. ", " .. Key("Threat Box") .. " (jonlipin) and "
+      .. Key("ThreatClassic2") .. " (dfherr). The code is WU's own.")
+
+    Begin(right)
+    Heading("Colors")
+    ColorSwatch("Safe", "threatColorSafe", Apply, ThreatOff, true)
+    ColorSwatch("Warning", "threatColorWarn", Apply, ThreatOff, true)
+    ColorSwatch("Danger", "threatColorDanger", Apply, ThreatOff, true)
+    ColorSwatch("Other tank", "threatColorOther", Apply, ThreatOff, true)
+    Bullets({
+      Key("Tank") .. ": safe while you hold it, warning while it is slipping, danger once it is lost, other tank"
+        .. " while a tank or main tank in your group has it.",
+      Key("Damage") .. ": safe below 100%, warning at 100%, danger once it is on you.",
+    })
+    Heading("Threat list")
+    Text("Everyone on your target, highest first. Move it and set its rows and width in " .. Key("Edit Mode")
+      .. " (" .. Key("WU Threat List") .. ").")
+    OnOff("Show threat list", "threatListOff", Apply, ThreatOff)
+    Stepper("Warn at (%)", "threatWarnPct", 50, 100, 5, Apply, ThreatOff)
+    Stepper("Warn seconds before", "threatWarnSec", 0, 10, 1, Apply, ThreatOff)
+    Text("A climber's row shows the seconds until they take it at their pace, and flashes at the warn percent"
+      .. " or seconds.")
     ShowSub("mover")
   end
 
@@ -1788,6 +1838,7 @@ SlashCmdList.WU = function(msg)
       ns.RefreshTrinkets()
       ns.RefreshCombatText()
       ns.RefreshCursor()
+      ns.RefreshThreat()
       ns.RefreshSwingTimer()
     end
     print("WU - Warrior Utilities reset")

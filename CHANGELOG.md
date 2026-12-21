@@ -2,6 +2,16 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.15.0 (2026-12-21)
+
+### Added
+- Threat, off until you turn it on: Combat > Threat > Turn on Threat. Enemy nameplates get an outline in your threat color: as a tank, green while you hold it, yellow while it is slipping, red once it is lost and blue while another tank in your group has it (damage dealers get the colors the other way round). Role is automatic (Tank in Defensive Stance), or pick Tank or Damage. Every color can be changed.
+- A threat number left of each enemy nameplate: your threat, where 100% takes the enemy. While you hold it, it shows the next highest player instead, so you see who is closing in. Your target's nameplate also names who has it, or who is next.
+- A threat list (WU Threat List in Edit Mode) with everyone on your target, highest first. A climber's row shows the seconds until they take aggro at their pace, and flashes red at 90% or 5 seconds out (both can be changed). Set its rows and width, and whether it shows solo, in Edit Mode.
+
+### Changed
+- The Combat Text tab is now Combat, and its Mover sub-tab is now Text Mover.
+
 ## 3.14.0 (2026-12-18)
 
 ### Added

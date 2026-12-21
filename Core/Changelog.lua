@@ -10,6 +10,16 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.15.0", date = "2026-12-21",
+    added = {
+      "Threat, off until you turn it on: Combat > Threat > Turn on Threat. Enemy nameplates get an outline in your threat color: as a tank, green while you hold it, yellow while it is slipping, red once it is lost and blue while another tank in your group has it (damage dealers get the colors the other way round). Role is automatic (Tank in Defensive Stance), or pick Tank or Damage. Every color can be changed.",
+      "A threat number left of each enemy nameplate: your threat, where 100% takes the enemy. While you hold it, it shows the next highest player instead, so you see who is closing in. Your target's nameplate also names who has it, or who is next.",
+      "A threat list (WU Threat List in Edit Mode) with everyone on your target, highest first. A climber's row shows the seconds until they take aggro at their pace, and flashes red at 90% or 5 seconds out (both can be changed). Set its rows and width, and whether it shows solo, in Edit Mode.",
+    },
+    changed = {
+      "The Combat Text tab is now Combat, and its Mover sub-tab is now Text Mover.",
+    },
+  },
   { version = "3.14.0", date = "2026-12-18",
     added = {
       "A new Abilities sub-tab under CDM: pick a stance, then click any warrior ability to put it on that stance's cooldown bar or take it off. Each stance starts with the abilities it had before, and Concussion Blow, Challenging Shout and Intimidating Shout can now be added too. An ability you add goes at the end of the bar; move it on the Stances tab.",
