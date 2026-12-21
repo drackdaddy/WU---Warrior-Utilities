@@ -23,7 +23,7 @@ local db = ns.db
 --              optionally red on a hostile target or while you have threat
 --              (cursorAggro). A value the game keeps secret from addons is
 --              never read: it counts as no highlight.
--- The ring also shows while the Combat Text > Cursor sub-tab is open
+-- The ring also shows while the Combat > Cursor sub-tab is open
 -- (ns.cursorPreview), so settings can be seen as they change. The ring only
 -- draws; it never clicks, casts or moves the camera.
 -- Events: PLAYER_TARGET_CHANGED, PLAYER_REGEN_DISABLED, PLAYER_REGEN_ENABLED,

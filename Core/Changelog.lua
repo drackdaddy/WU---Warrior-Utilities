@@ -10,6 +10,21 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.15.0", date = "2026-12-21",
+    added = {
+      "Threat, off until you turn it on: Combat > Threat > General > Turn on Threat. Enemy nameplates get an outline in your threat color: as a tank, green while you hold it, yellow while it slips, red once lost and blue while another group tank has it (the other way round for damage). Role is automatic (Tank with the tank role), Tank or Damage.",
+      "A threat number left of each enemy nameplate: your threat (100% takes it), or the next highest player's while you hold it. Your target's nameplate also names who has it, or who is next.",
+      "A threat list (WU Threat List in Edit Mode) with everyone on your target, highest first. A climber's row shows the seconds until they take aggro at their pace, and flashes red at 90% or 5 seconds out.",
+      "Nameplates tab: a Modern health bar like Threat Plates (shaded, thin dark outline, no gold border, level inside the bar), Classic (glossy) or the game's own, a Show level switch, and the game's Nameplate Size (Small, Medium or Large).",
+      "Target tab, off by default: a border, glow, arrow, medieval Amazing Arrow or Curved Arrow (from the left or right) on your target's nameplate in a style color, and the target's health bar in a bar color of its own.",
+      "Setup (General on druids): Show item and spell IDs on tooltips, off by default.",
+    },
+    changed = {
+      "The Combat Text tab is now Combat, and its Mover sub-tab is now Text Mover.",
+      "Text Mover: Target height now goes 200 steps up and 100 down (was 40 each way), so damage numbers over your target can move much further.",
+      "Text Mover: Self text's Horizontal and Vertical sliders go twice as far (1024 and 768 each way), so the text reaches the screen's edges at a small UI scale.",
+    },
+  },
   { version = "3.14.0", date = "2026-12-18",
     added = {
       "A new Abilities sub-tab under CDM: pick a stance, then click any warrior ability to put it on that stance's cooldown bar or take it off. Each stance starts with the abilities it had before, and Concussion Blow, Challenging Shout and Intimidating Shout can now be added too. An ability you add goes at the end of the bar; move it on the Stances tab.",

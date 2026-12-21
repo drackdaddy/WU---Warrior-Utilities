@@ -1,8 +1,8 @@
 # WU - Warrior Utilities
 
-A lightweight rage bar, range display, Battle Shout timer, debuff tracker, swing timer and stance cooldown bar for warriors on **World of Warcraft: Forever**.
+A lightweight rage bar, range display, Battle Shout timer, debuff tracker, swing timer, stance cooldown bar and threat display for warriors on **World of Warcraft: Forever**.
 
-WU keeps your rage on screen with marks at the amounts you care about, shows how far your target is and what you can reach it with, shows how long your Battle Shout has left on the player frame, tracks Sunder Armor, Demoralizing Shout and Rend on your target, can show how long until your next swing, and tracks the key cooldowns for the stance you're in. The addon loads on warriors and druids, and settings are saved per character.
+WU keeps your rage on screen with marks at the amounts you care about, shows how far your target is and what you can reach it with, shows how long your Battle Shout has left on the player frame, tracks Sunder Armor, Demoralizing Shout and Rend on your target, can show how long until your next swing, tracks the key cooldowns for the stance you're in, and can show who has each enemy and who is about to take it. The addon loads on warriors and druids, and settings are saved per character.
 
 On druids you get the rage bar only: it shows in Bear Form and Dire Bear Form and hides in other forms (in Edit Mode it always shows so you can place it). The range display, Battle Shout timer, debuff tracker, swing timer and cooldown bar are warriors only.
 
@@ -281,15 +281,15 @@ Adapted from [Forever Trinket Menu](https://www.curseforge.com/wow/addons/foreve
 
 ## Combat text (warriors only)
 
-Adapted from [SCT Mover](https://github.com/dbspringer/sct-mover) by KidMoxie (MIT). It moves the game's own combat text; it doesn't draw its own. Set it up on the **Mover** sub-tab under **Combat Text** (`/wu`).
+Adapted from [SCT Mover](https://github.com/dbspringer/sct-mover) by KidMoxie (MIT). It moves the game's own combat text; it doesn't draw its own. Set it up on the **Text Mover** sub-tab under **Combat** (`/wu`).
 
-- **Target text**: the numbers above your target (damage you deal, heals, misses). **Target height** (a slider, -40 to 40, default 0) lifts or lowers them, for example clear of nameplates; **Reset height** puts them back. It's a game setting, so it stays even with WU off.
-- **Self text**: the numbers near your character (damage you take, heals you get). **Show above other UI elements** draws them on top. The **Horizontal** and **Vertical** sliders move them, or click **Move** for a box with sample text where they start: drag it, then **Done**. **Reset position** puts them back. Not in combat. Greyed out while self text is off in the game's options.
+- **Target text**: the numbers above your target (damage you deal, heals, misses). **Target height** (a slider, -100 to 200, default 0) lifts or lowers them, for example clear of nameplates; **Reset height** puts them back. It's a game setting, so it stays even with WU off.
+- **Self text**: the numbers near your character (damage you take, heals you get). **Show above other UI elements** draws them on top. The **Horizontal** (-1024 to 1024) and **Vertical** (-768 to 768) sliders move them, or click **Move** for a box with sample text where they start: drag it, then **Done**. **Reset position** puts them back. Not in combat. Greyed out while self text is off in the game's options.
 - In Forever, an addon that writes to the game's combat text frame breaks it (the amounts are secret values), so WU only moves it with an animation, and draws the sample text itself.
 
 ## Cursor ring (warriors only)
 
-Adapted from Hello Cursor by Daniel Peters (MIT), without its Retail-only parts (player housing, the game's Settings panel entry, the AddOn compartment button and `/hc`). Off until you turn it on (**Turn on Cursor**) on the **Cursor** sub-tab under **Combat Text** (`/wu`). The ring shows while that sub-tab is open, so you can see your changes.
+Adapted from Hello Cursor by Daniel Peters (MIT), without its Retail-only parts (player housing, the game's Settings panel entry, the AddOn compartment button and `/hc`). Off until you turn it on (**Turn on Cursor**) on the **Cursor** sub-tab under **Combat** (`/wu`). The ring shows while that sub-tab is open, so you can see your changes.
 
 - A ring around your mouse cursor, so it's easy to find in a busy fight. It only draws: it never clicks, casts or moves the camera.
 - While you hold the right mouse button to turn the camera, the ring stays where the cursor was.
@@ -309,6 +309,44 @@ Adapted from Hello Cursor by Daniel Peters (MIT), without its Retail-only parts 
 | Color | Picked color (default pink), Class color, or Target's reaction |
 | Picked color | Used with Picked color (and by Target's reaction when you have no target), with **Default** |
 | Aggro | None (default), Hostile target, or Threat on you: the ring turns red |
+
+## Threat (warriors only)
+
+Off until you turn it on (**Turn on Threat**) on the **Threat** sub-tab under **Combat** (`/wu`). The sub-tab has three tabs of its own: **General**, **Nameplates** and **Target**. Everything on them needs Threat on, except the nameplate size, which is a game setting. It brings together ideas from Threat Plates (the colors, the Modern bar and the target highlight), Threat Box (the number on the nameplate) and ThreatClassic2 (the list); the code and art are WU's own.
+
+- **Nameplate outline**: each enemy you are fighting gets an outline around its nameplate's health bar in your threat color.
+- **Threat number**: left of each enemy's nameplate, your threat, where 100% is the point you take the enemy (in melee or at range). While you hold it, it shows the next highest player's threat instead, so you see who is closing in. It turns red from the warn percent.
+- **Name**: your target's nameplate also names who holds it, or who is next while you do.
+- **Threat list**: everyone on your target's threat list, the holder first, then highest first, as bars to 100%. WU follows each climber's pace: under 10 seconds out, their row shows the seconds until they take it, and it flashes red at the warn percent (default 90%) or the warn seconds (default 5). Move it and set it up in Edit Mode (**WU Threat List**): **Disable Threat List**, **Show When Solo** (default off), **Width** (140 to 400, default 200) and **Rows** (2 to 10, default 6).
+- Threat is read five times a second in combat. If the game hides a value from addons (a secret value), WU skips it instead of reading it: that nameplate or row shows nothing.
+- **Health bar style**: **Modern**, like Threat Plates' bars (a shaded fill, a thin dark outline, no gold target border, and the level inside the right end of the bar in place of its box; nothing is drawn on plates without a bar, such as mailboxes and mining nodes), **Classic** (glossy, like the Classic rage bar) or **Game default** (default), which leaves the bars alone; going back to it from Modern or Classic shows after `/reload`. The game still colors the bars and draws their health text.
+- **Show level** (default on): off hides the level on every nameplate (the game's level box, and the level inside Modern bars).
+- **Nameplate size**: the game's own Nameplate Size setting (Small, Medium or Large), so it works with Threat off and stays with WU off. Picked in combat, it changes when combat ends.
+- **Target highlight** (**Highlight your target**, default off): your target's nameplate gets a **Border** line around the health bar, a soft **Glow** around it, or an **Arrow** or **Amazing Arrow** (a dark steel medieval arrowhead with chipped edges and a raised ridge) pointing down onto the top of the health bar (over the name), or a **Curved Arrow** arcing in from the left or right onto that end of the bar, in the **Style color** (default white; white keeps the Amazing Arrow's own colors, other colors tint it). Border and Glow sit just outside the threat outline, so both show.
+- **Target health bar** (**Color your target's bar**, default off): your target's health bar in the **Bar color** (default magenta). WU lays its own texture over the bar's fill (under the health text), so the game's threat colors don't flash through; it goes when you change target.
+- What WU sets on the game's nameplates: the health bar's texture, a texture of its own over the target's bar fill and, for Modern, the gold target border and the level box hidden (put back when you leave Modern). Nothing is cast or targeted.
+
+| Color | Tank | Damage |
+| --- | --- | --- |
+| Safe (green) | You hold it | Below 100% |
+| Warning (yellow) | Someone is above you, or you are about to take it back | At or above 100% |
+| Danger (red) | You've lost it | It's on you |
+| Other tank (blue) | A group member with the tank role or main tank assignment holds it | |
+
+| Tab | Setting | Notes |
+| --- | --- | --- |
+| General | Turn on Threat | (default off) |
+| General | Role | Automatic (default: Tank with the tank role, Damage otherwise), Tank, Damage |
+| General | Show threat list | (default on) |
+| General | Warn at (%) | 50 to 100 (default 90) |
+| General | Warn seconds before | 0 to 10 (default 5) |
+| General | Safe, Warning, Danger, Other tank | The colors, each with **Default** |
+| Nameplates | Style | Game default (default), Modern, Classic |
+| Nameplates | Nameplate size | The game's setting: Small, Medium (the game's default) or Large |
+| Nameplates | Show level | (default on) |
+| Nameplates | Color outline, Threat number, Name on your target's nameplate | (default on) |
+| Target | Highlight your target | (default off); **Style** Border (default), Glow, Arrow, Amazing Arrow, Curved Arrow (from left) or Curved Arrow (from right); **Style color** (default white); **Arrow size** 16 to 64 (default 32) |
+| Target | Color your target's bar | (default off); **Bar color** (default magenta) |
 
 ## Fun: lightsaber sounds, RP emotes and proc counter (warriors only)
 
@@ -347,9 +385,11 @@ On the right, **Sources**: a row for each of Weaponmaster Talent, Hand of Justic
 
 The minimap icon opens the options when clicked; on warriors, right-clicking it unlocks or locks the trinket bars for dragging. Drag the icon to move it around the minimap's edge. **Show minimap icon** on the General tab hides it (default on).
 
+**Show item and spell IDs on tooltips** on the General tab (Setup on warriors; default off) adds a grey **Item ID** or **Spell ID** line to item, toy, spell, buff and debuff tooltips, handy for looking things up or setting up other addons.
+
 - **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and sound channel (warriors). On warriors this is its **Setup** sub-tab, and **Swing Timer** has the swing timer's switch (off by default), colors and effects
 - **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
-- **Combat Text** (warriors only) — moving the game's combat text, on the **Mover** sub-tab, and the cursor ring, on the **Cursor** sub-tab (off by default)
+- **Combat** (warriors only) — moving the game's combat text, on the **Text Mover** sub-tab, the cursor ring, on the **Cursor** sub-tab (off by default), and threat, the target highlight and the nameplate health bar style, on the **Threat** sub-tab (off by default)
 - **Trinket** (warriors only) — the trinket and usable gear bars on **General**; the mount and Argent Dawn swaps and the rotation on **Auto**
 - **Fun** (warriors only) — lightsaber sounds, RP emotes and a proc counter on extra attacks, on the **Extra Attack** sub-tab (off by default)
 - **CDM** (warriors only) — each stance's cooldown bar on **Stances**, the abilities on each bar on **Abilities**, the Battle Shout timer and its alert on **Battle Shout**, the debuff tracker and debuff alerts on **Debuffs**, the custom bar on **Custom**, and the cooldown icons' look on **Appearance**
@@ -381,6 +421,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Core\Minimap.lua` | Minimap icon that opens the options |
 | `Core\Options.lua` | Options window (including the CDM sub-tabs), slash commands |
 | `Modules\RageBar.lua` | Rage bar, marks, glow, styles, borders, size, Edit Mode position and settings |
+| `Modules\TooltipIDs.lua` | Item and spell IDs on tooltips |
 | `Modules\Range\Range.lua` | Range display: range checks, zones, nameplate, focus and mouseover, Edit Mode positions and the `/wu range` commands |
 | `Modules\Range\RangeEstimator.lua` | Range display: turns range check answers into a smooth distance (from Good Range) |
 | `Modules\Range\RangeTape.lua` | Range display: the tape's looks and the focus and mouseover label (from Good Range) |
@@ -395,8 +436,11 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\Trinkets\TrinketAuto.lua` | Trinket rotation, mount swap (from Forever Trinket Menu) and Argent Dawn swap |
 | `Modules\CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
 | `Modules\Cursor.lua` | Ring around the mouse cursor (from Hello Cursor) |
+| `Modules\Threat.lua` | Threat outline and number on nameplates, the threat list and its Edit Mode settings |
+| `Modules\TargetHighlight.lua` | Border, glow or arrow on your target's nameplate, and its health bar color |
+| `Modules\NameplateBar.lua` | Modern or Classic nameplate health bars (Modern: outline and level inside the bar) and the nameplate size |
 | `Modules\Fun.lua` | Lightsaber sounds, RP emotes and proc counter on extra attacks |
-| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`, including the "Do You Bleed?" clip for Rend) |
+| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the target highlight arrows (`Target`), the Modern nameplate bar (`Nameplates`), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`, including the "Do You Bleed?" clip for Rend) |
 | `Licenses` | Licenses for the code, sounds and font WU uses from others (see Credits) |
 
 ## Glow
@@ -412,6 +456,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 - Combat text moving is adapted from SCT Mover by KidMoxie (Derek Springer), MIT license; see `Licenses/SCTMover.txt`.
 - The range display is adapted from Good Range by Andrii Zolotarenko, MIT license; see `Licenses/GoodRange.txt`. Its range-check item list comes from LibRangeCheck-3.0 (MIT).
 - The cursor ring and its art in `Assets\Cursor` are adapted from Hello Cursor by Daniel Peters, MIT license; see `Licenses/HelloCursor.txt`.
+- The threat display takes its ideas from Threat Plates (Suicidal Katt, Blacksalsify), Threat Box (jonlipin) and ThreatClassic2 (dfherr); no code is taken from them.
 - The lightsaber sounds in `Assets\Fun` come from LightsaberCrit by 4rgs (CurseForge project 1365221), MIT license; see `Licenses/LightsaberCrit.txt`.
 - The Changa Bold font in `Assets\Fonts` is by The Changa Project Authors, SIL Open Font License 1.1; see `Licenses/OFL-Changa.txt`.
 

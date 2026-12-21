@@ -3,16 +3,18 @@ local db = ns.db
 
 --------------------------------------------------------------------------------
 -- Options page
--- General tab (how to use the addon, the minimap icon switch, slash commands,
--- the Discord link and, on warriors, the audio alert voice; warriors get it as
+-- General tab (how to use the addon, the minimap icon switch, the tooltip IDs
+-- switch, slash commands, the Discord link and, on warriors, the audio alert voice; warriors get it as
 -- the Setup sub-tab, next to a Swing Timer sub-tab) and, on warriors
 -- only, a Range tab (the range display, in three sub-tabs) and a CDM tab
 -- with Stances (each stance's cooldown bar), Abilities (which abilities are
 -- on each stance's bar), Battle Shout (the player frame
 -- timer), Debuffs (the debuff tracker), Custom (the custom cooldown bar) and
 -- Appearance (the look the cooldown bars share) sub-tabs, and a Trinket tab
--- (the trinket and gear bars, rotation and mount swap), a Combat Text tab
--- (moving the game's combat text, and the cursor ring on its Cursor sub-tab) and a Fun tab (lightsaber sounds, RP emotes and
+-- (the trinket and gear bars, rotation and mount swap), a Combat tab
+-- (moving the game's combat text on its Text Mover sub-tab, the cursor ring on
+-- its Cursor sub-tab, and threat, the target highlight and the nameplate
+-- health bar style on its Threat sub-tab) and a Fun tab (lightsaber sounds, RP emotes and
 -- a proc counter on extra attacks, on its Extra Attack sub-tab). The page is
 -- its own window, opened and
 -- closed with /wu or the minimap icon, so it opens in combat too (Blizzard's
@@ -26,7 +28,7 @@ local db = ns.db
 -- settings are in Edit Mode (see RageBar.lua), so the page only explains them.
 -- The header shows the addon version from the TOC's ## Version line, and a
 -- Change Log button at the top right (see Changelog.lua).
--- SavedVariables: minimapOff, optTheme, shoutOff, shoutTextOff, shoutFlashOff, shoutWarnOff,
+-- SavedVariables: minimapOff, optTheme, tooltipIds, shoutOff, shoutTextOff, shoutFlashOff, shoutWarnOff,
 --   shoutWarnSize, shoutColor, debuffOff, sunderOff, demoOff, rendOff, debuffFont,
 --   debuffTextColor, debuffTextPos, sunderAlertOff,
 --   demoAlertOff, shoutAlertOff, sunderAlertSec, demoAlertSec, shoutAlertSec,
@@ -45,7 +47,10 @@ local db = ns.db
 --   trinketMenuSide, ctRaised,
 --   ctX, ctY, cursorOff, cursorShow, cursorHideWorld, cursorHideIn, cursorHideMenus,
 --   cursorMouselook, cursorGcdOff, cursorStyle, cursorSize, cursorColorMode, cursorColor,
---   cursorAggro, swingOff, swingMainColor, swingOffColor, swingTextColor, swingQueueOn,
+--   cursorAggro, threatOff, threatRole, threatPlateOff, threatNumberOff, threatNameOff,
+--   threatColorSafe, threatColorWarn, threatColorDanger, threatColorOther, threatListOff,
+--   threatWarnPct, threatWarnSec, targetOff, targetStyle, targetColor, targetSize, targetBarOff, targetBarColor,
+--   plateBar, plateLevelOff, swingOff, swingMainColor, swingOffColor, swingTextColor, swingQueueOn,
 --   swingHeroicColor, swingCleaveColor, swingSlam, swingSlamMs, swingSlamLineOff,
 --   swingSlamColor, swingSparkOff, swingBorderOff, swingFade,
 --   funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
@@ -214,7 +219,7 @@ function ns.BuildOptions()
     TABS[2] = { "range", "Range" }
     TABS[3] = { "cdm", "CDM" }
     TABS[4] = { "trinket", "Trinket" }
-    TABS[5] = { "combat", "Combat Text" }
+    TABS[5] = { "combat", "Combat" }
     TABS[6] = { "fun", "Fun" }
   end
   local pages, ShowTab = Tabs(opt, TABS, NAV_W + 18, -HEAD_H - 14, -18, 16)
@@ -240,6 +245,41 @@ function ns.BuildOptions()
     right:SetPoint("TOPRIGHT")
     right:SetPoint("BOTTOMLEFT", p, "BOTTOM", 8, 0)
     return left, right
+  end
+
+  -- Tab buttons across the top of p, one per entry of list ({ key, name }
+  -- each), with a page under them for each; the first shows. The shown
+  -- tab's name is in the accent color. Returns the pages by key.
+  local function InnerTabs(p, list)
+    local tabPages, buttons, shown, theme = {}, {}, list[1][1], nil
+    local function Draw()
+      for k, tabPage in pairs(tabPages) do tabPage:SetShown(k == shown) end
+      for k, b in pairs(buttons) do
+        if k == shown then b:LockHighlight() else b:UnlockHighlight() end
+        if theme then b:GetFontString():SetTextColor(RGB(k == shown and theme.accent or theme.text)) end
+      end
+    end
+    for i, info in ipairs(list) do
+      local b = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
+      b:SetSize(110, 22)
+      b:SetText(info[2])
+      b:SetPoint("TOPLEFT", 4 + (i - 1) * 116, -2)
+      b:SetScript("OnClick", function()
+        shown = info[1]
+        Draw()
+      end)
+      buttons[info[1]] = b
+      local tabPage = CreateFrame("Frame", nil, p)
+      tabPage:SetPoint("TOPLEFT", 0, -32)
+      tabPage:SetPoint("BOTTOMRIGHT")
+      tabPages[info[1]] = tabPage
+    end
+    Paint(function(t)
+      theme = t
+      Draw()
+    end)
+    Draw()
+    return tabPages
   end
 
   -- Anchors region under the previous one (gap pixels down, x pixels in). A
@@ -761,6 +801,12 @@ function ns.BuildOptions()
     test:SetScript("OnClick", function() ns.PlayAlert("sunder_armor") end)
     Place(test, 8, 4)
   end
+
+  -- In the right column, where there is room (the left is full).
+  Heading("Tooltips")
+  Check("Show item and spell IDs on tooltips", function() return db.tooltipIds end, function(on)
+    db.tooltipIds = on
+  end)
 
   ------------------------------------------------------------------------------
   -- Range tab (see Range.lua), in three sub-tabs: Display (what it shows, when
@@ -1352,15 +1398,21 @@ function ns.BuildOptions()
   end
 
   ------------------------------------------------------------------------------
-  -- Combat Text tab (see CombatText.lua), with a Mover sub-tab: target text
+  -- Combat tab, with a Text Mover sub-tab (see CombatText.lua): target text
   -- on the left, self text on the right. The self text controls are greyed out while self text is
   -- off in the game's options. A Cursor sub-tab (see Cursor.lua): when the
   -- ring shows on the left, its look on the right; off until turned on, and
   -- everything but the switch is greyed out while it is off. The ring shows
-  -- while the sub-tab is open, so changes can be seen. Warriors only (see Tabs).
+  -- while the sub-tab is open, so changes can be seen. A Threat sub-tab (see
+  -- Threat.lua, TargetHighlight.lua and NameplateBar.lua) with three tabs of
+  -- its own: General (the switch, role, threat list, colors and credits),
+  -- Nameplates (health bar style and size, and threat on the nameplates) and
+  -- Target (the target highlight and the target's bar color). Off until
+  -- turned on, and everything but the switch and the nameplate size (a game
+  -- setting) is greyed out while it is off. Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.combat then
-    local list = { { "mover", "Mover" }, { "cursor", "Cursor" } }
+    local list = { { "mover", "Text Mover" }, { "cursor", "Cursor" }, { "threat", "Threat" } }
     local sub, ShowSub = Tabs(pages.combat, list, 0, 0, 0, 0)
     subs.combat = { list = list, show = ShowSub }
     local left, right = Columns(sub.mover)
@@ -1369,7 +1421,7 @@ function ns.BuildOptions()
     if ns.HasTargetText() then
       Text("The numbers above your target: damage you deal, heals, misses. Lift them when nameplates hide them."
         .. " This is a game setting, so it stays even with WU off.")
-      Slider("Target height", { get = ns.GetTargetHeight, set = ns.SetTargetHeight }, -40, 40, Nothing)
+      Slider("Target height", { get = ns.GetTargetHeight, set = ns.SetTargetHeight }, -100, 200, Nothing)
       local reset = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
       reset:SetSize(120, 22)
       reset:SetText("Reset height")
@@ -1455,6 +1507,102 @@ function ns.BuildOptions()
     })
     Heading("Credits")
     Text("Adapted from " .. Key("Hello Cursor") .. " by " .. Key("Daniel Peters") .. " (MIT license).")
+
+    -- The switch also turns the target highlight and health bar style on or off.
+    local Apply, Mark, Bar = ns.RefreshThreat, ns.RefreshTargetHighlight, ns.RefreshNameplateBar
+    local function All()
+      Apply()
+      Mark()
+      Bar()
+    end
+    local function ThreatOff() return db.threatOff end
+    local function MarkOff() return db.threatOff or db.targetOff end
+    local SIZES = { { 1, "Small" }, { 2, "Medium" }, { 3, "Large" } }
+    local tab = InnerTabs(sub.threat, { { "general", "General" }, { "plates", "Nameplates" }, { "target", "Target" } })
+
+    left, right = Columns(tab.general)
+    Begin(left)
+    Heading("Threat")
+    Text("Who has each enemy, and who is about to take it.")
+    OnOff("Turn on Threat", "threatOff", All)
+    Choice("Role", "threatRole", Apply, ThreatOff)
+    Text(Key("Automatic") .. ": Tank with the tank role, Damage otherwise.")
+    Heading("Threat list")
+    Text("Everyone on your target, highest first. Move it and set its rows and width in " .. Key("Edit Mode")
+      .. " (" .. Key("WU Threat List") .. ").")
+    OnOff("Show threat list", "threatListOff", Apply, ThreatOff)
+    Stepper("Warn at (%)", "threatWarnPct", 50, 100, 5, Apply, ThreatOff)
+    Stepper("Warn seconds before", "threatWarnSec", 0, 10, 1, Apply, ThreatOff)
+    Text("A climber's row shows the seconds until they take it at their pace, and flashes at the warn percent"
+      .. " or seconds.")
+    Begin(right)
+    Heading("Colors")
+    ColorSwatch("Safe", "threatColorSafe", Apply, ThreatOff, true)
+    ColorSwatch("Warning", "threatColorWarn", Apply, ThreatOff, true)
+    ColorSwatch("Danger", "threatColorDanger", Apply, ThreatOff, true)
+    ColorSwatch("Other tank", "threatColorOther", Apply, ThreatOff, true)
+    Bullets({
+      Key("Tank") .. ": safe while you hold it, warning while it is slipping, danger once it is lost, other tank"
+        .. " while a tank or main tank in your group has it.",
+      Key("Damage") .. ": safe below 100%, warning at 100%, danger once it is on you.",
+    })
+    Heading("Credits")
+    Text("Ideas from " .. Key("Threat Plates") .. ", " .. Key("Threat Box") .. " (jonlipin) and "
+      .. Key("ThreatClassic2") .. " (dfherr). The code and art are WU's own.")
+
+    left, right = Columns(tab.plates)
+    Begin(left)
+    Heading("Health bar")
+    Choice("Style", "plateBar", function()
+      Bar()
+      Mark() -- the Bar color takes the new fill
+    end, ThreatOff)
+    Pick("Nameplate size", function() return SIZES end, ns.GetNameplateSize, ns.SetNameplateSize)
+    OnOff("Show level", "plateLevelOff", Bar, ThreatOff)
+    Bullets({
+      Key("Modern") .. " looks like Threat Plates: a shaded bar with a thin dark outline, no gold border, and the"
+        .. " level inside the bar.",
+      Key("Classic") .. " is the glossy fill of the Classic rage bar.",
+      "Back to " .. Key("Game default") .. " bars after a " .. Key("/reload") .. ".",
+      Key("Nameplate size") .. " is the game's own setting, so it works with Threat off and stays with WU off."
+        .. " Picked in combat, it changes when combat ends.",
+    })
+    Begin(right)
+    Heading("Threat on nameplates")
+    OnOff("Color outline", "threatPlateOff", Apply, ThreatOff)
+    OnOff("Threat number", "threatNumberOff", Apply, ThreatOff)
+    OnOff("Name on your target's nameplate", "threatNameOff", Apply, ThreatOff)
+    Bullets({
+      "The outline is in your threat color (see " .. Key("General") .. ").",
+      "The number is your threat, where 100% takes the enemy. While you hold it, it is the next highest"
+        .. " player's instead.",
+      "The name is who holds your target, or who is next while you do.",
+    })
+
+    left, right = Columns(tab.target)
+    Begin(left)
+    Heading("Target highlight")
+    OnOff("Highlight your target", "targetOff", Mark, ThreatOff)
+    Choice("Style", "targetStyle", Mark, MarkOff)
+    ColorSwatch("Style color", "targetColor", Mark, MarkOff)
+    Stepper("Arrow size", "targetSize", 16, 64, 4, Mark, function()
+      return MarkOff() or db.targetStyle == "border" or db.targetStyle == "glow"
+    end)
+    Bullets({
+      Key("Border") .. " is a line around the health bar and " .. Key("Glow") .. " a soft fade around it. "
+        .. Key("Arrow") .. " and " .. Key("Amazing Arrow") .. " point down onto it; " .. Key("Curved Arrow")
+        .. " arcs in onto its left or right end.",
+      "The style color tints the arrows; white keeps the Amazing Arrow's steel.",
+      "Border and Glow sit just outside the threat outline, so both show.",
+    })
+    Begin(right)
+    Heading("Target health bar")
+    OnOff("Color your target's bar", "targetBarOff", Mark, ThreatOff)
+    ColorSwatch("Bar color", "targetBarColor", Mark, function() return db.threatOff or db.targetBarOff end, true)
+    Bullets({
+      "Paints your target's health bar in the bar color, so the game's threat colors don't show on it.",
+      "The game's color comes back when you change target.",
+    })
     ShowSub("mover")
   end
 
@@ -1788,6 +1936,9 @@ SlashCmdList.WU = function(msg)
       ns.RefreshTrinkets()
       ns.RefreshCombatText()
       ns.RefreshCursor()
+      ns.RefreshThreat()
+      ns.RefreshTargetHighlight()
+      ns.RefreshNameplateBar()
       ns.RefreshSwingTimer()
     end
     print("WU - Warrior Utilities reset")

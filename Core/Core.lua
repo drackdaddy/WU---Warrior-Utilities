@@ -6,10 +6,13 @@
   audio alerts, a cooldown bar for each stance, a custom cooldown bar and trinket
   and usable gear bars with swapping (adapted from Forever Trinket Menu),
   moving the game's combat text (adapted from SCT Mover) and, off until turned
-  on, a swing timer, a ring around the cursor (adapted from Hello Cursor) and
+  on, a swing timer, a ring around the cursor (adapted from Hello Cursor),
+  threat colors and numbers on nameplates with a threat list, a target
+  highlight and a Modern or Classic nameplate health bar (Threat) and
   lightsaber sounds, RP emotes and a proc counter on extra attacks (Fun). Loads on warriors and
-  druids; druids get the rage bar only (shown while in a form that uses rage),
-  not the warrior features.
+  druids; druids get the rage bar (shown while in a form that uses rage) and
+  the item and spell IDs on tooltips (off until turned on), not the warrior
+  features.
 
   Forever runs the Midnight (12.x) UI engine and its addon restrictions: in
   combat some values are "secret" (they can be shown, but not compared, indexed
@@ -19,9 +22,9 @@
   Blizzard's Cooldown widget and curves, so it never reads their times.
 
   Files (TOC load order): Libs\LibEditMode (embedded on the namespace as
-  ns.LibEditMode, no LibStub), Core, RageBar, RangeEstimator, RangeTape, Range,
+  ns.LibEditMode, no LibStub), Core, RageBar, TooltipIDs, RangeEstimator, RangeTape, Range,
   ShoutTimer, Debuffs, Alerts, SwingTimer, CooldownLook, CooldownBar, CustomBar,
-  Trinkets, TrinketAuto, CombatText, Cursor, Fun, Minimap, Changelog, Options.
+  Trinkets, TrinketAuto, CombatText, Cursor, Threat, TargetHighlight, NameplateBar, Fun, Minimap, Changelog, Options.
   Code and state shared between files live on the addon namespace (ns); code
   used by one file stays local to it.
 ]]
@@ -38,6 +41,7 @@ local LEM = ns.LibEditMode
 local defaults = {
   minimapOff = false, minimapAngle = 225, -- minimap icon; angle in degrees, counterclockwise from the right
   optTheme = "std", -- options window colors (see Options.lua)
+  tooltipIds = false, -- item and spell IDs on tooltips, off by default (see TooltipIDs.lua)
   barOff = false, marksOff = false, mark1 = 30, mark2 = 60, mark3 = 0, hideTicks = false, -- mark 0 = off
   layouts = {}, -- rage bar position per Edit Mode layout name: { point, x, y }
   combatOnly = false, scale = 100,
@@ -106,6 +110,15 @@ local defaults = {
   cursorHideWorld = false, cursorHideIn = "none", cursorMouselook = "show_shrink", cursorGcdOff = false,
   cursorStyle = "neon", cursorSize = 80, cursorColorMode = "custom", cursorAggro = "none",
   cursorColor = { r = 0.988, g = 0.039, b = 0.643, a = 1 }, -- Hello Cursor's pink
+  threatOff = true, threatRole = "auto", -- threat, off by default (see Threat.lua)
+  threatPlateOff = false, threatNumberOff = false, threatNameOff = false, -- nameplate outline, number, name
+  threatColorSafe = { r = 0.2, g = 0.85, b = 0.25, a = 1 }, threatColorWarn = { r = 1, g = 0.75, b = 0.1, a = 1 },
+  threatColorDanger = { r = 0.95, g = 0.15, b = 0.1, a = 1 }, threatColorOther = { r = 0.3, g = 0.55, b = 1, a = 1 },
+  threatListOff = false, threatSolo = false, threatWidth = 200, threatRows = 6, threatLayouts = {}, -- threat list
+  threatWarnPct = 90, threatWarnSec = 5, -- a list row flashes from this percent, or this many seconds before it takes the enemy
+  targetOff = true, targetStyle = "border", targetColor = { r = 1, g = 1, b = 1, a = 1 }, targetSize = 32, -- target highlight, off by default
+  targetBarOff = true, targetBarColor = { r = 1, g = 0, b = 1, a = 1 }, -- target's health bar color, off by default
+  plateBar = "default", plateLevelOff = false, -- nameplate health bar style and level (see NameplateBar.lua)
   funOff = true, funSound = "random", funChannel = "SFX", funQuiet = 0, -- Fun on extra attacks, off by default
   funEmoteOff = true, funEmoteSec = 10, funCounts = {}, -- RP emotes in your chat (off by default), procs counted by source
   -- Sound and emote per source (see ns.FUN_SOURCES in Fun.lua)
@@ -172,6 +185,10 @@ ns.LISTS.swingQueueOn = {
 }
 ns.LISTS.swingSlam = { { "twohand", "With a two-hander" }, { "any", "With any weapon" }, { "never", "Never" } }
 ns.LISTS.debuffTextPos = { { "middle", "Middle" }, { "above", "Above the icon" }, { "below", "Below the icon" } }
+ns.LISTS.threatRole = { { "auto", "Automatic" }, { "tank", "Tank" }, { "dps", "Damage" } }
+ns.LISTS.targetStyle = { { "border", "Border" }, { "glow", "Glow" }, { "arrow", "Arrow" }, { "amazing", "Amazing Arrow" },
+  { "curveLeft", "Curved Arrow (from left)" }, { "curveRight", "Curved Arrow (from right)" } }
+ns.LISTS.plateBar = { { "default", "Game default" }, { "modern", "Modern" }, { "classic", "Classic" } }
 
 -- Spell IDs of every rank, shared by the files that watch these auras.
 ns.RANKS = {
@@ -373,6 +390,7 @@ ev:SetScript("OnEvent", function(self, event, ...)
     if class ~= "WARRIOR" and class ~= "DRUID" then return end
     ns.isWarrior = class == "WARRIOR"
     ns.BuildBar()
+    ns.BuildTooltipIDs()
     if ns.isWarrior then
       ns.BuildRange()
       ns.BuildShoutTimer()
@@ -386,6 +404,9 @@ ev:SetScript("OnEvent", function(self, event, ...)
       ns.BuildTrinketAuto()
       ns.BuildCombatText()
       ns.BuildCursor()
+      ns.BuildThreat()
+      ns.BuildTargetHighlight()
+      ns.BuildNameplateBar()
       ns.BuildFun()
     end
     ns.BuildOptions()

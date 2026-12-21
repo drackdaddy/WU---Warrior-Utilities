@@ -24,11 +24,13 @@ local db = ns.db
 -- SavedVariables: ctRaised, ctX, ctY
 --------------------------------------------------------------------------------
 local HIT_CVAR, CRIT_CVAR = "WorldTextScreenY_v2", "WorldTextCritScreenY_v2"
-local STEP = 0.005 -- target height per step, as a fraction of the screen height
+local STEP = 0.005 -- target height per step, as a fraction of the screen height (the slider goes 100 steps down and 200 up)
 -- The self text offset is in Blizzard's reference units: a 1024 x 768 screen
--- with the text starting at its centre, so these ranges reach every point.
+-- with the text starting at its centre. Blizzard places the text in UI units,
+-- which shrink with the UI scale, so a whole screen each way is allowed: at
+-- a small UI scale, half a screen doesn't reach the edge.
 local REF_W, REF_H, START_Y = 1024, 768, 384
-ns.CT_MAX_X, ns.CT_MAX_Y = 512, 384
+ns.CT_MAX_X, ns.CT_MAX_Y = 1024, 768
 local HOLD = 1e6 -- seconds the offset animation holds (it loops, so it never ends)
 local strata, shiftGroup, shift, marker, sample
 
