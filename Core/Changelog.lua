@@ -10,6 +10,11 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.15.1", date = "2026-12-22",
+    added = {
+      "Spearing Strike on the Abilities sub-tab under CDM: pick a stance, then click it to put it on that stance's cooldown bar. It isn't on any bar until you add it.",
+    },
+  },
   { version = "3.15.0", date = "2026-12-21",
     added = {
       "Threat, off until you turn it on: Combat > Threat > General > Turn on Threat. Enemy nameplates get an outline in your threat color: as a tank, green while you hold it, yellow while it slips, red once lost and blue while another group tank has it (the other way round for damage). Role is automatic (Tank with the tank role), Tank or Damage.",
