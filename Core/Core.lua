@@ -111,7 +111,7 @@ local defaults = {
   cursorStyle = "neon", cursorSize = 80, cursorColorMode = "custom", cursorAggro = "none",
   cursorColor = { r = 0.988, g = 0.039, b = 0.643, a = 1 }, -- Hello Cursor's pink
   threatOff = true, threatRole = "auto", -- threat, off by default (see Threat.lua)
-  threatPlateOff = false, threatNumberOff = false, threatNameOff = false, -- nameplate outline, number, name
+  threatPlateOff = false, threatNumberOff = false, threatNameOff = false, -- nameplate color, number, name
   threatColorSafe = { r = 0.2, g = 0.85, b = 0.25, a = 1 }, threatColorWarn = { r = 1, g = 0.75, b = 0.1, a = 1 },
   threatColorDanger = { r = 0.95, g = 0.15, b = 0.1, a = 1 }, threatColorOther = { r = 0.3, g = 0.55, b = 1, a = 1 },
   threatListOff = false, threatSolo = false, threatWidth = 200, threatRows = 6, threatLayouts = {}, -- threat list

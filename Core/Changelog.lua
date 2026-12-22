@@ -10,6 +10,12 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.15.2", date = "2026-12-22",
+    changed = {
+      "Threat: the whole health bar on an enemy's nameplate is now in your threat color, not just the outline. If Color your target's bar is on, your target's bar keeps that color and its outline shows threat.",
+      "Combat > Threat > Nameplates: Color outline is now Color nameplates and turns the bar color and the outline on or off together.",
+    },
+  },
   { version = "3.15.1", date = "2026-12-22",
     added = {
       "Spearing Strike on the Abilities sub-tab under CDM: pick a stance, then click it to put it on that stance's cooldown bar. It isn't on any bar until you add it.",

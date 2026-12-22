@@ -6,11 +6,14 @@ local db, LEM = ns.db, ns.LibEditMode
 -- Who has each enemy, and who is about to take it. Ideas from Threat Plates
 -- (the colors), Threat Box (the number on the nameplate) and ThreatClassic2
 -- (the list); the code is WU's own.
---   nameplates  an outline around each enemy nameplate's health bar in your
---               threat color, and a number left of the bar: your threat until
---               you take the enemy or, while you hold it, the next highest
---               unit's. Your target's nameplate also names who holds it, or
---               who is next while you do.
+--   nameplates  each enemy nameplate's health bar, and an outline around it,
+--               in your threat color, and a number left of the bar: your
+--               threat until you take the enemy or, while you hold it, the
+--               next highest unit's. Your target's nameplate also names who
+--               holds it, or who is next while you do. The game keeps
+--               recoloring its bar, so WU lays a texture of its own over the
+--               fill (see NewBarTint); the target's own Bar color, when on,
+--               goes over it (see TargetHighlight.lua).
 --   colors      by role (threatRole; Automatic is Tank with the tank role,
 --               Damage otherwise). Tank: Safe while you hold it
 --               securely, Warning while someone is above you or you are
@@ -29,8 +32,9 @@ local db, LEM = ns.db, ns.LibEditMode
 -- nameplate (the target by its own token, which the game answers more fully).
 -- Percentages are the game's scaled ones: 100% is where a unit takes the
 -- enemy, in melee or at range. A value the game hides (secret) is skipped,
--- never read: that enemy or that row shows nothing. Nothing is written onto
--- Blizzard's nameplates; WU's frames are only parented and anchored to them.
+-- never read: that enemy or that row shows nothing. Nothing on Blizzard's
+-- nameplates is changed; WU's frames and textures are only added and anchored
+-- to them.
 -- It only draws.
 -- The list is moved and set up in Edit Mode as "WU Threat List" (always shown
 -- there, with sample rows); the rest is on the Combat > Threat sub-tab
@@ -52,7 +56,7 @@ local ROW_H, HEAD_H = 16, 18
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 local FONT = "Fonts\\FRIZQT__.TTF"
 local DEFAULT_POS = { point = "CENTER", x = 320, y = -140 }
--- Outline color setting by the player's threat status (0 to 3), per role.
+-- Nameplate color setting by the player's threat status (0 to 3), per role.
 local TANK = { [0] = "threatColorDanger", "threatColorWarn", "threatColorWarn", "threatColorSafe" }
 local DAMAGE = { [0] = "threatColorSafe", "threatColorWarn", "threatColorWarn", "threatColorDanger" }
 -- Edit Mode sample rows: name, class, percent, seconds until it takes the enemy.
@@ -162,8 +166,29 @@ local function HealthBar(plate)
 end
 ns.PlateHealthBar = HealthBar
 
--- New overlay on a nameplate: an outline around the health bar (four edges),
--- the number left of it and the name under the number.
+-- New hidden texture over bar's fill and under its health text, anchored to
+-- the fill so it follows the health. Of two on one bar, the higher level (up
+-- to 7) shows. Also used by the target highlight, as is DrawBarTint.
+function ns.NewBarTint(bar, level)
+  local t = bar:CreateTexture(nil, "ARTWORK", nil, level)
+  t:SetAllPoints(bar:GetStatusBarTexture())
+  t:SetDesaturated(true)
+  t:Hide()
+  return t
+end
+
+-- Shows tint t on bar in color c, with the fill's current texture.
+function ns.DrawBarTint(t, bar, c)
+  local fill = bar:GetStatusBarTexture()
+  local atlas = fill:GetAtlas()
+  if atlas then t:SetAtlas(atlas) else t:SetTexture(fill:GetTexture()) end
+  t:SetVertexColor(c.r, c.g, c.b)
+  t:Show()
+end
+
+-- New overlay on a nameplate: a tint over the health bar's fill (none on a
+-- nameplate without a health bar), an outline around the bar (four edges), the
+-- number left of it and the name under the number.
 local function NewOverlay(plate)
   local o = CreateFrame("Frame", nil, plate)
   o.edges = {}
@@ -177,6 +202,10 @@ local function NewOverlay(plate)
   o.name:SetFont(FONT, 9, "OUTLINE")
   local ok, bar = pcall(HealthBar, plate)
   bar = ok and bar or plate
+  if bar ~= plate then
+    o.bar = bar
+    o.tint = ns.NewBarTint(bar, 6) -- under the target's Bar color
+  end
   local top, bottom, left, right = unpack(o.edges)
   top:SetPoint("BOTTOMLEFT", bar, "TOPLEFT", -EDGE, 0)
   top:SetPoint("BOTTOMRIGHT", bar, "TOPRIGHT", EDGE, 0)
@@ -198,6 +227,12 @@ local function NewOverlay(plate)
   return o
 end
 
+-- Hides an overlay. Its tint is on the health bar, so it hides on its own.
+local function HideOverlay(o)
+  o:Hide()
+  if o.tint then o.tint:Hide() end
+end
+
 -- Draws one enemy's overlay from its threat list. isTarget adds the name.
 local function DrawPlate(o, enemy, isTarget)
   local pct, tanking, status, holder, nextUnit, nextPct = Scan(enemy)
@@ -208,13 +243,16 @@ local function DrawPlate(o, enemy, isTarget)
     key = (tankRole and TANK or DAMAGE)[status]
   end
   if not key then
-    o:Hide()
+    HideOverlay(o)
     return
   end
   local c = db[key]
   for _, e in ipairs(o.edges) do
     e:SetVertexColor(c.r, c.g, c.b, c.a)
     e:SetShown(not db.threatPlateOff)
+  end
+  if o.tint then
+    if db.threatPlateOff then o.tint:Hide() else pcall(ns.DrawBarTint, o.tint, o.bar, c) end
   end
   -- While the player holds it, the number is the next unit's: how close they are.
   local value
@@ -356,7 +394,7 @@ local function Tick()
       local isTarget = o:GetParent() == targetPlate
       DrawPlate(o, isTarget and "target" or unit, isTarget)
     else
-      o:Hide()
+      HideOverlay(o)
     end
   end
   if not LEM:IsInEditMode() then DrawList(GetTime()) end
@@ -380,7 +418,7 @@ function ns.RefreshThreat()
   if on then
     Tick()
   else
-    for _, o in pairs(overlays) do o:Hide() end
+    for _, o in pairs(overlays) do HideOverlay(o) end
     list:Hide()
     wipe(pace)
   end
@@ -453,7 +491,7 @@ function ns.BuildThreat()
     if plate then active[unit] = overlays[plate] or NewOverlay(plate) end
   end)
   ns.On("NAME_PLATE_UNIT_REMOVED", function(unit)
-    if active[unit] then active[unit]:Hide() end
+    if active[unit] then HideOverlay(active[unit]) end
     active[unit] = nil
   end)
   ns.On("PLAYER_TARGET_CHANGED", function()

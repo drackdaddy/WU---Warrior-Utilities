@@ -314,7 +314,7 @@ Adapted from Hello Cursor by Daniel Peters (MIT), without its Retail-only parts 
 
 Off until you turn it on (**Turn on Threat**) on the **Threat** sub-tab under **Combat** (`/wu`). The sub-tab has three tabs of its own: **General**, **Nameplates** and **Target**. Everything on them needs Threat on, except the nameplate size, which is a game setting. It brings together ideas from Threat Plates (the colors, the Modern bar and the target highlight), Threat Box (the number on the nameplate) and ThreatClassic2 (the list); the code and art are WU's own.
 
-- **Nameplate outline**: each enemy you are fighting gets an outline around its nameplate's health bar in your threat color.
+- **Nameplate color** (**Color nameplates**): each enemy you are fighting has its nameplate's health bar, and an outline around it, in your threat color. If **Color your target's bar** is on, your target's bar keeps its own color and only the outline shows threat.
 - **Threat number**: left of each enemy's nameplate, your threat, where 100% is the point you take the enemy (in melee or at range). While you hold it, it shows the next highest player's threat instead, so you see who is closing in. It turns red from the warn percent.
 - **Name**: your target's nameplate also names who holds it, or who is next while you do.
 - **Threat list**: everyone on your target's threat list, the holder first, then highest first, as bars to 100%. WU follows each climber's pace: under 10 seconds out, their row shows the seconds until they take it, and it flashes red at the warn percent (default 90%) or the warn seconds (default 5). Move it and set it up in Edit Mode (**WU Threat List**): **Disable Threat List**, **Show When Solo** (default off), **Width** (140 to 400, default 200) and **Rows** (2 to 10, default 6).
@@ -323,7 +323,7 @@ Off until you turn it on (**Turn on Threat**) on the **Threat** sub-tab under **
 - **Show level** (default on): off hides the level on every nameplate (the game's level box, and the level inside Modern bars).
 - **Nameplate size**: the game's own Nameplate Size setting (Small, Medium or Large), so it works with Threat off and stays with WU off. Picked in combat, it changes when combat ends.
 - **Target highlight** (**Highlight your target**, default off): your target's nameplate gets a **Border** line around the health bar, a soft **Glow** around it, or an **Arrow** or **Amazing Arrow** (a dark steel medieval arrowhead with chipped edges and a raised ridge) pointing down onto the top of the health bar (over the name), or a **Curved Arrow** arcing in from the left or right onto that end of the bar, in the **Style color** (default white; white keeps the Amazing Arrow's own colors, other colors tint it). Border and Glow sit just outside the threat outline, so both show.
-- **Target health bar** (**Color your target's bar**, default off): your target's health bar in the **Bar color** (default magenta). WU lays its own texture over the bar's fill (under the health text), so the game's threat colors don't flash through; it goes when you change target.
+- **Target health bar** (**Color your target's bar**, default off): your target's health bar in the **Bar color** (default magenta). WU lays its own texture over the bar's fill (under the health text), so threat colors don't show through (the outline still has them); it goes when you change target.
 - What WU sets on the game's nameplates: the health bar's texture, a texture of its own over the target's bar fill and, for Modern, the gold target border and the level box hidden (put back when you leave Modern). Nothing is cast or targeted.
 
 | Color | Tank | Damage |
@@ -344,7 +344,7 @@ Off until you turn it on (**Turn on Threat**) on the **Threat** sub-tab under **
 | Nameplates | Style | Game default (default), Modern, Classic |
 | Nameplates | Nameplate size | The game's setting: Small, Medium (the game's default) or Large |
 | Nameplates | Show level | (default on) |
-| Nameplates | Color outline, Threat number, Name on your target's nameplate | (default on) |
+| Nameplates | Color nameplates, Threat number, Name on your target's nameplate | (default on) |
 | Target | Highlight your target | (default off); **Style** Border (default), Glow, Arrow, Amazing Arrow, Curved Arrow (from left) or Curved Arrow (from right); **Style color** (default white); **Arrow size** 16 to 64 (default 32) |
 | Target | Color your target's bar | (default off); **Bar color** (default magenta) |
 
@@ -436,7 +436,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\Trinkets\TrinketAuto.lua` | Trinket rotation, mount swap (from Forever Trinket Menu) and Argent Dawn swap |
 | `Modules\CombatText.lua` | Moving the game's target and self combat text (from SCT Mover) |
 | `Modules\Cursor.lua` | Ring around the mouse cursor (from Hello Cursor) |
-| `Modules\Threat.lua` | Threat outline and number on nameplates, the threat list and its Edit Mode settings |
+| `Modules\Threat.lua` | Threat color and number on nameplates, the threat list and its Edit Mode settings |
 | `Modules\TargetHighlight.lua` | Border, glow or arrow on your target's nameplate, and its health bar color |
 | `Modules\NameplateBar.lua` | Modern or Classic nameplate health bars (Modern: outline and level inside the bar) and the nameplate size |
 | `Modules\Fun.lua` | Lightsaber sounds, RP emotes and proc counter on extra attacks |
