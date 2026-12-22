@@ -224,7 +224,7 @@ Set the bars up on the **Stances** sub-tab under **CDM** on the options page (`/
 
 The **Abilities** sub-tab under **CDM** picks which abilities are on each stance's bar. Pick a stance from the **Stance** dropdown, then **click** an ability to put it on that bar or take it off; a gold tick marks the ones on it. Any of these can go on any stance's bar:
 
-Charge, Overpower, Thunder Clap, Mocking Blow, Mortal Strike, Slam, Sweeping Strikes, Retaliation, Concussion Blow, Taunt, Shield Block, Revenge, Shield Slam, Shield Bash, Disarm, Last Stand, Shield Wall, Challenging Shout, Intercept, Bloodthirst, Whirlwind, Reckless Swings, Pummel, Death Wish, Recklessness, Intimidating Shout, Berserker Rage, Victory Rush, Bloodrage
+Charge, Overpower, Thunder Clap, Mocking Blow, Mortal Strike, Slam, Sweeping Strikes, Spearing Strike, Retaliation, Concussion Blow, Taunt, Shield Block, Revenge, Shield Slam, Shield Bash, Disarm, Last Stand, Shield Wall, Challenging Shout, Intercept, Bloodthirst, Whirlwind, Reckless Swings, Pummel, Death Wish, Recklessness, Intimidating Shout, Berserker Rage, Victory Rush, Bloodrage
 
 - An ability you add goes at the end of the bar; move it on the **Stances** tab.
 - An ability you can't use in that stance shows greyed out on the bar, like one you don't have the rage for.

@@ -35,6 +35,7 @@ ns.ABILITIES = {
   12294, -- Mortal Strike
   1464, -- Slam
   12292, -- Sweeping Strikes
+  1310222, -- Spearing Strike (Forever ability)
   20230, -- Retaliation
   12809, -- Concussion Blow
   355, -- Taunt

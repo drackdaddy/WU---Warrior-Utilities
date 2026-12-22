@@ -2,6 +2,11 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.15.1 (2026-12-22)
+
+### Added
+- Spearing Strike on the Abilities sub-tab under CDM: pick a stance, then click it to put it on that stance's cooldown bar. It isn't on any bar until you add it.
+
 ## 3.15.0 (2026-12-21)
 
 ### Added
