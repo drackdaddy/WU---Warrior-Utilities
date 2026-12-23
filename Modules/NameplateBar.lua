@@ -12,8 +12,9 @@ local db = ns.db
 --   Game default  leaves the bars alone
 -- Show level (plateLevelOff): off hides the level on every nameplate, the
 -- level box with any style and the level WU writes inside Modern bars.
--- The game still colors the bar (or the target highlight does, see
--- TargetHighlight.lua) and still draws its health text.
+-- The game still colors the bar (or WU's threat color or target Bar color
+-- covers it, see Threat.lua and TargetHighlight.lua) and still draws its
+-- health text.
 -- What WU sets on Blizzard's nameplates: the health bar's texture (with its
 -- own SetStatusBarTexture) and, for Modern (or with the level off), the
 -- alpha of the bar's selectedBorder and of the PlayerLevelDiffFrame

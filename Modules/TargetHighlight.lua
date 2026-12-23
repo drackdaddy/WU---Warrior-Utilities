@@ -16,9 +16,8 @@ local db = ns.db
 -- Bar color (targetBarOff, its own switch): the target's health bar in
 -- targetBarColor. The game keeps recoloring its bar (by threat, for one), so
 -- WU leaves the bar's color alone and lays a texture of its own over the
--- fill instead: added to the health bar under its health text, anchored to
--- the fill so it follows the health, with the fill's own texture (desaturated)
--- in the Bar color. It hides when the plate stops being the target.
+-- fill instead (see NewBarTint in Threat.lua), above the threat color's. It
+-- hides when the plate stops being the target.
 -- Set up on the Combat > Threat > Target tab of the options page.
 -- Events: PLAYER_TARGET_CHANGED, NAME_PLATE_UNIT_ADDED, NAME_PLATE_UNIT_REMOVED
 -- SavedVariables: targetOff, targetStyle, targetColor, targetSize, targetBarOff,
@@ -84,25 +83,15 @@ local function DrawRing(ring, shown, c, alpha)
   end
 end
 
--- Shows WU's Bar color texture over bar's fill (made the first time), with
--- the fill's current texture, or hides the one showing when bar is nil.
+-- Shows WU's Bar color texture over bar's fill (made the first time), or hides
+-- the one showing when bar is nil.
 local function Tint(bar)
   if tinted and tinted ~= bar then tinted:Hide() end
   tinted = nil
   if not bar then return end
-  local fill = bar:GetStatusBarTexture()
-  local t = tints[bar]
-  if not t then
-    t = bar:CreateTexture(nil, "ARTWORK", nil, 7) -- over the fill, under the health text
-    t:SetAllPoints(fill)
-    t:SetDesaturated(true)
-    tints[bar] = t
-  end
-  local atlas = fill:GetAtlas()
-  if atlas then t:SetAtlas(atlas) else t:SetTexture(fill:GetTexture()) end
-  local c = db.targetBarColor
-  t:SetVertexColor(c.r, c.g, c.b)
-  t:Show()
+  local t = tints[bar] or ns.NewBarTint(bar, 7) -- over the threat color
+  tints[bar] = t
+  ns.DrawBarTint(t, bar, db.targetBarColor)
   tinted = t
 end
 

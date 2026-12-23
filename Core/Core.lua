@@ -111,7 +111,7 @@ local defaults = {
   cursorStyle = "neon", cursorSize = 80, cursorColorMode = "custom", cursorAggro = "none",
   cursorColor = { r = 0.988, g = 0.039, b = 0.643, a = 1 }, -- Hello Cursor's pink
   threatOff = true, threatRole = "auto", -- threat, off by default (see Threat.lua)
-  threatPlateOff = false, threatNumberOff = false, threatNameOff = false, -- nameplate outline, number, name
+  threatPlateOff = false, threatNumberOff = false, threatNameOff = false, -- nameplate color, number, name
   threatColorSafe = { r = 0.2, g = 0.85, b = 0.25, a = 1 }, threatColorWarn = { r = 1, g = 0.75, b = 0.1, a = 1 },
   threatColorDanger = { r = 0.95, g = 0.15, b = 0.1, a = 1 }, threatColorOther = { r = 0.3, g = 0.55, b = 1, a = 1 },
   threatListOff = false, threatSolo = false, threatWidth = 200, threatRows = 6, threatLayouts = {}, -- threat list
@@ -172,7 +172,9 @@ ns.LISTS.cursorMouselook = {
   { "show_shrink", "Show and shrink" }, { "show", "Show" }, { "shrink", "Shrink" }, { "none", "Nothing" },
 }
 ns.LISTS.cursorStyle = { { "neon", "Modern" }, { "classic", "Classic" } }
-ns.LISTS.cursorSize = { { 48, "Compact" }, { 64, "Standard" }, { 80, "Medium" }, { 96, "Large" } }
+ns.LISTS.cursorSize = {
+  { 24, "Smallest" }, { 36, "Small" }, { 48, "Compact" }, { 64, "Standard" }, { 80, "Medium" }, { 96, "Large" },
+}
 ns.LISTS.cursorColorMode = { { "custom", "Picked color" }, { "class", "Class color" }, { "target", "Target's reaction" } }
 ns.LISTS.cursorAggro = { { "none", "None" }, { "hostile", "Hostile target" }, { "threat", "Threat on you" } }
 ns.LISTS.optTheme = { { "std", "Standard" }, { "arms", "Arms" }, { "fury", "Fury" }, { "prot", "Protection" } }

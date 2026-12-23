@@ -1569,11 +1569,12 @@ function ns.BuildOptions()
     })
     Begin(right)
     Heading("Threat on nameplates")
-    OnOff("Color outline", "threatPlateOff", Apply, ThreatOff)
+    OnOff("Color nameplates", "threatPlateOff", Apply, ThreatOff)
     OnOff("Threat number", "threatNumberOff", Apply, ThreatOff)
     OnOff("Name on your target's nameplate", "threatNameOff", Apply, ThreatOff)
     Bullets({
-      "The outline is in your threat color (see " .. Key("General") .. ").",
+      "In combat, the health bar and its outline are in your threat color (see " .. Key("General") .. ")."
+        .. " Your target's own bar color, if on, covers it.",
       "The number is your threat, where 100% takes the enemy. While you hold it, it is the next highest"
         .. " player's instead.",
       "The name is who holds your target, or who is next while you do.",
@@ -1600,8 +1601,8 @@ function ns.BuildOptions()
     OnOff("Color your target's bar", "targetBarOff", Mark, ThreatOff)
     ColorSwatch("Bar color", "targetBarColor", Mark, function() return db.threatOff or db.targetBarOff end, true)
     Bullets({
-      "Paints your target's health bar in the bar color, so the game's threat colors don't show on it.",
-      "The game's color comes back when you change target.",
+      "Paints your target's health bar in the bar color, so threat colors only show on its outline.",
+      "The threat or game color comes back when you change target.",
     })
     ShowSub("mover")
   end
