@@ -27,12 +27,15 @@ local db, LEM = ns.db, ns.LibEditMode
 --               10 seconds, the time until they take it at that pace shows. A
 --               row at threatWarnPct or more, or within threatWarnSec of
 --               taking it, flashes in the Danger color.
--- Threat is read with UnitDetailedThreatSituation five times a second in
--- combat, for the player and each group member and pet, on each enemy with a
--- nameplate (the target by its own token, which the game answers more fully).
+-- Threat is read five times a second in combat, for the player and each group
+-- member and pet, on each enemy with a nameplate (the target by its own token,
+-- which the game answers more fully): who holds it and the colors with
+-- UnitThreatSituation, the percentages with UnitDetailedThreatSituation. The
+-- game can hide the percentages (on enemies other than your target, for one)
+-- and still answer the first, so the colors don't depend on them.
 -- Percentages are the game's scaled ones: 100% is where a unit takes the
 -- enemy, in melee or at range. A value the game hides (secret) is skipped,
--- never read: that enemy or that row shows nothing. Nothing on Blizzard's
+-- never read: that number, color or row doesn't show. Nothing on Blizzard's
 -- nameplates is changed; WU's frames and textures are only added and anchored
 -- to them.
 -- It only draws.
@@ -101,13 +104,16 @@ local function IsTankRole()
   return not issecretvalue(role) and role == "TANK"
 end
 
--- unit's threat on enemy: its percent (100 while it holds the enemy), whether
--- it holds it and its status (0 to 3). nil when it isn't on the enemy's list
--- or the game hides the values.
+-- unit's threat on enemy: its status (0 to 3), whether it holds the enemy (2
+-- and 3) and its percent (100 while it holds it, nil when the game hides it).
+-- Nothing when it isn't on the enemy's list or the game hides the status.
 local function Read(unit, enemy)
-  local tanking, status, pct = UnitDetailedThreatSituation(unit, enemy)
-  if issecretvalue(tanking) or issecretvalue(status) or issecretvalue(pct) or status == nil then return end
-  return tanking and 100 or pct or 0, tanking, status
+  local status = UnitThreatSituation(unit, enemy)
+  if issecretvalue(status) or status == nil then return end
+  if status >= 2 then return status, true, 100 end
+  local _, _, pct = UnitDetailedThreatSituation(unit, enemy)
+  if issecretvalue(pct) then pct = nil end
+  return status, false, pct
 end
 
 -- Puts unit on out (when given) as its next entry: { unit, pct, tanking }.
@@ -119,30 +125,28 @@ local function Add(out, unit, pct, tanking)
   e.unit, e.pct, e.tanking = unit, pct, tanking
 end
 
--- Reads enemy's threat list. Returns the player's percent, whether the player
--- holds it and the player's status (all nil when not on the list), the other
--- unit holding it (nil when the player or nobody does), and the highest other
--- unit not holding it with its percent. With out, each unit on the list is
--- also put on out, out.n of them.
+-- Reads enemy's threat list. Returns the player's status, whether the player
+-- holds it and the player's percent (see Read), the other unit holding it (nil
+-- when the player or nobody does), and the highest other unit not holding it
+-- with its percent. With out, each unit with a percent is also put on out,
+-- out.n of them.
 local function Scan(enemy, out)
   if out then out.n = 0 end
-  local myPct, myTanking, myStatus = Read("player", enemy)
+  local myStatus, myTanking, myPct = Read("player", enemy)
   if myPct then Add(out, "player", myPct, myTanking) end
   local holder, nextUnit, nextPct = nil, nil, -1
   for _, unit in ipairs(others) do
     if UnitExists(unit) then
-      local pct, tanking = Read(unit, enemy)
-      if pct then
-        Add(out, unit, pct, tanking)
-        if tanking then
-          holder = unit
-        elseif pct > nextPct then
-          nextUnit, nextPct = unit, pct
-        end
+      local _, tanking, pct = Read(unit, enemy)
+      if pct then Add(out, unit, pct, tanking) end
+      if tanking then
+        holder = unit
+      elseif pct and pct > nextPct then
+        nextUnit, nextPct = unit, pct
       end
     end
   end
-  return myPct, myTanking, myStatus, holder, nextUnit, nextPct
+  return myStatus, myTanking, myPct, holder, nextUnit, nextPct
 end
 
 -- unit's class color (r, g, b), grey when unknown.
@@ -235,7 +239,8 @@ end
 
 -- Draws one enemy's overlay from its threat list. isTarget adds the name.
 local function DrawPlate(o, enemy, isTarget)
-  local pct, tanking, status, holder, nextUnit, nextPct = Scan(enemy)
+  local status, tanking, pct, holder, nextUnit, nextPct = Scan(enemy)
+  if holder and not status then status = 0 end -- your group's fight, and you have no threat on it yet
   local key
   if tankRole and not tanking and holder and tanks[holder] then
     key = "threatColorOther"
