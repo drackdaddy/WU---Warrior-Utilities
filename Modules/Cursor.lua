@@ -34,6 +34,7 @@ local db = ns.db
 --------------------------------------------------------------------------------
 local ART = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Cursor\\"
 local CANVAS = 192 -- every ring texture is drawn on a canvas this size
+local MIN_ART = 48 -- the smallest size with art of its own; smaller rings are it scaled down
 local GCD = 61304 -- the game's global cooldown spell
 local GCD_CHECK = 0.02 -- seconds between global cooldown checks
 local TWEEN = 0.08 -- seconds the ring takes to shrink
@@ -55,7 +56,7 @@ local gcdBusy, gcdLeft, gcdWait, sweeping, pulsing = false, 0, 0, false, false
 -- Returns the texture path for layer kind ("base", "core", "edge", or
 -- "swipe" for the GCD sweep) of the normal or small ring at the chosen size.
 local function Path(kind, small)
-  local n, s = db.cursorSize, small and "small_" or ""
+  local n, s = math.max(db.cursorSize, MIN_ART), small and "small_" or ""
   if kind == "swipe" or kind == "base" and db.cursorStyle == "classic" then
     return ART .. "Classic\\ring_" .. s .. n .. "_classic"
   end
@@ -224,10 +225,12 @@ local function Update(_, elapsed)
   Draw()
 end
 
--- Applies the settings: textures for the style and size, the color, and the
--- ring on or off. Used by the options and /wu reset.
+-- Applies the settings: textures and scale for the style and size, the color,
+-- and the ring on or off. Used by the options and /wu reset.
 function ns.RefreshCursor()
   if not ring then return end
+  local size = CANVAS * math.min(1, db.cursorSize / MIN_ART)
+  ring:SetSize(size, size)
   for i = 1, 2 do
     for _, layer in ipairs(LAYERS) do tex[i][layer[1]]:SetTexture(Path(layer[1], i == 2)) end
     spin[i]:SetSwipeTexture(Path("swipe", i == 2))
@@ -240,7 +243,6 @@ end
 function ns.BuildCursor()
   ring = CreateFrame("Frame", nil, UIParent)
   ring:SetFrameStrata("TOOLTIP")
-  ring:SetSize(CANVAS, CANVAS)
   ring:Hide()
   for i = 1, 2 do
     for _, layer in ipairs(LAYERS) do

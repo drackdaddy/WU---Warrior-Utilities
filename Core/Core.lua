@@ -172,7 +172,9 @@ ns.LISTS.cursorMouselook = {
   { "show_shrink", "Show and shrink" }, { "show", "Show" }, { "shrink", "Shrink" }, { "none", "Nothing" },
 }
 ns.LISTS.cursorStyle = { { "neon", "Modern" }, { "classic", "Classic" } }
-ns.LISTS.cursorSize = { { 48, "Compact" }, { 64, "Standard" }, { 80, "Medium" }, { 96, "Large" } }
+ns.LISTS.cursorSize = {
+  { 24, "Smallest" }, { 36, "Small" }, { 48, "Compact" }, { 64, "Standard" }, { 80, "Medium" }, { 96, "Large" },
+}
 ns.LISTS.cursorColorMode = { { "custom", "Picked color" }, { "class", "Class color" }, { "target", "Target's reaction" } }
 ns.LISTS.cursorAggro = { { "none", "None" }, { "hostile", "Hostile target" }, { "threat", "Threat on you" } }
 ns.LISTS.optTheme = { { "std", "Standard" }, { "arms", "Arms" }, { "fury", "Fury" }, { "prot", "Protection" } }

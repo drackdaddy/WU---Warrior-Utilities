@@ -304,7 +304,7 @@ Adapted from Hello Cursor by Daniel Peters (MIT), without its Retail-only parts 
 | Hide while game menus are open | The game menu and the game's options (default on) |
 | Mouselook | While turning the camera: Show and shrink (default), Show, Shrink, Nothing |
 | Style | Modern (neon glow, default) or Classic (flat) |
-| Size | Compact, Standard, Medium (default), Large |
+| Size | Smallest, Small, Compact, Standard, Medium (default), Large |
 | Global cooldown | The Classic ring sweeps and the Modern ring pulses through the global cooldown, and both pop when it ends (default on) |
 | Color | Picked color (default pink), Class color, or Target's reaction |
 | Picked color | Used with Picked color (and by Target's reaction when you have no target), with **Default** |

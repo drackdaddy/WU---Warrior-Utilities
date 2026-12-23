@@ -4,6 +4,9 @@ Changes in each version of WU - Warrior Utilities, newest first. The same list i
 
 ## 3.15.2 (2026-12-22)
 
+### Added
+- Cursor ring: two new sizes below Compact, Small and Smallest (Combat > Cursor > Look > Size).
+
 ### Changed
 - Threat: the whole health bar on an enemy's nameplate is now in your threat color, not just the outline. If Color your target's bar is on, your target's bar keeps that color and its outline shows threat.
 - Combat > Threat > Nameplates: Color outline is now Color nameplates and turns the bar color and the outline on or off together.
