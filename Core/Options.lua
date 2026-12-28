@@ -10,7 +10,7 @@ local db = ns.db
 -- alert) and a CDM tab
 -- with Stances (each stance's cooldown bar), Abilities (which abilities are
 -- on each stance's bar), Battle Shout (the player frame
--- timer), Debuffs (the debuff tracker), Custom (the custom cooldown bar) and
+-- timer), Debuffs (the debuff tracker), Execute (the Execute alert), Custom (the custom cooldown bar) and
 -- Appearance (the look the cooldown bars share) sub-tabs, and a Trinket tab
 -- (the trinket and gear bars, rotation and mount swap), a Combat tab
 -- (moving the game's combat text on its Text Mover sub-tab, the cursor ring on
@@ -34,7 +34,8 @@ local db = ns.db
 --   shoutWarnSize, shoutColor, debuffOff, sunderOff, demoOff, rendOff, debuffFont,
 --   debuffTextColor, debuffTextPos, sunderAlertOff,
 --   demoAlertOff, shoutAlertOff, sunderAlertSec, demoAlertSec, shoutAlertSec,
---   rendAlertOff, rendAlertSec, rendBleedOff, alertVoice, alertChannel, rangeOff,
+--   execOff, execAxesOff, execSlashOff, execEdgeOff, execColor, execStrength, execSize,
+--   execSoundOff, execSound, rendAlertOff, rendAlertSec, rendBleedOff, alertVoice, alertChannel, rangeOff,
 --   rangeOocOff, rangeFriendlyOff,
 --   rangeLook, rangeTextFont, rangeSize, rangeWidth, rangeHeight, rangeScale,
 --   rangeUnitOff, rangeOpacity, rangePlace, rangePlateY, rangePlateScale,
@@ -59,7 +60,7 @@ local db = ns.db
 --   funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
 --   funCounts, fun<source>SoundOff, fun<source>EmoteOff
 --------------------------------------------------------------------------------
-local WIDTH, HEIGHT, NAV_W, HEAD_H = 840, 640, 150, 40
+local WIDTH, HEIGHT, NAV_W, HEAD_H = 840, 664, 150, 40
 local MIN_SCALE, MAX_SCALE = 0.6, 2 -- how far the window can be scaled
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 -- Window colors per theme (db.optTheme, see ns.LISTS.optTheme in Core.lua),
@@ -1011,14 +1012,14 @@ function ns.BuildOptions()
 
   ------------------------------------------------------------------------------
   -- CDM tab: sub-tabs for the stance cooldown bars, the abilities on them,
-  -- the Battle Shout timer, the debuff tracker, the custom bar and the look
+  -- the Battle Shout timer, the debuff tracker, the Execute alert, the custom bar and the look
   -- the cooldown bars share.
   -- Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.cdm then
     local list = {
       { "stances", "Stances" }, { "abilities", "Abilities" }, { "shout", "Battle Shout" }, { "debuffs", "Debuffs" },
-      { "custom", "Custom" }, { "look", "Appearance" },
+      { "execute", "Execute" }, { "custom", "Custom" }, { "look", "Appearance" },
     }
     local sub, ShowSub = Tabs(pages.cdm, list, 0, 0, 0, 0)
     subs.cdm = { list = list, show = ShowSub }
@@ -1235,6 +1236,47 @@ function ns.BuildOptions()
     rendTest:SetText("Test")
     rendTest:SetScript("OnClick", ns.PlayRendAlert)
     Place(rendTest, 8, 4)
+
+    -- Execute sub-tab: the Execute alert (see Execute.lua), its switch and
+    -- effects on the left, their look, the sound and Test on the right. Test
+    -- hides this window for a few seconds to show the effects on the screen.
+    left, right = Columns(sub.execute)
+    local function ExecuteOff() return db.execOff end
+    Begin(left)
+    Heading("Execute alert")
+    Bullets({
+      "Shows while your target is in " .. Key("Execute") .. " range: 20% health or less.",
+      "The axes swing in, and the sound plays, when Execute is ready.",
+      "In combat the game hides the target's health, so that also takes the right stance and enough rage.",
+      "Move it in " .. Key("Edit Mode") .. " (" .. Key("WU Execute") .. ").",
+    })
+    OnOff("Show Execute alert", "execOff", ns.RefreshExecute)
+    Heading("Effects")
+    OnOff("Crossed axes", "execAxesOff", ns.RefreshExecute, ExecuteOff)
+    OnOff("Blade slashes", "execSlashOff", ns.RefreshExecute, ExecuteOff)
+    OnOff("Bloody screen edges", "execEdgeOff", ns.RefreshExecute, ExecuteOff)
+
+    Begin(right)
+    Heading("Look")
+    ColorSwatch("Color", "execColor", ns.RefreshExecute, ExecuteOff, true)
+    Stepper("Strength (%)", "execStrength", 20, 100, 10, ns.RefreshExecute, ExecuteOff)
+    Stepper("Size of axes and slashes (%)", "execSize", 50, 200, 10, ns.RefreshExecute, ExecuteOff)
+    Heading("Sound")
+    OnOff("Play a sound", "execSoundOff", Nothing, ExecuteOff)
+    Choice("Sound", "execSound", Nothing, function() return db.execOff or db.execSoundOff end)
+    Bullets({
+      "Plays once per enemy each fight, on the sound channel set on the " .. Key("General") .. " tab.",
+      Key("My own clip") .. " plays " .. Key("my_finish_him.mp3") .. " from the addon's " .. Key("Assets\\Voices")
+        .. " folder. Add the file yourself, then restart the game.",
+    })
+    Heading("Test")
+    Text("Hides this window and shows the effects for a few seconds, with the sound.")
+    local execTest = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+    execTest:SetSize(80, 22)
+    execTest:SetText("Test")
+    execTest:SetScript("OnClick", ns.TestExecute)
+    Place(execTest, 8, 4)
+
     -- Custom sub-tab: the custom bar (see CustomBar.lua). On the left the bar
     -- switch and a box to add a spell or item by ID; on the right one row per
     -- entry, in bar order, with Up, Down and Remove. Like the stance rows,
@@ -2035,6 +2077,7 @@ SlashCmdList.WU = function(msg)
       ns.RefreshDebuffs()
       ns.RefreshLook()
       ns.RefreshCooldowns()
+      ns.RefreshExecute()
       ns.RefreshCustom()
       ns.RefreshTrinkets()
       ns.RefreshCombatText()

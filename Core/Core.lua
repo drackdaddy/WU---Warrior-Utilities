@@ -6,7 +6,7 @@
   audio alerts, a cooldown bar for each stance, a custom cooldown bar and trinket
   and usable gear bars with swapping (adapted from Forever Trinket Menu),
   moving the game's combat text (adapted from SCT Mover) and, off until turned
-  on, an out of range alert, a swing timer, a ring around the cursor (adapted from Hello Cursor),
+  on, an out of range alert, an Execute alert, a swing timer, a ring around the cursor (adapted from Hello Cursor),
   threat colors and numbers on nameplates with a threat list, a target
   highlight and a Modern or Classic nameplate health bar (Threat) and
   lightsaber sounds, RP emotes and a proc counter on extra attacks (Fun). Loads on warriors and
@@ -23,7 +23,7 @@
 
   Files (TOC load order): Libs\LibEditMode (embedded on the namespace as
   ns.LibEditMode, no LibStub), Core, RageBar, TooltipIDs, RangeEstimator, RangeTape, Range, OutOfRange,
-  ShoutTimer, Debuffs, Alerts, SwingTimer, CooldownLook, CooldownBar, CustomBar,
+  ShoutTimer, Debuffs, Alerts, Execute, SwingTimer, CooldownLook, CooldownBar, CustomBar,
   Trinkets, TrinketAuto, CombatText, Cursor, Threat, TargetHighlight, NameplateBar, Fun, Minimap, Changelog, Options.
   Code and state shared between files live on the addon namespace (ns); code
   used by one file stays local to it.
@@ -76,6 +76,10 @@ local defaults = {
   sunderAlertSec = 5, demoAlertSec = 5, shoutAlertSec = 5, -- seconds left when each alert plays
   rendAlertOff = true, rendAlertSec = 5, rendBleedOff = true, -- Rend alert and its "Do You Bleed?" sound, off by default
   alertVoice = "orion", alertChannel = "Dialog", -- voice, and the channel it plays on (see Alerts.lua)
+  execOff = true, execLayouts = {}, -- Execute alert, off by default (see Execute.lua); position per Edit Mode layout name
+  execAxesOff = false, execSlashOff = false, execEdgeOff = false, -- its effects
+  execColor = { r = 1, g = 0.1, b = 0.04, a = 1 }, execStrength = 100, execSize = 100, -- strength and size in %
+  execSoundOff = false, execSound = "wu", -- "Finish Him!" clip
   swingOff = true, swingLayouts = {}, -- swing timer, off by default; position per Edit Mode layout name
   swingSnap = "none", swingWidth = 268, swingHeight = 14, swingTextSize = 10, -- size in pixels, of one bar
   swingHideTwoHand = false, swingHideDual = false, swingHideOne = false, -- hidden with these weapons
@@ -162,6 +166,7 @@ ns.LISTS.oorStyle = { { "text", "Text" }, { "bars", "Curved bars" } }
 ns.LISTS.oorSide = { { "both", "Both sides" }, { "left", "Left" }, { "right", "Right" } }
 ns.LISTS.oorFlash = { { "pulse", "Pulse" }, { "blink", "Blink" }, { "double", "Double blink" }, { "swell", "Swell" } }
 ns.LISTS.oorSpeed = ns.LISTS.glowSpeed
+ns.LISTS.execSound = { { "wu", "Finish Him!" }, { "own", "My own clip" } }
 ns.LISTS.trinketBorder = {
   { "none", "None" }, { "thin", "Thin line" }, { "panel", "Dark panel" }, { "tooltip", "Tooltip" }, { "gold", "Gold" },
 }
@@ -408,6 +413,7 @@ ev:SetScript("OnEvent", function(self, event, ...)
       ns.BuildShoutTimer()
       ns.BuildDebuffs()
       ns.BuildAlerts()
+      ns.BuildExecute()
       ns.BuildSwingTimer()
       ns.BuildCooldownLook()
       ns.BuildCooldownBar()
