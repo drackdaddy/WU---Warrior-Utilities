@@ -2,6 +2,13 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.16.0 (2026-12-28)
+
+### Added
+- Out of range alert, off until you turn it on: Range > Out of Range. It flashes while your auto attack is on but your target is too far away to hit, and works with the range display off too.
+- Two styles: OUT OF RANGE as text, or curved bars on the left, right or both sides of your character.
+- Pick the flash (Pulse, Blink, Double blink or Swell), its speed, the text and bar colors and the size, with a live preview. Move it in Edit Mode (WU Out of Range Text or WU Out of Range Bars).
+
 ## 3.15.2 (2026-12-22)
 
 ### Added

@@ -6,7 +6,7 @@
   audio alerts, a cooldown bar for each stance, a custom cooldown bar and trinket
   and usable gear bars with swapping (adapted from Forever Trinket Menu),
   moving the game's combat text (adapted from SCT Mover) and, off until turned
-  on, a swing timer, a ring around the cursor (adapted from Hello Cursor),
+  on, an out of range alert, a swing timer, a ring around the cursor (adapted from Hello Cursor),
   threat colors and numbers on nameplates with a threat list, a target
   highlight and a Modern or Classic nameplate health bar (Threat) and
   lightsaber sounds, RP emotes and a proc counter on extra attacks (Fun). Loads on warriors and
@@ -22,7 +22,7 @@
   Blizzard's Cooldown widget and curves, so it never reads their times.
 
   Files (TOC load order): Libs\LibEditMode (embedded on the namespace as
-  ns.LibEditMode, no LibStub), Core, RageBar, TooltipIDs, RangeEstimator, RangeTape, Range,
+  ns.LibEditMode, no LibStub), Core, RageBar, TooltipIDs, RangeEstimator, RangeTape, Range, OutOfRange,
   ShoutTimer, Debuffs, Alerts, SwingTimer, CooldownLook, CooldownBar, CustomBar,
   Trinkets, TrinketAuto, CombatText, Cursor, Threat, TargetHighlight, NameplateBar, Fun, Minimap, Changelog, Options.
   Code and state shared between files live on the addon namespace (ns); code
@@ -59,6 +59,11 @@ local defaults = {
   rangeColorSecondary = { r = 0.302, g = 0.659, b = 1, a = 1 },
   rangeColorDead = { r = 0.95, g = 0.33, b = 0.31, a = 1 },
   rangeColorFar = { r = 0.545, g = 0.565, b = 0.6, a = 1 },
+  oorOff = true, oorStyle = "text", oorSide = "both", -- out of range alert, off by default (see OutOfRange.lua)
+  oorFlash = "pulse", oorSpeed = "medium", oorTextSize = 48,
+  oorBarHeight = 260, oorBarGap = 110, -- pixels; oorBarGap: from the middle to each bar
+  oorTextColor = { r = 1, g = 0, b = 0, a = 1 }, oorBarColor = { r = 1, g = 0, b = 0, a = 1 },
+  oorTextLayouts = {}, oorBarLayouts = {}, -- each style's position per Edit Mode layout name
   shoutOff = false, shoutTextOff = false, shoutFlashOff = false, shoutWarnOff = false,
   shoutWarnSize = 14, -- "Battle Shout Missing" font size
   shoutColor = { r = 0.85, g = 0.32, b = 0.08, a = 0.75 }, -- Battle Shout bar
@@ -153,6 +158,10 @@ ns.LISTS.glowStyle = { { "pulse", "Pulsing border" }, { "sparks", "Marching spar
 ns.GLOW_TYPES = { { "default", "Appearance setting" } }
 for _, o in ipairs(ns.LISTS.glowStyle) do ns.GLOW_TYPES[#ns.GLOW_TYPES + 1] = o end
 ns.LISTS.glowSpeed = { { "slow", "Slow" }, { "medium", "Medium" }, { "fast", "Fast" } }
+ns.LISTS.oorStyle = { { "text", "Text" }, { "bars", "Curved bars" } }
+ns.LISTS.oorSide = { { "both", "Both sides" }, { "left", "Left" }, { "right", "Right" } }
+ns.LISTS.oorFlash = { { "pulse", "Pulse" }, { "blink", "Blink" }, { "double", "Double blink" }, { "swell", "Swell" } }
+ns.LISTS.oorSpeed = ns.LISTS.glowSpeed
 ns.LISTS.trinketBorder = {
   { "none", "None" }, { "thin", "Thin line" }, { "panel", "Dark panel" }, { "tooltip", "Tooltip" }, { "gold", "Gold" },
 }
@@ -395,6 +404,7 @@ ev:SetScript("OnEvent", function(self, event, ...)
     ns.BuildTooltipIDs()
     if ns.isWarrior then
       ns.BuildRange()
+      ns.BuildOutOfRange()
       ns.BuildShoutTimer()
       ns.BuildDebuffs()
       ns.BuildAlerts()

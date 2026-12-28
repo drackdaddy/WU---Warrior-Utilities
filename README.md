@@ -55,7 +55,7 @@ Shows how far your target is, in yards, colored by what you can do from there. A
 - Answers the game hides in combat are skipped, never read. If none are left, the display turns grey and says **no data**. On friendly players in combat the game allows no item or interact checks, so expect **no data** there.
 - It only reads range answers; it never casts or targets anything.
 
-Set it up on the **Range** tab of the options page (`/wu`), which has three sub-tabs.
+Set it up on the **Range** tab of the options page (`/wu`), which has three sub-tabs for it.
 
 **Display**
 
@@ -91,6 +91,23 @@ Set it up on the **Range** tab of the options page (`/wu`), which has three sub-
 | Colors | Melee, Ranged, Dead zone and Out of range colors. **Default** puts one back |
 
 In Edit Mode, click **WU Range Display** to move the screen display, or **WU Range Focus** to move the focus label (positions are per Edit Mode layout). Each can be turned off there too. In Edit Mode they show sample values when there's nothing to measure.
+
+### Out of range alert
+
+Flashes while your auto attack is on but your target is too far away to hit. Off until you turn it on, on the **Out of Range** sub-tab under **Range**. It works with the range display off too.
+
+| Setting | Notes |
+| --- | --- |
+| Show out of range alert | (default off) |
+| Style | Text (**OUT OF RANGE**) or Curved bars (default Text) |
+| Type | Pulse, Blink, Double blink, Swell (default Pulse) |
+| Speed | Slow, Medium, Fast (default Medium) |
+| Text size, Text color | 16 to 96 (default 48), red. **Default** puts the color back |
+| Show on | Curved bars: Both sides, Left, Right (default Both sides) |
+| Height, Distance from character | Curved bars: 100 to 600 (default 260) and 20 to 400 (default 110) |
+| Bar color | Red. **Default** puts it back |
+
+The game's own melee range answer is used; when it gives none, nothing shows. In Edit Mode, click **WU Out of Range Text** or **WU Out of Range Bars** (whichever style is picked) to move it.
 
 ## Battle Shout timer (warriors only)
 
@@ -388,7 +405,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 **Show item and spell IDs on tooltips** on the General tab (Setup on warriors; default off) adds a grey **Item ID** or **Spell ID** line to item, toy, spell, buff and debuff tooltips, handy for looking things up or setting up other addons.
 
 - **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and sound channel (warriors). On warriors this is its **Setup** sub-tab, and **Swing Timer** has the swing timer's switch (off by default), colors and effects
-- **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
+- **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs, and the out of range alert on **Out of Range** (off by default)
 - **Combat** (warriors only) — moving the game's combat text, on the **Text Mover** sub-tab, the cursor ring, on the **Cursor** sub-tab (off by default), and threat, the target highlight and the nameplate health bar style, on the **Threat** sub-tab (off by default)
 - **Trinket** (warriors only) — the trinket and usable gear bars on **General**; the mount and Argent Dawn swaps and the rotation on **Auto**
 - **Fun** (warriors only) — lightsaber sounds, RP emotes and a proc counter on extra attacks, on the **Extra Attack** sub-tab (off by default)
@@ -423,6 +440,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\RageBar.lua` | Rage bar, marks, glow, styles, borders, size, Edit Mode position and settings |
 | `Modules\TooltipIDs.lua` | Item and spell IDs on tooltips |
 | `Modules\Range\Range.lua` | Range display: range checks, zones, nameplate, focus and mouseover, Edit Mode positions and the `/wu range` commands |
+| `Modules\Range\OutOfRange.lua` | Out of range alert: flashing text or curved bars and their Edit Mode positions |
 | `Modules\Range\RangeEstimator.lua` | Range display: turns range check answers into a smooth distance (from Good Range) |
 | `Modules\Range\RangeTape.lua` | Range display: the tape's looks and the focus and mouseover label (from Good Range) |
 | `Modules\ShoutTimer.lua` | Battle Shout timer on the player frame |
@@ -440,7 +458,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\TargetHighlight.lua` | Border, glow or arrow on your target's nameplate, and its health bar color |
 | `Modules\NameplateBar.lua` | Modern or Classic nameplate health bars (Modern: outline and level inside the bar) and the nameplate size |
 | `Modules\Fun.lua` | Lightsaber sounds, RP emotes and proc counter on extra attacks |
-| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the target highlight arrows (`Target`), the Modern nameplate bar (`Nameplates`), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`, including the "Do You Bleed?" clip for Rend) |
+| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display and out of range alert art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the target highlight arrows (`Target`), the Modern nameplate bar (`Nameplates`), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`, including the "Do You Bleed?" clip for Rend) |
 | `Licenses` | Licenses for the code, sounds and font WU uses from others (see Credits) |
 
 ## Glow

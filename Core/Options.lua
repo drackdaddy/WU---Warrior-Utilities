@@ -6,7 +6,8 @@ local db = ns.db
 -- General tab (how to use the addon, the minimap icon switch, the tooltip IDs
 -- switch, slash commands, the Discord link and, on warriors, the audio alert voice; warriors get it as
 -- the Setup sub-tab, next to a Swing Timer sub-tab) and, on warriors
--- only, a Range tab (the range display, in three sub-tabs) and a CDM tab
+-- only, a Range tab (the range display, in three sub-tabs, and the out of range
+-- alert) and a CDM tab
 -- with Stances (each stance's cooldown bar), Abilities (which abilities are
 -- on each stance's bar), Battle Shout (the player frame
 -- timer), Debuffs (the debuff tracker), Custom (the custom cooldown bar) and
@@ -38,7 +39,8 @@ local db = ns.db
 --   rangeUnitOff, rangeOpacity, rangePlace, rangePlateY, rangePlateScale,
 --   rangeFocusOff, rangeMouseOff, rangeLabelScale, rangeAutoOff, rangeZone1,
 --   rangeZone2, rangeZone3, rangeColorPrimary, rangeColorSecondary,
---   rangeColorDead, rangeColorFar,
+--   rangeColorDead, rangeColorFar, oorOff, oorStyle, oorSide, oorFlash, oorSpeed,
+--   oorTextSize, oorTextColor, oorBarHeight, oorBarGap, oorBarColor,
 --   battleCdOff, defensiveCdOff, berserkerCdOff, battleAlertOff,
 --   defensiveAlertOff, berserkerAlertOff, cdHide, cdAdd, cdOrder, cdNoGlow,
 --   customOff, customList, glowStyle, glowColor, glowSpeed, glowSize,
@@ -809,15 +811,18 @@ function ns.BuildOptions()
   end)
 
   ------------------------------------------------------------------------------
-  -- Range tab (see Range.lua), in three sub-tabs: Display (what it shows, when
+  -- Range tab (see Range.lua), in four sub-tabs: Display (what it shows, when
   -- and how it looks), Nameplate & Labels (the nameplate display and the
-  -- focus and mouseover labels) and Zones (zones set by hand, colours and the
-  -- debug commands). Everything but the display switch is greyed out while the
+  -- focus and mouseover labels), Zones (zones set by hand, colours and the
+  -- debug commands) and Out of Range (the out of range alert, which has its own
+  -- switch, see OutOfRange.lua). On the first three, everything but the display switch is greyed out while the
   -- display is off, and each group's settings while that group is off.
   -- Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.range then
-    local list = { { "display", "Display" }, { "plates", "Nameplate & Labels" }, { "zones", "Zones" } }
+    local list = {
+      { "display", "Display" }, { "plates", "Nameplate & Labels" }, { "zones", "Zones" }, { "alert", "Out of Range" },
+    }
     local sub, ShowSub = Tabs(pages.range, list, 0, 0, 0, 0)
     subs.range = { list = list, show = ShowSub }
     local function Off() return db.rangeOff end
@@ -904,6 +909,56 @@ function ns.BuildOptions()
     Command("/wu range list", "Range steps and answers", 112)
     Command("/wu range stats", "The estimate's error", 112)
     Command("/wu range clear", "Clear the stats", 112)
+
+    -- Out of Range: the switch, style and flash on the left; each style's own
+    -- settings and a preview on the right. The preview flashes with the
+    -- current settings, shrunk to fit its box.
+    left, right = Columns(sub.alert)
+    local function AlertOff() return db.oorOff end
+    local function NotText() return db.oorOff or db.oorStyle ~= "text" end
+    local function NotBars() return db.oorOff or db.oorStyle ~= "bars" end
+    Begin(left)
+    Heading("Out of range alert")
+    Bullets({
+      "Flashes while your auto attack is on but your target is too far away to hit.",
+      "Works with the range display off too.",
+      "Move it in " .. Key("Edit Mode") .. " (" .. Key("WU Out of Range Text") .. " or " .. Key("WU Out of Range Bars") .. ").",
+    })
+    OnOff("Show out of range alert", "oorOff", ns.RefreshOutOfRange)
+    Choice("Style", "oorStyle", ns.RefreshOutOfRange, AlertOff)
+    Heading("Flash")
+    Choice("Type", "oorFlash", ns.RefreshOutOfRange, AlertOff)
+    Choice("Speed", "oorSpeed", ns.RefreshOutOfRange, AlertOff)
+
+    Begin(right)
+    Heading("Text")
+    Stepper("Text size", "oorTextSize", 16, 96, 4, ns.RefreshOutOfRange, NotText)
+    ColorSwatch("Text color", "oorTextColor", ns.RefreshOutOfRange, NotText)
+    Heading("Curved bars")
+    Choice("Show on", "oorSide", ns.RefreshOutOfRange, NotBars)
+    Stepper("Height", "oorBarHeight", 100, 600, 20, ns.RefreshOutOfRange, NotBars)
+    Stepper("Distance from character", "oorBarGap", 20, 400, 10, ns.RefreshOutOfRange, NotBars)
+    ColorSwatch("Bar color", "oorBarColor", ns.RefreshOutOfRange, NotBars)
+    Heading("Preview")
+    local preview = CreateFrame("Frame", nil, page)
+    local BOX_W, BOX_H = 300, 180
+    preview:SetSize(BOX_W, BOX_H)
+    local samples = { text = ns.NewOutOfRange(preview, "text"), bars = ns.NewOutOfRange(preview, "bars") }
+    function preview:Draw()
+      for style, sample in pairs(samples) do
+        ns.StyleOutOfRange(sample)
+        sample:SetPoint("CENTER")
+        -- 1.2: room for Swell to grow
+        sample:SetScale(math.min(1, BOX_W / (sample:GetWidth() * 1.2), BOX_H / (sample:GetHeight() * 1.2)))
+        sample:SetShown(style == db.oorStyle)
+      end
+    end
+    function preview:SetEnabled(on) self:SetAlpha(on and 1 or 0.4) end
+    preview.disabled = AlertOff
+    preview.label = preview:CreateFontString()
+    preview:SetScript("OnShow", RefreshControls)
+    Place(preview, 8, 0)
+    controls[#controls + 1] = preview
 
     ShowSub("display")
   end
@@ -1929,6 +1984,7 @@ SlashCmdList.WU = function(msg)
     ns.RefreshMinimap()
     if ns.isWarrior then
       ns.RefreshRange()
+      ns.RefreshOutOfRange()
       ns.RefreshShout()
       ns.RefreshDebuffs()
       ns.RefreshLook()
