@@ -19,7 +19,8 @@ local db = ns.db
 -- a proc counter on extra attacks, on its Extra Attack sub-tab). The page is
 -- its own window, opened and
 -- closed with /wu or the minimap icon, so it opens in combat too (Blizzard's
--- Settings panel won't). Drag it to move it; Escape or the X closes it. A
+-- Settings panel won't). Drag it to move it, or its bottom right corner to
+-- scale it; Escape or the X closes it. A
 -- sidebar on the left picks the tab, with each tab's sub-tabs listed under it.
 -- The window's colors are one of four themes, picked on the General tab
 -- (Options window > Colors): Standard (the game's own menu look, default),
@@ -29,7 +30,7 @@ local db = ns.db
 -- settings are in Edit Mode (see RageBar.lua), so the page only explains them.
 -- The header shows the addon version from the TOC's ## Version line, and a
 -- Change Log button at the top right (see Changelog.lua).
--- SavedVariables: minimapOff, optTheme, tooltipIds, shoutOff, shoutTextOff, shoutFlashOff, shoutWarnOff,
+-- SavedVariables: minimapOff, optTheme, optScale, tooltipIds, shoutOff, shoutTextOff, shoutFlashOff, shoutWarnOff,
 --   shoutWarnSize, shoutColor, debuffOff, sunderOff, demoOff, rendOff, debuffFont,
 --   debuffTextColor, debuffTextPos, sunderAlertOff,
 --   demoAlertOff, shoutAlertOff, sunderAlertSec, demoAlertSec, shoutAlertSec,
@@ -59,6 +60,7 @@ local db = ns.db
 --   funCounts, fun<source>SoundOff, fun<source>EmoteOff
 --------------------------------------------------------------------------------
 local WIDTH, HEIGHT, NAV_W, HEAD_H = 840, 640, 150, 40
+local MIN_SCALE, MAX_SCALE = 0.6, 2 -- how far the window can be scaled
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 -- Window colors per theme (db.optTheme, see ns.LISTS.optTheme in Core.lua),
 -- as RRGGBB: window, header and sidebar backgrounds, the border and rule
@@ -106,6 +108,46 @@ local function Repaint()
   for _, fn in ipairs(paints) do fn(t) end
 end
 
+-- Scales the window to db.optScale, but never larger than the screen, so the
+-- corner that scales it stays in reach.
+local function ApplyScale()
+  opt:SetScale(math.min(db.optScale, UIParent:GetWidth() / WIDTH, UIParent:GetHeight() / HEIGHT))
+end
+
+-- Adds the grip in the window's bottom right corner: dragging it scales the
+-- window, contents and all, with the top left corner staying put.
+local function AddScaleGrip()
+  local grip = CreateFrame("Button", nil, opt)
+  grip:SetSize(16, 16)
+  grip:SetPoint("BOTTOMRIGHT", -3, 3)
+  grip:SetFrameLevel(opt:GetFrameLevel() + 20) -- above the pages
+  grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+  grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+  grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+  local left, top, grabX, grabY -- in screen pixels: the window's corner, and the cursor's offset from the opposite one
+  local function Drag()
+    local x, y = GetCursorPosition()
+    local ui = UIParent:GetEffectiveScale()
+    local scale = math.max((x + grabX - left) / WIDTH, (top - y + grabY) / HEIGHT) / ui
+    db.optScale = math.min(MAX_SCALE, math.max(MIN_SCALE, scale))
+    ApplyScale()
+    -- Anchor offsets are in the window's own scale, so place it again.
+    local s = opt:GetEffectiveScale()
+    opt:ClearAllPoints()
+    opt:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left / s, top / s)
+  end
+  local function Stop() grip:SetScript("OnUpdate", nil) end
+  grip:SetScript("OnMouseDown", function(_, button)
+    if button ~= "LeftButton" then return end
+    local s, x, y = opt:GetEffectiveScale(), GetCursorPosition()
+    left, top = opt:GetLeft() * s, opt:GetTop() * s
+    grabX, grabY = opt:GetRight() * s - x, y - opt:GetBottom() * s
+    grip:SetScript("OnUpdate", Drag)
+  end)
+  grip:SetScript("OnMouseUp", Stop)
+  grip:SetScript("OnHide", Stop) -- closed with Escape while dragging
+end
+
 -- Shows the options window, or hides it when shown is false (only built on
 -- warriors and druids). Used by the combat text Move mode.
 function ns.ShowOptions(shown)
@@ -143,7 +185,11 @@ function ns.BuildOptions()
   opt:SetScript("OnDragStart", opt.StartMoving)
   opt:SetScript("OnDragStop", opt.StopMovingOrSizing)
   opt:Hide()
-  opt:SetScript("OnShow", Repaint)
+  opt:SetScript("OnShow", function() -- after /wu reset or a new screen size
+    Repaint()
+    ApplyScale()
+  end)
+  AddScaleGrip()
   tinsert(UISpecialFrames, "WUOptionsFrame")
   local close = CreateFrame("Button", nil, opt, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -2, -4)

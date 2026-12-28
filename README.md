@@ -396,7 +396,7 @@ On the right, **Sources**: a row for each of Weaponmaster Talent, Hand of Justic
 
 ## Options
 
-`/wu` or the minimap icon opens the options in their own window, in or out of combat; type `/wu` or click the icon again, press **Esc** or click the **X** to close it. Drag the window to move it. The sidebar on the left picks a tab, with its sub-tabs listed under it. **Colors** under **Options window** on the General tab sets the window's theme: Standard (default; the game's own menu look: dialog frame, gold headings, white text), Arms, Fury or Protection.
+`/wu` or the minimap icon opens the options in their own window, in or out of combat; type `/wu` or click the icon again, press **Esc** or click the **X** to close it. Drag the window to move it, or its bottom right corner to scale it (60% to 200%, and never larger than the screen); the size is saved. The sidebar on the left picks a tab, with its sub-tabs listed under it. **Colors** under **Options window** on the General tab sets the window's theme: Standard (default; the game's own menu look: dialog frame, gold headings, white text), Arms, Fury or Protection.
 
 **Change Log** at the top right shows what changed in each version (new, changed, removed, fixed); pick a version from the **Version** dropdown or show all. The same list is in `CHANGELOG.md`.
 
