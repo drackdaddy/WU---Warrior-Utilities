@@ -35,7 +35,7 @@ local db = ns.db
 --   debuffTextColor, debuffTextPos, sunderAlertOff,
 --   demoAlertOff, shoutAlertOff, sunderAlertSec, demoAlertSec, shoutAlertSec,
 --   execOff, execAxesOff, execSlashOff, execEdgeOff, execColor, execStrength, execSize,
---   execSoundOff, execSound, rendAlertOff, rendAlertSec, rendBleedOff, alertVoice, alertChannel, rangeOff,
+--   execSoundOff, rendAlertOff, rendAlertSec, rendBleedOff, alertVoice, alertChannel, rangeOff,
 --   rangeOocOff, rangeFriendlyOff,
 --   rangeLook, rangeTextFont, rangeSize, rangeWidth, rangeHeight, rangeScale,
 --   rangeUnitOff, rangeOpacity, rangePlace, rangePlateY, rangePlateScale,
@@ -1262,12 +1262,11 @@ function ns.BuildOptions()
     Stepper("Strength (%)", "execStrength", 20, 100, 10, ns.RefreshExecute, ExecuteOff)
     Stepper("Size of axes and slashes (%)", "execSize", 50, 200, 10, ns.RefreshExecute, ExecuteOff)
     Heading("Sound")
-    OnOff("Play a sound", "execSoundOff", Nothing, ExecuteOff)
-    Choice("Sound", "execSound", Nothing, function() return db.execOff or db.execSoundOff end)
+    OnOff("Play \"Finish Him!\"", "execSoundOff", Nothing, ExecuteOff)
     Bullets({
       "Plays once per enemy each fight, on the sound channel set on the " .. Key("General") .. " tab.",
-      Key("My own clip") .. " plays " .. Key("my_finish_him.mp3") .. " from the addon's " .. Key("Assets\\Voices")
-        .. " folder. Add the file yourself, then restart the game.",
+      "To use a clip of your own, add it as " .. Key("my_finish_him.mp3") .. " to the addon's " .. Key("Assets\\Voices")
+        .. " folder and restart the game.",
     })
     Heading("Test")
     Text("Hides this window and shows the effects for a few seconds, with the sound.")

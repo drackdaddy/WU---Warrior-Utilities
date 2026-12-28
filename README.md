@@ -189,11 +189,10 @@ Effects on the screen while your target is in Execute range (20% health or less)
 | Color | Red. **Default** puts it back |
 | Strength (%) | 20 to 100 (default 100) |
 | Size of axes and slashes (%) | 50 to 200 (default 100) |
-| Play a sound | (default on) |
-| Sound | Finish Him! (WU's clip, `Assets\Voices\finish_him.ogg`) or My own clip |
+| Play "Finish Him!" | (default on) |
 | Test | Hides the window and shows the effects with the sound for a few seconds |
 
-**My own clip** plays `Assets\Voices\my_finish_him.mp3` in the addon folder. WU doesn't come with that file: add your own and restart the game. Without it WU's clip plays. Keep a copy, as installing a new version by replacing the folder removes it.
+To use a clip of your own, add it as `Assets\Voices\my_finish_him.mp3` in the addon folder and restart the game. WU doesn't come with that file; without it WU's clip (`finish_him.ogg`) plays. Keep a copy, as installing a new version by replacing the folder removes it.
 
 ## Swing timer (warriors only)
 

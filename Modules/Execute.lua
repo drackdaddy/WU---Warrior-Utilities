@@ -17,14 +17,14 @@ local db, LEM = ns.db, ns.LibEditMode
 --            need a real answer: the health when the game doesn't hide it,
 --            otherwise whether Execute can be used (which also takes the right
 --            stance and enough rage). Once per enemy each fight.
--- The sound is WU's clip or the player's own file, OWN_CLIP below, which WU
--- doesn't come with; without that file WU's clip plays.
+-- The sound is the player's own file (OWN_CLIP below, which WU doesn't come
+-- with) if they added one, otherwise WU's clip.
 -- Set up on the Execute tab under CDM on the options page, where Test plays it
 -- all. The axes and slashes move in Edit Mode as "WU Execute". It only draws
 -- and plays a sound; nothing is cast.
 -- Events: PLAYER_TARGET_CHANGED, SPELLS_CHANGED, PLAYER_REGEN_ENABLED
 -- SavedVariables: execOff, execAxesOff, execSlashOff, execEdgeOff, execColor,
---   execStrength, execSize, execSoundOff, execSound, execLayouts (and alertChannel)
+--   execStrength, execSize, execSoundOff, execLayouts (and alertChannel)
 --------------------------------------------------------------------------------
 local EXECUTE = 5308 -- rank 1
 local THRESHOLD = 0.2 -- share of the target's health
@@ -49,10 +49,10 @@ local testEnds -- when the running test ends, nil without one
 local called -- true once the clip played for the current target
 local calledFor = {} -- [GUID] = true: enemies it played for this fight
 
--- Plays the chosen clip. Also used by the options page's Test button.
+-- Plays the player's own clip, or WU's without one (PlaySoundFile returns
+-- nothing for a missing file). Also used by the options page's Test button.
 local function PlayClip()
-  if db.execSound == "own" and PlaySoundFile(OWN_CLIP, db.alertChannel) then return end
-  PlaySoundFile(CLIP, db.alertChannel)
+  if not PlaySoundFile(OWN_CLIP, db.alertChannel) then PlaySoundFile(CLIP, db.alertChannel) end
 end
 
 --------------------------------------------------------------------------------
