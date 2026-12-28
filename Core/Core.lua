@@ -79,7 +79,6 @@ local defaults = {
   execOff = true, execLayouts = {}, -- Execute alert, off by default (see Execute.lua); position per Edit Mode layout name
   execAxesOff = false, execSlashOff = false, execEdgeOff = false, -- its effects
   execColor = { r = 1, g = 0.1, b = 0.04, a = 1 }, execStrength = 100, execSize = 100, -- strength and size in %
-  execSoundOff = false, -- "Finish Him!" clip
   swingOff = true, swingLayouts = {}, -- swing timer, off by default; position per Edit Mode layout name
   swingSnap = "none", swingWidth = 268, swingHeight = 14, swingTextSize = 10, -- size in pixels, of one bar
   swingHideTwoHand = false, swingHideDual = false, swingHideOne = false, -- hidden with these weapons

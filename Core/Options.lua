@@ -35,7 +35,7 @@ local db = ns.db
 --   debuffTextColor, debuffTextPos, sunderAlertOff,
 --   demoAlertOff, shoutAlertOff, sunderAlertSec, demoAlertSec, shoutAlertSec,
 --   execOff, execAxesOff, execSlashOff, execEdgeOff, execColor, execStrength, execSize,
---   execSoundOff, rendAlertOff, rendAlertSec, rendBleedOff, alertVoice, alertChannel, rangeOff,
+--   rendAlertOff, rendAlertSec, rendBleedOff, alertVoice, alertChannel, rangeOff,
 --   rangeOocOff, rangeFriendlyOff,
 --   rangeLook, rangeTextFont, rangeSize, rangeWidth, rangeHeight, rangeScale,
 --   rangeUnitOff, rangeOpacity, rangePlace, rangePlateY, rangePlateScale,
@@ -1238,7 +1238,7 @@ function ns.BuildOptions()
     Place(rendTest, 8, 4)
 
     -- Execute sub-tab: the Execute alert (see Execute.lua), its switch and
-    -- effects on the left, their look, the sound and Test on the right. Test
+    -- effects on the left, their look and Test on the right. Test
     -- hides this window for a few seconds to show the effects on the screen.
     left, right = Columns(sub.execute)
     local function ExecuteOff() return db.execOff end
@@ -1246,7 +1246,7 @@ function ns.BuildOptions()
     Heading("Execute alert")
     Bullets({
       "Shows while your target is in " .. Key("Execute") .. " range: 20% health or less.",
-      "The axes swing in, and the sound plays, when Execute is ready.",
+      "The axes swing in when Execute is ready, once per enemy each fight.",
       "In combat the game hides the target's health, so that also takes the right stance and enough rage.",
       "Move it in " .. Key("Edit Mode") .. " (" .. Key("WU Execute") .. ").",
     })
@@ -1261,15 +1261,8 @@ function ns.BuildOptions()
     ColorSwatch("Color", "execColor", ns.RefreshExecute, ExecuteOff, true)
     Stepper("Strength (%)", "execStrength", 20, 100, 10, ns.RefreshExecute, ExecuteOff)
     Stepper("Size of axes and slashes (%)", "execSize", 50, 200, 10, ns.RefreshExecute, ExecuteOff)
-    Heading("Sound")
-    OnOff("Play \"Finish Him!\"", "execSoundOff", Nothing, ExecuteOff)
-    Bullets({
-      "Plays once per enemy each fight, on the sound channel set on the " .. Key("General") .. " tab.",
-      "To use a clip of your own, add it as " .. Key("my_finish_him.mp3") .. " to the addon's " .. Key("Assets\\Voices")
-        .. " folder and restart the game.",
-    })
     Heading("Test")
-    Text("Hides this window and shows the effects for a few seconds, with the sound.")
+    Text("Hides this window and shows the effects for a few seconds.")
     local execTest = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
     execTest:SetSize(80, 22)
     execTest:SetText("Test")

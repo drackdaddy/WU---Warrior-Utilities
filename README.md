@@ -175,10 +175,10 @@ In combat, WU says the name out loud when **Sunder Armor** or **Demoralizing Sho
 
 ## Execute alert (warriors only)
 
-Effects on the screen while your target is in Execute range (20% health or less), and a "Finish Him!" sound. **Off until you turn it on**: tick **Show Execute alert** on the **Execute** sub-tab under **CDM** on the options page (`/wu`).
+Effects on the screen while your target is in Execute range (20% health or less). **Off until you turn it on**: tick **Show Execute alert** on the **Execute** sub-tab under **CDM** on the options page (`/wu`).
 
 - The game hides the target's health from addons in combat. WU never reads it: the game itself turns it into the effects' opacity, so they show at 20% in any stance and at any rage.
-- The sound, and the axes swinging in, wait until the game says Execute can be used, so in combat they also take the right stance and enough rage. They play once per enemy each fight.
+- The axes swing in when the game says Execute can be used, so in combat that also takes the right stance and enough rage. It happens once per enemy each fight.
 - You need to have learned Execute.
 - In Edit Mode, click **WU Execute** to move the axes and slashes (per Edit Mode layout).
 
@@ -189,10 +189,7 @@ Effects on the screen while your target is in Execute range (20% health or less)
 | Color | Red. **Default** puts it back |
 | Strength (%) | 20 to 100 (default 100) |
 | Size of axes and slashes (%) | 50 to 200 (default 100) |
-| Play "Finish Him!" | (default on) |
-| Test | Hides the window and shows the effects with the sound for a few seconds |
-
-To use a clip of your own, add it as `Assets\Voices\my_finish_him.mp3` in the addon folder and restart the game. WU doesn't come with that file; without it WU's clip (`finish_him.ogg`) plays. Keep a copy, as installing a new version by replacing the folder removes it.
+| Test | Hides the window and shows the effects for a few seconds |
 
 ## Swing timer (warriors only)
 
@@ -467,7 +464,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\ShoutTimer.lua` | Battle Shout timer on the player frame |
 | `Modules\Debuffs.lua` | Sunder Armor, Demoralizing Shout and Rend tracker on the target and its Edit Mode settings |
 | `Modules\Alerts.lua` | Audio alerts for Sunder Armor, Demoralizing Shout, Rend and Battle Shout |
-| `Modules\Execute.lua` | Execute alert: effects, sound and Edit Mode position |
+| `Modules\Execute.lua` | Execute alert: effects and Edit Mode position |
 | `Modules\SwingTimer.lua` | Swing timer for both hands, its Slam mark, snapping to the rage bar and its Edit Mode settings |
 | `Modules\Cooldowns\CooldownLook.lua` | Cooldown icons shared by the cooldown bars: ready glow styles, on-cooldown look |
 | `Modules\Cooldowns\CooldownBar.lua` | Cooldown bar for each stance and its Edit Mode settings |
@@ -498,7 +495,6 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 - The cursor ring and its art in `Assets\Cursor` are adapted from Hello Cursor by Daniel Peters, MIT license; see `Licenses/HelloCursor.txt`.
 - The threat display takes its ideas from Threat Plates (Suicidal Katt, Blacksalsify), Threat Box (jonlipin) and ThreatClassic2 (dfherr); no code is taken from them.
 - The Execute alert takes its idea from Execute Range by Akira GTX; no code or art is taken from it.
-- The "Finish Him!" clip was made for WU with the Kokoro text-to-speech model (Apache 2.0).
 - The lightsaber sounds in `Assets\Fun` come from LightsaberCrit by 4rgs (CurseForge project 1365221), MIT license; see `Licenses/LightsaberCrit.txt`.
 - The Changa Bold font in `Assets\Fonts` is by The Changa Project Authors, SIL Open Font License 1.1; see `Licenses/OFL-Changa.txt`.
 

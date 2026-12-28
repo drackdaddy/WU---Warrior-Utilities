@@ -4,27 +4,23 @@ local db, LEM = ns.db, ns.LibEditMode
 --------------------------------------------------------------------------------
 -- Execute alert (warriors only, off until turned on)
 -- Effects on the screen while your target is in Execute range (20% health or
--- less), and a "Finish Him!" clip when it gets there. Three effects, each with
--- its own switch: crossed axes over spinning rays, blade slashes on both sides
--- of them, and blood around the edges of the screen. They beat like a heart,
+-- less). Three effects, each with its own switch: crossed axes over spinning
+-- rays, blade slashes on both sides of them, and blood around the edges of the screen. They beat like a heart,
 -- and the axes swing in with a shockwave when Execute is ready. The idea comes
--- from the Execute Range addon by Akira GTX; the code, art and clip are WU's own.
+-- from the Execute Range addon by Akira GTX; the code and art are WU's own.
 --   showing  the target's health is secret in combat, so Lua never reads it.
 --            The game turns it into an opacity through a curve (1 up to 20%,
 --            0 above) and that goes straight to SetAlpha, so the effects show
 --            at 20% in any stance and at any rage.
---   sound    a sound can't be hidden by an opacity, so the clip and the swing
---            need a real answer: the health when the game doesn't hide it,
---            otherwise whether Execute can be used (which also takes the right
+--   swing    starting the axes' swing takes a real answer, not an opacity:
+--            the health when the game doesn't hide it, otherwise whether Execute can be used (which also takes the right
 --            stance and enough rage). Once per enemy each fight.
--- The sound is the player's own file (OWN_CLIP below, which WU doesn't come
--- with) if they added one, otherwise WU's clip.
--- Set up on the Execute tab under CDM on the options page, where Test plays it
--- all. The axes and slashes move in Edit Mode as "WU Execute". It only draws
--- and plays a sound; nothing is cast.
+-- Set up on the Execute tab under CDM on the options page, where Test shows it
+-- all. The axes and slashes move in Edit Mode as "WU Execute". It only draws;
+-- nothing is cast.
 -- Events: PLAYER_TARGET_CHANGED, SPELLS_CHANGED, PLAYER_REGEN_ENABLED
 -- SavedVariables: execOff, execAxesOff, execSlashOff, execEdgeOff, execColor,
---   execStrength, execSize, execSoundOff, execLayouts (and alertChannel)
+--   execStrength, execSize, execLayouts
 --------------------------------------------------------------------------------
 local EXECUTE = 5308 -- rank 1
 local THRESHOLD = 0.2 -- share of the target's health
@@ -36,8 +32,6 @@ local SIZE = 170 -- the axes' width and height at 100%
 local ANGLE = math.rad(38) -- how far each axe leans
 local SLASH_X = 0.78 * SIZE -- from the middle to each slash
 local ART = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Execute\\"
-local VOICES = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Voices\\"
-local CLIP, OWN_CLIP = VOICES .. "finish_him.ogg", VOICES .. "my_finish_him.mp3"
 local DEFAULT_POS = { point = "CENTER", x = 0, y = 215 }
 
 local holder, art, edges, watcher, curve, PlacePosition
@@ -46,14 +40,8 @@ local rays, ring
 local execute -- spell ID of the player's rank, nil if not learned
 local burst = 0 -- when the axes last swung in
 local testEnds -- when the running test ends, nil without one
-local called -- true once the clip played for the current target
-local calledFor = {} -- [GUID] = true: enemies it played for this fight
-
--- Plays the player's own clip, or WU's without one (PlaySoundFile returns
--- nothing for a missing file). Also used by the options page's Test button.
-local function PlayClip()
-  if not PlaySoundFile(OWN_CLIP, db.alertChannel) then PlaySoundFile(CLIP, db.alertChannel) end
-end
+local called -- true once the axes swung in for the current target
+local calledFor = {} -- [GUID] = true: enemies they swung in for this fight
 
 --------------------------------------------------------------------------------
 -- Drawing
@@ -92,7 +80,7 @@ local function Watching()
     and UnitCanAttack("player", "target")
 end
 
--- Swings the axes in and plays the clip, the first time for this enemy.
+-- Swings the axes in, the first time for this enemy.
 local function Call()
   if called then return end
   called = true
@@ -102,7 +90,6 @@ local function Call()
     calledFor[guid] = true
   end
   burst = GetTime()
-  if not db.execSoundOff then PlayClip() end
 end
 
 -- Sets the effects' opacity from the target's health and calls it when
@@ -141,13 +128,12 @@ local function Update()
   end
 end
 
--- Shows every switched-on effect for a few seconds, with the sound, in place
--- of the options window (which would cover it). Used by its Test button.
+-- Shows every switched-on effect for a few seconds in place of the
+-- options window (which would cover it). Used by its Test button.
 function ns.TestExecute()
   burst = GetTime()
   testEnds = burst + TEST
   ns.ShowOptions(false)
-  if not db.execSoundOff then PlayClip() end
   Update()
 end
 
