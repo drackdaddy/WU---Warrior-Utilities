@@ -42,7 +42,7 @@ local db = ns.db
 --   rangeFocusOff, rangeMouseOff, rangeLabelScale, rangeAutoOff, rangeZone1,
 --   rangeZone2, rangeZone3, rangeColorPrimary, rangeColorSecondary,
 --   rangeColorDead, rangeColorFar, oorOff, oorStyle, oorSide, oorFlash, oorSpeed,
---   oorTextSize, oorTextColor, oorBarHeight, oorBarGap, oorBarColor,
+--   oorTextSize, oorTextColor, oorBarSize, oorBarColor,
 --   battleCdOff, defensiveCdOff, berserkerCdOff, battleAlertOff,
 --   defensiveAlertOff, berserkerAlertOff, cdHide, cdAdd, cdOrder, cdNoGlow,
 --   customOff, customList, glowStyle, glowColor, glowSpeed, glowSize,
@@ -983,8 +983,7 @@ function ns.BuildOptions()
     ColorSwatch("Text color", "oorTextColor", ns.RefreshOutOfRange, NotText)
     Heading("Curved bars")
     Choice("Show on", "oorSide", ns.RefreshOutOfRange, NotBars)
-    Stepper("Height", "oorBarHeight", 100, 600, 20, ns.RefreshOutOfRange, NotBars)
-    Stepper("Distance from character", "oorBarGap", 20, 400, 10, ns.RefreshOutOfRange, NotBars)
+    Stepper("Size (%)", "oorBarSize", 50, 200, 10, ns.RefreshOutOfRange, NotBars)
     ColorSwatch("Bar color", "oorBarColor", ns.RefreshOutOfRange, NotBars)
     Heading("Preview")
     local preview = CreateFrame("Frame", nil, page)

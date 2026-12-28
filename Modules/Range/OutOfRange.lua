@@ -17,7 +17,7 @@ local db, LEM = ns.db, ns.LibEditMode
 -- around the middle of it, where the camera keeps the character.
 -- Events: PLAYER_TARGET_CHANGED
 -- SavedVariables: oorOff, oorStyle, oorSide, oorFlash, oorSpeed, oorTextSize,
---   oorTextColor, oorBarHeight, oorBarGap, oorBarColor, oorTextLayouts,
+--   oorTextColor, oorBarSize, oorBarColor, oorTextLayouts,
 --   oorBarLayouts
 --------------------------------------------------------------------------------
 local ATTACK = 6603 -- Auto Attack
@@ -27,7 +27,11 @@ local FONT = "Fonts\\FRIZQT__.TTF"
 -- white-hot line down its middle.
 local ART = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\Range\\curved-bar.tga"
 local ART_CORE = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\Range\\curved-bar-core.tga"
-local ART_RATIO = 0.5 -- the art's width over its height
+-- Pixels at 100% size, matching the Execute alert's slashes (see Execute.lua),
+-- so both are the same size at the same percentage: the box around the bars,
+-- a bar's height (its art is half as wide) and how far its middle is from the
+-- box's.
+local BOX_W, BOX_H, BAR_H, BAR_X = 374, 204, 216, 133
 local TEXT_POS = { point = "CENTER", x = 0, y = -70 }
 local BAR_POS = { point = "CENTER", x = 0, y = 0 }
 
@@ -55,15 +59,14 @@ local function Animate(frame)
   frame.art:SetScale(scale or 1)
 end
 
--- New curved bar on the given side ("LEFT", or "RIGHT", which is mirrored) of art.
-local function NewBar(art, side)
+-- New curved bar on art, mirrored for the right side. Placed by ns.StyleOutOfRange.
+local function NewBar(art, mirrored)
   local bar = art:CreateTexture(nil, "ARTWORK", nil, 1)
   bar:SetTexture(ART)
-  bar:SetPoint(side)
   bar.core = art:CreateTexture(nil, "ARTWORK", nil, 2)
   bar.core:SetTexture(ART_CORE)
   bar.core:SetAllPoints(bar)
-  if side == "RIGHT" then
+  if mirrored then
     bar:SetTexCoord(1, 0, 0, 1)
     bar.core:SetTexCoord(1, 0, 0, 1)
   end
@@ -82,7 +85,7 @@ function ns.NewOutOfRange(parent, style)
     frame.text = frame.art:CreateFontString(nil, "OVERLAY")
     frame.text:SetPoint("CENTER")
   else
-    frame.left, frame.right = NewBar(frame.art, "LEFT"), NewBar(frame.art, "RIGHT")
+    frame.left, frame.right = NewBar(frame.art), NewBar(frame.art, true)
   end
   frame:SetScript("OnShow", function(self) self.start = GetTime() end)
   frame:SetScript("OnUpdate", Animate)
@@ -99,12 +102,12 @@ function ns.StyleOutOfRange(frame)
     frame.text:SetTextColor(c.r, c.g, c.b, c.a)
     w, h = frame.text:GetStringWidth(), frame.text:GetStringHeight()
   else
-    local c, side = db.oorBarColor, db.oorSide
-    h = db.oorBarHeight
-    w = 2 * (db.oorBarGap + h * ART_RATIO)
+    local c, side, size = db.oorBarColor, db.oorSide, db.oorBarSize / 100
+    w, h = BOX_W * size, BOX_H * size
     for _, bar in ipairs({ frame.left, frame.right }) do
       local shown = side == "both" or bar == frame[side]
-      bar:SetSize(h * ART_RATIO, h)
+      bar:SetSize(BAR_H / 2 * size, BAR_H * size)
+      bar:SetPoint("CENTER", (bar == frame.left and -1 or 1) * BAR_X * size, 0)
       bar:SetVertexColor(c.r, c.g, c.b, c.a)
       bar:SetShown(shown)
       bar.core:SetVertexColor(1, 1, 1, c.a)
