@@ -61,7 +61,7 @@ local defaults = {
   rangeColorFar = { r = 0.545, g = 0.565, b = 0.6, a = 1 },
   oorOff = true, oorStyle = "text", oorSide = "both", -- out of range alert, off by default (see OutOfRange.lua)
   oorFlash = "pulse", oorSpeed = "medium", oorTextSize = 48,
-  oorBarHeight = 260, oorBarGap = 110, -- pixels; oorBarGap: from the middle to each bar
+  oorBarHeight = 320, oorBarGap = 110, -- pixels; oorBarGap: from the middle to each bar
   oorTextColor = { r = 1, g = 0, b = 0, a = 1 }, oorBarColor = { r = 1, g = 0, b = 0, a = 1 },
   oorTextLayouts = {}, oorBarLayouts = {}, -- each style's position per Edit Mode layout name
   shoutOff = false, shoutTextOff = false, shoutFlashOff = false, shoutWarnOff = false,

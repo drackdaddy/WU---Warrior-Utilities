@@ -23,8 +23,11 @@ local db, LEM = ns.db, ns.LibEditMode
 local ATTACK = 6603 -- Auto Attack
 local TICK = 0.1 -- s between range checks
 local FONT = "Fonts\\FRIZQT__.TTF"
+-- The bar, tinted in the picked color (its outline stays black), and the
+-- white-hot line down its middle.
 local ART = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\Range\\curved-bar.tga"
-local ART_RATIO = 0.25 -- the art's width over its height
+local ART_CORE = "Interface\\AddOns\\WU - Warrior Utilities\\Assets\\Range\\curved-bar-core.tga"
+local ART_RATIO = 0.5 -- the art's width over its height
 local TEXT_POS = { point = "CENTER", x = 0, y = -70 }
 local BAR_POS = { point = "CENTER", x = 0, y = 0 }
 
@@ -34,7 +37,7 @@ local CYCLE = { slow = 1.6, medium = 1.1, fast = 0.7 }
 -- Flash types: from how far through the cycle it is (0 to 1), the opacity and,
 -- for Swell, the scale.
 local FLASH = {
-  pulse = function(p) return 0.55 + 0.45 * math.cos(2 * math.pi * p) end,
+  pulse = function(p) return 0.65 + 0.35 * math.cos(2 * math.pi * p) end,
   blink = function(p) return p < 0.6 and 1 or 0 end,
   double = function(p) return (p < 0.2 or p >= 0.35 and p < 0.55) and 1 or 0 end,
   swell = function(p) return 1 - 0.8 * p, 1 + 0.2 * p end,
@@ -52,6 +55,21 @@ local function Animate(frame)
   frame.art:SetScale(scale or 1)
 end
 
+-- New curved bar on the given side ("LEFT", or "RIGHT", which is mirrored) of art.
+local function NewBar(art, side)
+  local bar = art:CreateTexture(nil, "ARTWORK", nil, 1)
+  bar:SetTexture(ART)
+  bar:SetPoint(side)
+  bar.core = art:CreateTexture(nil, "ARTWORK", nil, 2)
+  bar.core:SetTexture(ART_CORE)
+  bar.core:SetAllPoints(bar)
+  if side == "RIGHT" then
+    bar:SetTexCoord(1, 0, 0, 1)
+    bar.core:SetTexCoord(1, 0, 0, 1)
+  end
+  return bar
+end
+
 -- New alert in style ("text" or "bars") on parent, flashing while shown. Also
 -- used for the preview on the options page.
 function ns.NewOutOfRange(parent, style)
@@ -64,13 +82,7 @@ function ns.NewOutOfRange(parent, style)
     frame.text = frame.art:CreateFontString(nil, "OVERLAY")
     frame.text:SetPoint("CENTER")
   else
-    frame.left = frame.art:CreateTexture(nil, "ARTWORK")
-    frame.left:SetTexture(ART)
-    frame.left:SetPoint("LEFT")
-    frame.right = frame.art:CreateTexture(nil, "ARTWORK")
-    frame.right:SetTexture(ART)
-    frame.right:SetTexCoord(1, 0, 0, 1) -- mirrored
-    frame.right:SetPoint("RIGHT")
+    frame.left, frame.right = NewBar(frame.art, "LEFT"), NewBar(frame.art, "RIGHT")
   end
   frame:SetScript("OnShow", function(self) self.start = GetTime() end)
   frame:SetScript("OnUpdate", Animate)
@@ -91,11 +103,13 @@ function ns.StyleOutOfRange(frame)
     h = db.oorBarHeight
     w = 2 * (db.oorBarGap + h * ART_RATIO)
     for _, bar in ipairs({ frame.left, frame.right }) do
+      local shown = side == "both" or bar == frame[side]
       bar:SetSize(h * ART_RATIO, h)
       bar:SetVertexColor(c.r, c.g, c.b, c.a)
+      bar:SetShown(shown)
+      bar.core:SetVertexColor(1, 1, 1, c.a)
+      bar.core:SetShown(shown)
     end
-    frame.left:SetShown(side ~= "right")
-    frame.right:SetShown(side ~= "left")
   end
   frame:SetSize(w, h)
   frame.art:SetSize(w, h)

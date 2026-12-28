@@ -104,7 +104,7 @@ Flashes while your auto attack is on but your target is too far away to hit. Off
 | Speed | Slow, Medium, Fast (default Medium) |
 | Text size, Text color | 16 to 96 (default 48), red. **Default** puts the color back |
 | Show on | Curved bars: Both sides, Left, Right (default Both sides) |
-| Height, Distance from character | Curved bars: 100 to 600 (default 260) and 20 to 400 (default 110) |
+| Height, Distance from character | Curved bars: 100 to 600 (default 320) and 20 to 400 (default 110) |
 | Bar color | Red. **Default** puts it back |
 
 The game's own melee range answer is used; when it gives none, nothing shows. In Edit Mode, click **WU Out of Range Text** or **WU Out of Range Bars** (whichever style is picked) to move it.
