@@ -34,7 +34,8 @@ local db = ns.db
 --   shoutWarnSize, shoutColor, debuffOff, sunderOff, demoOff, rendOff, debuffFont,
 --   debuffTextColor, debuffTextPos, sunderAlertOff,
 --   demoAlertOff, shoutAlertOff, sunderAlertSec, demoAlertSec, shoutAlertSec,
---   execOff, execAxesOff, execSlashOff, execEdgeOff, execColor, execStrength, execSize,
+--   execOff, execAxesOff, execSlashOff, execEdgeOff, execAxesAlpha,
+--   execSlashAlpha, execEdgeAlpha, execColor, execSize,
 --   rendAlertOff, rendAlertSec, rendBleedOff, alertVoice, alertChannel, rangeOff,
 --   rangeOocOff, rangeFriendlyOff,
 --   rangeLook, rangeTextFont, rangeSize, rangeWidth, rangeHeight, rangeScale,
@@ -1251,14 +1252,18 @@ function ns.BuildOptions()
     })
     OnOff("Show Execute alert", "execOff", ns.RefreshExecute)
     Heading("Effects")
-    OnOff("Crossed axes", "execAxesOff", ns.RefreshExecute, ExecuteOff)
-    OnOff("Blade slashes", "execSlashOff", ns.RefreshExecute, ExecuteOff)
-    OnOff("Bloody screen edges", "execEdgeOff", ns.RefreshExecute, ExecuteOff)
+    -- One effect: its switch and, greyed out while that is off, its opacity.
+    local function Effect(label, offKey, alphaKey)
+      OnOff(label, offKey, ns.RefreshExecute, ExecuteOff)
+      Stepper("Opacity (%)", alphaKey, 10, 100, 10, ns.RefreshExecute, function() return db.execOff or db[offKey] end)
+    end
+    Effect("Crossed axes", "execAxesOff", "execAxesAlpha")
+    Effect("Blade slashes", "execSlashOff", "execSlashAlpha")
+    Effect("Bloody screen edges", "execEdgeOff", "execEdgeAlpha")
 
     Begin(right)
     Heading("Look")
     ColorSwatch("Color", "execColor", ns.RefreshExecute, ExecuteOff, true)
-    Stepper("Strength (%)", "execStrength", 20, 100, 10, ns.RefreshExecute, ExecuteOff)
     Stepper("Size of axes and slashes (%)", "execSize", 50, 200, 10, ns.RefreshExecute, ExecuteOff)
     Heading("Test")
     Text("Hides this window and shows the effects for a few seconds.")

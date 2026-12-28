@@ -4,7 +4,7 @@ local db, LEM = ns.db, ns.LibEditMode
 --------------------------------------------------------------------------------
 -- Execute alert (warriors only, off until turned on)
 -- Effects on the screen while your target is in Execute range (20% health or
--- less). Three effects, each with its own switch: crossed axes over spinning
+-- less). Three effects, each with its own switch and opacity: crossed axes over spinning
 -- rays, blade slashes on both sides of them, and blood around the edges of the screen. They beat like a heart,
 -- and the axes swing in with a shockwave when Execute is ready. The idea comes
 -- from the Execute Range addon by Akira GTX; the code and art are WU's own.
@@ -20,7 +20,7 @@ local db, LEM = ns.db, ns.LibEditMode
 -- nothing is cast.
 -- Events: PLAYER_TARGET_CHANGED, SPELLS_CHANGED, PLAYER_REGEN_ENABLED
 -- SavedVariables: execOff, execAxesOff, execSlashOff, execEdgeOff, execColor,
---   execStrength, execSize, execLayouts
+--   execAxesAlpha, execSlashAlpha, execEdgeAlpha, execSize, execLayouts
 --------------------------------------------------------------------------------
 local EXECUTE = 5308 -- rank 1
 local THRESHOLD = 0.2 -- share of the target's health
@@ -34,7 +34,7 @@ local SLASH_X = 0.78 * SIZE -- from the middle to each slash
 local ART = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Execute\\"
 local DEFAULT_POS = { point = "CENTER", x = 0, y = 215 }
 
-local holder, art, edges, watcher, curve, PlacePosition
+local holder, art, axesArt, slashArt, edges, watcher, curve, PlacePosition
 local axes, slashes = {}, {} -- textures: { left, right }; a slash also has its hot core
 local rays, ring
 local execute -- spell ID of the player's rank, nil if not learned
@@ -153,13 +153,11 @@ end
 function ns.RefreshExecute()
   local c, size = db.execColor, db.execSize / 100
   for _, tex in ipairs({ rays, ring, slashes[1], slashes[2], edges.tex }) do tex:SetVertexColor(c.r, c.g, c.b) end
-  for _, tex in ipairs({ axes[1], axes[2], rays, ring }) do tex:SetShown(not db.execAxesOff) end
-  for _, slash in ipairs(slashes) do
-    slash:SetShown(not db.execSlashOff)
-    slash.core:SetShown(not db.execSlashOff)
-  end
-  art:SetAlpha(db.execStrength / 100)
-  edges.art:SetAlpha(db.execStrength / 100)
+  axesArt:SetShown(not db.execAxesOff)
+  slashArt:SetShown(not db.execSlashOff)
+  axesArt:SetAlpha(db.execAxesAlpha / 100)
+  slashArt:SetAlpha(db.execSlashAlpha / 100)
+  edges.art:SetAlpha(db.execEdgeAlpha / 100)
   holder:SetSize(SIZE * 2.2 * size, SIZE * 1.2 * size)
   PlacePosition()
   Update()
@@ -181,21 +179,25 @@ function ns.BuildExecute()
   curve:AddPoint(THRESHOLD + 0.0001, 0)
   curve:AddPoint(1, 0)
 
-  -- Each effect's frame takes the opacity from the target's health; art,
-  -- inside it, takes the Strength setting.
+  -- holder and edges take the opacity from the target's health; the frames
+  -- inside them (axesArt, slashArt, edges.art) take each effect's own.
   holder = CreateFrame("Frame", nil, UIParent)
   holder:SetClampedToScreen(true)
   art = CreateFrame("Frame", nil, holder)
   art:SetSize(SIZE, SIZE)
   art:SetPoint("CENTER")
-  rays = Picture(art, "rays.tga", "BACKGROUND", 1, SIZE * 1.7, SIZE * 1.7)
-  ring = Picture(art, "ring.tga", "BACKGROUND", 2, SIZE, SIZE)
+  slashArt = CreateFrame("Frame", nil, art)
+  slashArt:SetAllPoints()
+  axesArt = CreateFrame("Frame", nil, art)
+  axesArt:SetAllPoints()
+  rays = Picture(axesArt, "rays.tga", "BACKGROUND", 1, SIZE * 1.7, SIZE * 1.7)
+  ring = Picture(axesArt, "ring.tga", "BACKGROUND", 2, SIZE, SIZE)
   rays:SetBlendMode("ADD")
   ring:SetBlendMode("ADD")
   local h = SIZE * 1.15
   for i = 1, 2 do
-    local slash = Picture(art, "slash.tga", "ARTWORK", 1, h / 2, h)
-    slash.core = Picture(art, "slash-core.tga", "ARTWORK", 2, h / 2, h)
+    local slash = Picture(slashArt, "slash.tga", "ARTWORK", 1, h / 2, h)
+    slash.core = Picture(slashArt, "slash-core.tga", "ARTWORK", 2, h / 2, h)
     slash.core:SetVertexColor(1, 0.9, 0.75)
     slash.core:ClearAllPoints()
     slash.core:SetPoint("CENTER", slash)
@@ -204,7 +206,7 @@ function ns.BuildExecute()
       slash.core:SetTexCoord(1, 0, 0, 1)
     end
     slashes[i] = slash
-    axes[i] = Picture(art, "axe.tga", "OVERLAY", i, SIZE, SIZE)
+    axes[i] = Picture(axesArt, "axe.tga", "OVERLAY", i, SIZE, SIZE)
   end
 
   edges = CreateFrame("Frame", nil, UIParent)

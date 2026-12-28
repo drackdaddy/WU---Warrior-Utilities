@@ -78,7 +78,8 @@ local defaults = {
   alertVoice = "orion", alertChannel = "Dialog", -- voice, and the channel it plays on (see Alerts.lua)
   execOff = true, execLayouts = {}, -- Execute alert, off by default (see Execute.lua); position per Edit Mode layout name
   execAxesOff = false, execSlashOff = false, execEdgeOff = false, -- its effects
-  execColor = { r = 1, g = 0.1, b = 0.04, a = 1 }, execStrength = 100, execSize = 100, -- strength and size in %
+  execAxesAlpha = 100, execSlashAlpha = 100, execEdgeAlpha = 100, -- and their opacity (%)
+  execColor = { r = 1, g = 0.1, b = 0.04, a = 1 }, execSize = 100, -- size in %
   swingOff = true, swingLayouts = {}, -- swing timer, off by default; position per Edit Mode layout name
   swingSnap = "none", swingWidth = 268, swingHeight = 14, swingTextSize = 10, -- size in pixels, of one bar
   swingHideTwoHand = false, swingHideDual = false, swingHideOne = false, -- hidden with these weapons

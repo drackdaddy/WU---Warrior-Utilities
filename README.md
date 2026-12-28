@@ -186,8 +186,8 @@ Effects on the screen while your target is in Execute range (20% health or less)
 | --- | --- |
 | Show Execute alert | (default off) |
 | Crossed axes, Blade slashes, Bloody screen edges | Each effect on or off (default all on) |
+| Opacity (%) | Under each effect: 10 (nearly see-through) to 100 (solid, default) |
 | Color | Red. **Default** puts it back |
-| Strength (%) | 20 to 100 (default 100) |
 | Size of axes and slashes (%) | 50 to 200 (default 100) |
 | Test | Hides the window and shows the effects for a few seconds |
 
