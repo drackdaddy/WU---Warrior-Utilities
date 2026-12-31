@@ -2,6 +2,11 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.16.1 (2026-12-31)
+
+### Fixed
+- Out of range alert: it now shows as soon as your target is too far away for your auto attack. It was using the reach of your melee abilities, so you could stand a yard or more too far away, not attacking, with no alert.
+
 ## 3.16.0 (2026-12-28)
 
 ### Added

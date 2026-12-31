@@ -107,7 +107,7 @@ Flashes while your auto attack is on but your target is too far away to hit. Off
 | Size (%) | Curved bars: 50 to 200 (default 100). The same size as the Execute alert's slashes at the same percentage |
 | Bar color | White. **Default** puts it back |
 
-The game's own melee range answer is used; when it gives none, nothing shows. In Edit Mode, click **WU Out of Range Text** or **WU Out of Range Bars** (whichever style is picked) to move it.
+The game's own auto attack range answer is used, not the reach of your melee abilities; when it gives none (no weapon, or a target you can't attack), nothing shows. In Edit Mode, click **WU Out of Range Text** or **WU Out of Range Bars** (whichever style is picked) to move it.
 
 ## Battle Shout timer (warriors only)
 

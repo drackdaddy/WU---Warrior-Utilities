@@ -8,9 +8,11 @@ local db, LEM = ns.db, ns.LibEditMode
 -- left, the right or both sides of your character. The flash type, speed and
 -- colors are picked on the Range > Out of Range tab of the options page,
 -- which shows a preview.
--- Range is the game's own in-range answer at melee range (ns.InMelee in
--- Range.lua), so this works with the range display off. When the game gives
--- no answer, nothing shows. It only draws; nothing is cast or targeted.
+-- Range is the game's own answer for the main hand's auto attack
+-- (C_SwingTimer), not that of melee abilities, which reach further than a
+-- swing lands. It works with the range display off. When the game gives no
+-- answer (no weapon, or a target you can't attack), nothing shows. It only
+-- draws; nothing is cast or targeted.
 -- Each style has its own Edit Mode spot, "WU Out of Range Text" and "WU Out of
 -- Range Bars"; Edit Mode shows the picked one (faded while the alert is off).
 -- Addons can't read where the character is on the screen, so the bars sit
@@ -118,10 +120,12 @@ function ns.StyleOutOfRange(frame)
   frame.art:SetSize(w, h)
 end
 
--- True while auto attack is on and the target is alive and out of melee range.
+-- True while auto attack is on and the target is alive and too far away for it.
+-- A secret or nil answer counts as in range.
 local function OutOfRange()
-  return C_Spell.IsCurrentSpell(ATTACK) and UnitExists("target") and not UnitIsDeadOrGhost("target")
-    and ns.InMelee("target") == false
+  if not C_Spell.IsCurrentSpell(ATTACK) or not UnitExists("target") or UnitIsDeadOrGhost("target") then return false end
+  local inRange = C_SwingTimer.IsTargetWithinSwingRange(Enum.PlayerSwingType.MainHand)
+  return not issecretvalue(inRange) and inRange == false
 end
 
 -- Shows the picked style while out of range (always in Edit Mode, so it can be

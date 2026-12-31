@@ -10,6 +10,11 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.16.1", date = "2026-12-31",
+    fixed = {
+      "Out of range alert: it now shows as soon as your target is too far away for your auto attack. It was using the reach of your melee abilities, so you could stand a yard or more too far away, not attacking, with no alert.",
+    },
+  },
   { version = "3.16.0", date = "2026-12-28",
     added = {
       "Out of range alert, off until you turn it on: Range > Out of Range. It flashes while your auto attack is on but your target is too far away to hit, and works with the range display off too.",
