@@ -418,6 +418,25 @@ local function Hostile(unit)
   return issecretvalue(v) or v
 end
 
+-- Whether unit is within melee range of the player: true, false, or nil when
+-- it is no enemy or the game gives no answer. Melee abilities are asked first,
+-- as their reach grows with large enemies, then the item. They can say "in" a
+-- little further out than a swing lands. Used by the out of range alert, also
+-- with the range display off.
+function ns.InMelee(unit)
+  if not Hostile(unit) then return end
+  for _, g in ipairs(groups) do
+    if g.range == MELEE then
+      for _, id in ipairs(g.spells) do
+        local v = C_Spell.IsSpellInRange(id, unit)
+        if not issecretvalue(v) and v ~= nil then return v end
+      end
+      local v = g.harmItem and C_Item.IsItemInRange(g.harmItem, unit)
+      if g.harmItem and not issecretvalue(v) then return v end
+    end
+  end
+end
+
 -- True when unit is followed: alive, not the player, the combat setting
 -- allows it, and an enemy or (when turned on) a friendly player. Friendly
 -- NPCs never are.

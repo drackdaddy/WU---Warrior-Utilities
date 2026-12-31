@@ -12,7 +12,7 @@ local _, ns = ...
 ns.CHANGELOG = {
   { version = "3.16.1", date = "2026-12-31",
     fixed = {
-      "Out of range alert: it now shows as soon as your target is too far away for your auto attack. It was using the reach of your melee abilities, so you could stand a yard or more too far away, not attacking, with no alert.",
+      "Out of range alert: it now also shows when a swing fails because you are too far away, and stays until you swing again. It only used the reach of your melee abilities, so you could stand a yard or more too far away, not attacking, with no alert.",
     },
   },
   { version = "3.16.0", date = "2026-12-28",

@@ -8,16 +8,19 @@ local db, LEM = ns.db, ns.LibEditMode
 -- left, the right or both sides of your character. The flash type, speed and
 -- colors are picked on the Range > Out of Range tab of the options page,
 -- which shows a preview.
--- Range is the game's own answer for the main hand's auto attack
--- (C_SwingTimer), not that of melee abilities, which reach further than a
--- swing lands. It works with the range display off. When the game gives no
--- answer (no weapon, or a target you can't attack), nothing shows. It only
--- draws; nothing is cast or targeted.
+-- Two signs of being too far away, either is enough:
+--   range     the game's in-range answer at melee range (ns.InMelee in
+--             Range.lua), at once but up to a yard or so too generous
+--   swing     the game's own "You are too far away!" error when a swing is
+--             due but can't reach, until the next swing lands
+-- C_SwingTimer.IsTargetWithinSwingRange would say it outright, but gives addons
+-- no answer. It works with the range display off, and only draws; nothing is
+-- cast or targeted.
 -- Each style has its own Edit Mode spot, "WU Out of Range Text" and "WU Out of
 -- Range Bars"; Edit Mode shows the picked one (faded while the alert is off).
 -- Addons can't read where the character is on the screen, so the bars sit
 -- around the middle of it, where the camera keeps the character.
--- Events: PLAYER_TARGET_CHANGED
+-- Events: PLAYER_TARGET_CHANGED, PLAYER_SWING, UI_ERROR_MESSAGE
 -- SavedVariables: oorOff, oorStyle, oorSide, oorFlash, oorSpeed, oorTextSize,
 --   oorTextColor, oorBarSize, oorBarColor, oorTextLayouts,
 --   oorBarLayouts
@@ -52,6 +55,7 @@ local FLASH = {
 local alerts -- [style] = its frame on the screen
 local places = {} -- [style] = function moving it to its Edit Mode spot
 local watcher
+local tooFar = false -- the last swing due at this target failed for being too far away
 
 -- One frame of the flash. art, inside the frame, is what fades and grows, so
 -- the frame keeps its own opacity and place.
@@ -121,11 +125,21 @@ function ns.StyleOutOfRange(frame)
 end
 
 -- True while auto attack is on and the target is alive and too far away for it.
--- A secret or nil answer counts as in range.
 local function OutOfRange()
-  if not C_Spell.IsCurrentSpell(ATTACK) or not UnitExists("target") or UnitIsDeadOrGhost("target") then return false end
-  local inRange = C_SwingTimer.IsTargetWithinSwingRange(Enum.PlayerSwingType.MainHand)
-  return not issecretvalue(inRange) and inRange == false
+  if not C_Spell.IsCurrentSpell(ATTACK) then tooFar = false end
+  return C_Spell.IsCurrentSpell(ATTACK) and UnitExists("target") and not UnitIsDeadOrGhost("target")
+    and (tooFar or ns.InMelee("target") == false)
+end
+
+-- Reads the game's reason for a failed swing. Facing the wrong way means the
+-- target is close enough. A secret message is skipped.
+local function SwingFailed(_, message)
+  if issecretvalue(message) then return end
+  if message == ERR_BADATTACKPOS then
+    tooFar = true
+  elseif message == ERR_BADATTACKFACING then
+    tooFar = false
+  end
 end
 
 -- Shows the picked style while out of range (always in Edit Mode, so it can be
@@ -170,6 +184,13 @@ function ns.BuildOutOfRange()
   end
   EditModeFrame("text", "oorTextLayouts", TEXT_POS, "WU Out of Range Text")
   EditModeFrame("bars", "oorBarLayouts", BAR_POS, "WU Out of Range Bars")
-  ns.On("PLAYER_TARGET_CHANGED", Watch)
+  ns.On("PLAYER_TARGET_CHANGED", function()
+    tooFar = false
+    Watch()
+  end)
+  ns.On("PLAYER_SWING", function(_, swingType)
+    if swingType ~= Enum.PlayerSwingType.Ranged then tooFar = false end
+  end)
+  ns.On("UI_ERROR_MESSAGE", SwingFailed)
   ns.RefreshOutOfRange()
 end
