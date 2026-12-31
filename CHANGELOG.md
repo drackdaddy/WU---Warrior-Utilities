@@ -5,7 +5,7 @@ Changes in each version of WU - Warrior Utilities, newest first. The same list i
 ## 3.16.1 (2026-12-31)
 
 ### Fixed
-- Out of range alert: it now also shows when a swing fails because you are too far away, and stays until you swing again. It only used the reach of your melee abilities, so you could stand a yard or more too far away, not attacking, with no alert.
+- Out of range alert: it now also shows when your auto attack is on but your main hand's swing is half a second overdue, and stays until you swing. It only used the reach of your melee abilities, so you could stand a yard or more too far away, not attacking, with no alert. It also shows while you face the wrong way.
 
 ## 3.16.0 (2026-12-28)
 

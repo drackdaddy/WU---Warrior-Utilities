@@ -70,6 +70,12 @@ local function Left(hand)
   return hand.length and math.max(0, hand.start + hand.length - GetTime()) or 0
 end
 
+-- Seconds left of the main hand's swing, 0 when it is ready, nil while its
+-- length isn't known. Used by the out of range alert, also with the timer off.
+function ns.MainSwingLeft()
+  return MAIN.length and Left(MAIN)
+end
+
 local function Swung(duration, swingType)
   local hand = BY_TYPE[swingType]
   if not hand then return end -- a ranged swing
