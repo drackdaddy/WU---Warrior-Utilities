@@ -203,7 +203,7 @@ local function DrawHand(hand, queued)
   bar:SetValue(fill)
   Put(bar.spark, bar, fill)
   bar.spark:SetShown(left > 0 and not db.swingSparkOff)
-  if left > 0 then bar.time:SetFormattedText("%.1f", left) else bar.time:SetText("Ready") end
+  if left > 0 then bar.time:SetFormattedText("%.1f", left) else bar.time:SetText(ns.L["Ready"]) end
   return c, fill
 end
 
@@ -280,10 +280,10 @@ function ns.RefreshSwingTimer()
     bar.spark:SetHeight(height)
     bar.border:SetShown(not db.swingBorderOff)
     for _, fs in ipairs({ bar.name, bar.time }) do
-      fs:SetFont(FONT, db.swingTextSize, "OUTLINE")
+      fs:SetFont(ns.TextFont(FONT), db.swingTextSize, "OUTLINE")
       fs:SetTextColor(text.r, text.g, text.b)
     end
-    bar.name:SetText(hand.label) -- after SetFont: text needs a font
+    bar.name:SetText(ns.L[hand.label]) -- after SetFont: text needs a font
     bar.name:SetShown(not db.swingHideNames)
     bar.time:SetShown(not db.swingHideTime)
   end

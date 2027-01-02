@@ -1,5 +1,5 @@
 local addonName, ns = ...
-local db = ns.db
+local db, L = ns.db, ns.L
 
 --------------------------------------------------------------------------------
 -- Fun: lightsaber sounds, RP emotes and a proc counter on extra attacks (warriors
@@ -113,7 +113,7 @@ local function Emote(source, now)
   if db.funEmoteOff or db["fun" .. source .. "EmoteOff"] or now - lastEmote < db.funEmoteSec then return end
   lastEmote = now
   local list, color = EMOTES[source], ChatTypeInfo.EMOTE
-  DEFAULT_CHAT_FRAME:AddMessage(UnitName("player") .. " " .. list[math.random(#list)], color.r, color.g, color.b)
+  DEFAULT_CHAT_FRAME:AddMessage(UnitName("player") .. " " .. L[list[math.random(#list)]], color.r, color.g, color.b)
 end
 
 -- An extra attack from source, unless it is part of the last proc: counts it,

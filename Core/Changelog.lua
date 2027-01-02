@@ -10,6 +10,17 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.17.0", date = "2027-01-02",
+    added = {
+      "Languages: WU can now be shown in French, Spanish or Russian. Pick one under General > Options window > Language and reload when asked. English stays the default, and the choice is saved per character.",
+      "It covers the options, the Edit Mode panels, alerts and labels on the screen, tooltips, chat messages, key binding names and the RP emotes. Abilities, items and zones use the game's own names in each language.",
+      "The voice clips, this change log and the /wu range commands' output stay in English.",
+      "Spot a wrong or odd translation? Tell us on the WU Discord.",
+    },
+    changed = {
+      "The options window is wider in French, Spanish and Russian, as the same text is longer there.",
+    },
+  },
   { version = "3.16.1", date = "2027-01-02",
     changed = {
       "The Out of Range alert is now called Not Attacking (Range > Not Attacking) and its text reads NOT ATTACKING!! Your settings and its place on the screen stay.",

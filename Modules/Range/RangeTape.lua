@@ -1,4 +1,5 @@
 local addonName, ns = ...
+local L = ns.L
 
 --------------------------------------------------------------------------------
 -- Range tape and label (warriors only; part of the range display, see Range.lua)
@@ -163,12 +164,12 @@ function Tape:SetLayout(look, width, height, fontSize, ppy, font, showUnit)
   local path = FONTS[font]
   local unitSize = math.max(8, math.floor(fontSize * 0.45 + 0.5))
   SetFont(self.number, path, fontSize, "OUTLINE")
-  SetFont(self.unit, path, unitSize, "OUTLINE")
+  SetFont(self.unit, ns.TextFont(path), unitSize, "OUTLINE")
   for _, fs in ipairs({ self.number, self.unit }) do
     fs:SetShadowOffset(1, -1)
     fs:SetShadowColor(0, 0, 0, 0.9)
   end
-  self.unit:SetText(UNIT) -- only once a font is set: text on a font-less string errors
+  self.unit:SetText(L[UNIT]) -- only once a font is set: text on a font-less string errors
 
   local m = DIGIT[font] or DEFAULT_DIGIT
   local digitH = math.max(6, math.floor(fontSize * m.D + 0.5))
@@ -179,14 +180,14 @@ function Tape:SetLayout(look, width, height, fontSize, ppy, font, showUnit)
   self.capL:SetWidth(badgeH / 2)
   self.capR:SetWidth(badgeH / 2)
   local textSize = math.max(7, math.floor(badgeH * 0.5 + 0.5))
-  SetFont(self.badgeText, path, textSize, "")
+  SetFont(self.badgeText, ns.TextFont(path), textSize, "")
   -- Capitals sit above the middle of their line like digits do: lower the text by that much.
   self.badgeText:ClearAllPoints()
   self.badgeText:SetPoint("CENTER", self.badge, "CENTER", 0, -m.R * textSize)
   self.badgeText:SetTextColor(0.06, 0.06, 0.07)
   local longest = 0
   for _, text in ipairs(LABELS) do
-    self.badgeText:SetText(text)
+    self.badgeText:SetText(L[text])
     longest = math.max(longest, self.badgeText:GetStringWidth())
   end
   local badgeW = math.floor(longest + badgeH * 0.9 + 0.5)
@@ -332,10 +333,10 @@ function Tape:SetNoData(on)
   self.unit:SetShown(not on and self.showUnit)
   if on then
     local c = COLORS.far
-    self.number:SetText(self.showBadge and "" or "no data")
+    self.number:SetText(self.showBadge and "" or L["no data"])
     self.number:SetTextColor(c[1], c[2], c[3])
     if self.showBadge then
-      self.badgeText:SetText("NO DATA")
+      self.badgeText:SetText(L["NO DATA"])
       for _, t in ipairs(self.caps) do t:SetVertexColor(c[1], c[2], c[3], 0.95) end
     end
   end
@@ -367,7 +368,7 @@ function Tape:Draw(v, label)
     self.number:SetTextColor(c[1], c[2], c[3])
     self.unit:SetTextColor(c[1], c[2], c[3])
     if self.showBadge then
-      self.badgeText:SetText(badge)
+      self.badgeText:SetText(L[badge])
       for _, t in ipairs(self.caps) do t:SetVertexColor(c[1], c[2], c[3], 0.95) end
     end
   end

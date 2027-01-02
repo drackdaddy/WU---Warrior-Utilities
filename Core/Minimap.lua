@@ -1,5 +1,5 @@
 local addonName, ns = ...
-local db = ns.db
+local db, L = ns.db, ns.L
 
 --------------------------------------------------------------------------------
 -- Minimap icon
@@ -82,9 +82,9 @@ function ns.BuildMinimap()
   button:SetScript("OnEnter", function(self)
     GameTooltip:SetOwner(self, "ANCHOR_LEFT")
     GameTooltip:SetText("WU - Warrior Utilities", 1, 1, 1)
-    GameTooltip:AddLine("Click to open the options.")
-    if ns.isWarrior then GameTooltip:AddLine("Right-click to lock or unlock moving the trinket bars.") end
-    GameTooltip:AddLine("Drag to move this icon.")
+    GameTooltip:AddLine(L["Click to open the options."])
+    if ns.isWarrior then GameTooltip:AddLine(L["Right-click to lock or unlock moving the trinket bars."]) end
+    GameTooltip:AddLine(L["Drag to move this icon."])
     GameTooltip:Show()
   end)
   button:SetScript("OnLeave", GameTooltip_Hide)

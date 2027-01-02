@@ -22,14 +22,14 @@
   Blizzard's Cooldown widget and curves, so it never reads their times.
 
   Files (TOC load order): Libs\LibEditMode (embedded on the namespace as
-  ns.LibEditMode, no LibStub), Core, RageBar, TooltipIDs, RangeEstimator, RangeTape, Range, NotAttacking,
+  ns.LibEditMode, no LibStub), Locale, Locales\ (frFR, esES, ruRU), Core, RageBar, TooltipIDs, RangeEstimator, RangeTape, Range, NotAttacking,
   ShoutTimer, Debuffs, Alerts, Execute, SwingTimer, CooldownLook, CooldownBar, CustomBar,
   Trinkets, TrinketAuto, CombatText, Cursor, Threat, TargetHighlight, NameplateBar, Fun, Minimap, Changelog, Options.
   Code and state shared between files live on the addon namespace (ns); code
   used by one file stays local to it.
 ]]
 local addonName, ns = ...
-local LEM = ns.LibEditMode
+local LEM, L = ns.LibEditMode, ns.L
 
 --------------------------------------------------------------------------------
 -- Saved settings
@@ -41,6 +41,7 @@ local LEM = ns.LibEditMode
 local defaults = {
   minimapOff = false, minimapAngle = 225, -- minimap icon; angle in degrees, counterclockwise from the right
   optTheme = "std", optScale = 1, -- options window colors and scale (see Options.lua)
+  language = "en", -- language of WU's texts (see Locale.lua)
   tooltipIds = false, -- item and spell IDs on tooltips, off by default (see TooltipIDs.lua)
   barOff = false, marksOff = false, mark1 = 30, mark2 = 60, mark3 = 0, hideTicks = false, -- mark 0 = off
   layouts = {}, -- rage bar position per Edit Mode layout name: { point, x, y }
@@ -135,7 +136,8 @@ local defaults = {
   funFlurryEmoteOff = false, funWindfuryEmoteOff = false,
 }
 
--- Choice lists: saved value and display name. Used by validation and dropdowns.
+-- Choice lists: saved value and display name (translated where it is shown).
+-- Used by validation and dropdowns.
 ns.LISTS = {
   style = { { "modern", "Modern" }, { "classic", "Classic" }, { "rage", "Rage" } },
   color = { { "red", "Red" }, { "blue", "Blue" }, { "yellow", "Yellow" }, { "green", "Green" } },
@@ -187,6 +189,7 @@ ns.LISTS.cursorSize = {
 ns.LISTS.cursorColorMode = { { "custom", "Picked color" }, { "class", "Class color" }, { "target", "Target's reaction" } }
 ns.LISTS.cursorAggro = { { "none", "None" }, { "hostile", "Hostile target" }, { "threat", "Threat on you" } }
 ns.LISTS.optTheme = { { "std", "Standard" }, { "arms", "Arms" }, { "fury", "Fury" }, { "prot", "Protection" } }
+ns.LISTS.language = { { "en", "English" }, { "fr", "Français" }, { "es", "Español" }, { "ru", "Русский" } }
 ns.LISTS.cdLook = { { "normal", "Normal" }, { "grey", "Greyed out" }, { "faded", "Faded" }, { "hidden", "Hidden" } }
 ns.LISTS.swingSnap = { { "none", "Edit Mode spot" }, { "top", "Rage bar top" }, { "bottom", "Rage bar bottom" } }
 ns.LISTS.swingOffHand = { { "bar", "Its own bar" }, { "spark", "Spark on main hand" }, { "hidden", "Hidden" } }
@@ -348,7 +351,7 @@ end
 -- passes is ignored because these settings are per character.
 function ns.EditModeOption(kind, name, key, apply, disabled, extra)
   local s = {
-    kind = kind, name = name, default = defaults[key], disabled = disabled,
+    kind = kind, name = L[name], default = defaults[key], disabled = disabled,
     get = function() return db[key] end,
     set = function(_, value)
       db[key] = value
@@ -362,7 +365,7 @@ end
 -- Dropdown fields for a ns.LISTS choice list.
 function ns.EditModeChoices(key)
   local values = {}
-  for _, o in ipairs(ns.LISTS[key]) do values[#values + 1] = { text = o[2], value = o[1] } end
+  for _, o in ipairs(ns.LISTS[key]) do values[#values + 1] = { text = L[o[2]], value = o[1] } end
   return { values = values }
 end
 
@@ -384,7 +387,7 @@ function ns.AddEditModeFrame(frame, key, default, name, settings, onToggle, snap
   LEM:AddFrame(frame, function(_, layout, point, x, y)
     if snap and snap() then return end
     db[key][layout] = { point = point, x = x, y = y }
-  end, default, name)
+  end, default, L[name])
   LEM:AddFrameSettings(frame, settings)
   LEM:RegisterCallback("layout", function(layout)
     layoutName = layout
@@ -437,6 +440,7 @@ ev:SetScript("OnEvent", function(self, event, ...)
   if event == "ADDON_LOADED" and ... == addonName then
     self:UnregisterEvent(event) -- registered again at login if a feature waits for another addon
     ns.LoadDB(WUDB)
+    ns.SetLanguage(db.language)
   elseif event == "PLAYER_LOGIN" then
     self:UnregisterEvent(event)
     local class = select(2, UnitClass("player"))

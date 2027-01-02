@@ -377,9 +377,9 @@ end
 local function DrawSample()
   for i, s in ipairs(SAMPLE) do
     local c = RAID_CLASS_COLORS[s[2]]
-    DrawRow(i, s[1], c.r, c.g, c.b, s[3], s[4], s[3] < 100 and (s[3] >= db.threatWarnPct or s[4] and s[4] <= db.threatWarnSec))
+    DrawRow(i, ns.L[s[1]], c.r, c.g, c.b, s[3], s[4], s[3] < 100 and (s[3] >= db.threatWarnPct or s[4] and s[4] <= db.threatWarnSec))
   end
-  list.title:SetText("Threat list")
+  list.title:SetText(ns.L["Threat list"])
   ShowRows(#SAMPLE)
   list:SetAlpha((db.threatOff or db.threatListOff) and 0.5 or 1)
 end

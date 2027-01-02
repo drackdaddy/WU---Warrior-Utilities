@@ -1,5 +1,5 @@
 local _, ns = ...
-local db = ns.db
+local db, L = ns.db, ns.L
 
 --------------------------------------------------------------------------------
 -- Combat text (warriors only)
@@ -141,11 +141,11 @@ function ns.MoveSelfText()
     bg:SetColorTexture(0, 0, 0, 0.6)
     local label = marker:CreateFontString(nil, "ARTWORK", "GameFontNormal")
     label:SetPoint("BOTTOM", 0, 6)
-    label:SetText("Self text starts here")
+    label:SetText(L["Self text starts here"])
     local done = CreateFrame("Button", nil, marker, "UIPanelButtonTemplate")
     done:SetPoint("TOP", marker, "BOTTOM", 0, -4)
     done:SetSize(80, 22)
-    done:SetText(DONE)
+    done:SetText(L["Done"])
     marker:SetClampRectInsets(0, 0, 0, -(4 + done:GetHeight())) -- keeps Done on screen
     done:SetScript("OnClick", function()
       StopMoving()
@@ -198,7 +198,7 @@ end
 
 function ns.BuildCombatText()
   if not ns.HasTargetText() then
-    print("WU - Warrior Utilities: this game client doesn't have the settings that move target text.")
+    print(L["WU - Warrior Utilities: this game client doesn't have the settings that move target text."])
   end
   Apply()
 end

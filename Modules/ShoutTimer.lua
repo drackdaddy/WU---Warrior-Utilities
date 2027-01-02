@@ -103,7 +103,7 @@ function ns.RefreshShout()
     timerLook = look
     BuildTimer()
   end
-  warnText:SetFont(FONT, db.shoutWarnSize, "OUTLINE")
+  warnText:SetFont(ns.TextFont(FONT), db.shoutWarnSize, "OUTLINE")
   warn:SetHeight(db.shoutWarnSize + 4)
   zone:SetPoint("TOPRIGHT", host, "TOP", ZONE / 2, db.shoutWarnSize + 14)
   Update()
@@ -158,9 +158,9 @@ function ns.BuildShoutTimer()
   warn:SetPoint("BOTTOM", host, "TOP", 0, 6)
   warnText = warn:CreateFontString(nil, "OVERLAY")
   warnText:SetAllPoints()
-  warnText:SetFont(FONT, db.shoutWarnSize, "OUTLINE")
+  warnText:SetFont(ns.TextFont(FONT), db.shoutWarnSize, "OUTLINE")
   warnText:SetTextColor(1, 0.15, 0.1)
-  warnText:SetText("Battle Shout Missing")
+  warnText:SetText(ns.L["Battle Shout Missing"])
 
   ns.RefreshShout()
 end

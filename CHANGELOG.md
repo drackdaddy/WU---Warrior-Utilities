@@ -2,6 +2,17 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
+## 3.17.0 (2027-01-02)
+
+### Added
+- Languages: WU can now be shown in French, Spanish or Russian. Pick one under General > Options window > Language and reload when asked. English stays the default, and the choice is saved per character.
+- It covers the options, the Edit Mode panels, alerts and labels on the screen, tooltips, chat messages, key binding names and the RP emotes. Abilities, items and zones use the game's own names in each language.
+- The voice clips, this change log and the /wu range commands' output stay in English.
+- Spot a wrong or odd translation? Tell us on the WU Discord.
+
+### Changed
+- The options window is wider in French, Spanish and Russian, as the same text is longer there.
+
 ## 3.16.1 (2027-01-02)
 
 ### Changed
