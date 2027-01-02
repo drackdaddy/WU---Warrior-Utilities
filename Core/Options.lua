@@ -6,10 +6,11 @@ local db = ns.db
 -- General tab (how to use the addon, the minimap icon switch, the tooltip IDs
 -- switch, slash commands, the Discord link and, on warriors, the audio alert voice; warriors get it as
 -- the Setup sub-tab, next to a Swing Timer sub-tab) and, on warriors
--- only, a Range tab (the range display, in three sub-tabs) and a CDM tab
+-- only, a Range tab (the range display, in three sub-tabs, and the out of range
+-- alert) and a CDM tab
 -- with Stances (each stance's cooldown bar), Abilities (which abilities are
 -- on each stance's bar), Battle Shout (the player frame
--- timer), Debuffs (the debuff tracker), Custom (the custom cooldown bar) and
+-- timer), Debuffs (the debuff tracker), Execute (the Execute alert), Custom (the custom cooldown bar) and
 -- Appearance (the look the cooldown bars share) sub-tabs, and a Trinket tab
 -- (the trinket and gear bars, rotation and mount swap), a Combat tab
 -- (moving the game's combat text on its Text Mover sub-tab, the cursor ring on
@@ -18,7 +19,8 @@ local db = ns.db
 -- a proc counter on extra attacks, on its Extra Attack sub-tab). The page is
 -- its own window, opened and
 -- closed with /wu or the minimap icon, so it opens in combat too (Blizzard's
--- Settings panel won't). Drag it to move it; Escape or the X closes it. A
+-- Settings panel won't). Drag it to move it, or its bottom right corner to
+-- scale it; Escape or the X closes it. A
 -- sidebar on the left picks the tab, with each tab's sub-tabs listed under it.
 -- The window's colors are one of four themes, picked on the General tab
 -- (Options window > Colors): Standard (the game's own menu look, default),
@@ -28,17 +30,20 @@ local db = ns.db
 -- settings are in Edit Mode (see RageBar.lua), so the page only explains them.
 -- The header shows the addon version from the TOC's ## Version line, and a
 -- Change Log button at the top right (see Changelog.lua).
--- SavedVariables: minimapOff, optTheme, tooltipIds, shoutOff, shoutTextOff, shoutFlashOff, shoutWarnOff,
+-- SavedVariables: minimapOff, optTheme, optScale, tooltipIds, shoutOff, shoutTextOff, shoutFlashOff, shoutWarnOff,
 --   shoutWarnSize, shoutColor, debuffOff, sunderOff, demoOff, rendOff, debuffFont,
 --   debuffTextColor, debuffTextPos, sunderAlertOff,
 --   demoAlertOff, shoutAlertOff, sunderAlertSec, demoAlertSec, shoutAlertSec,
+--   execOff, execAxesOff, execSlashOff, execEdgeOff, execAxesAlpha,
+--   execSlashAlpha, execEdgeAlpha, execColor, execSize,
 --   rendAlertOff, rendAlertSec, rendBleedOff, alertVoice, alertChannel, rangeOff,
 --   rangeOocOff, rangeFriendlyOff,
 --   rangeLook, rangeTextFont, rangeSize, rangeWidth, rangeHeight, rangeScale,
 --   rangeUnitOff, rangeOpacity, rangePlace, rangePlateY, rangePlateScale,
 --   rangeFocusOff, rangeMouseOff, rangeLabelScale, rangeAutoOff, rangeZone1,
 --   rangeZone2, rangeZone3, rangeColorPrimary, rangeColorSecondary,
---   rangeColorDead, rangeColorFar,
+--   rangeColorDead, rangeColorFar, oorOff, oorStyle, oorSide, oorFlash, oorSpeed,
+--   oorTextSize, oorTextColor, oorBarSize, oorBarColor,
 --   battleCdOff, defensiveCdOff, berserkerCdOff, battleAlertOff,
 --   defensiveAlertOff, berserkerAlertOff, cdHide, cdAdd, cdOrder, cdNoGlow,
 --   customOff, customList, glowStyle, glowColor, glowSpeed, glowSize,
@@ -56,7 +61,8 @@ local db = ns.db
 --   funOff, funSound, funChannel, funQuiet, funEmoteOff, funEmoteSec,
 --   funCounts, fun<source>SoundOff, fun<source>EmoteOff
 --------------------------------------------------------------------------------
-local WIDTH, HEIGHT, NAV_W, HEAD_H = 840, 640, 150, 40
+local WIDTH, HEIGHT, NAV_W, HEAD_H = 840, 664, 150, 40
+local MIN_SCALE, MAX_SCALE = 0.6, 2 -- how far the window can be scaled
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 -- Window colors per theme (db.optTheme, see ns.LISTS.optTheme in Core.lua),
 -- as RRGGBB: window, header and sidebar backgrounds, the border and rule
@@ -104,6 +110,46 @@ local function Repaint()
   for _, fn in ipairs(paints) do fn(t) end
 end
 
+-- Scales the window to db.optScale, but never larger than the screen, so the
+-- corner that scales it stays in reach.
+local function ApplyScale()
+  opt:SetScale(math.min(db.optScale, UIParent:GetWidth() / WIDTH, UIParent:GetHeight() / HEIGHT))
+end
+
+-- Adds the grip in the window's bottom right corner: dragging it scales the
+-- window, contents and all, with the top left corner staying put.
+local function AddScaleGrip()
+  local grip = CreateFrame("Button", nil, opt)
+  grip:SetSize(16, 16)
+  grip:SetPoint("BOTTOMRIGHT", -3, 3)
+  grip:SetFrameLevel(opt:GetFrameLevel() + 20) -- above the pages
+  grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+  grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+  grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+  local left, top, grabX, grabY -- in screen pixels: the window's corner, and the cursor's offset from the opposite one
+  local function Drag()
+    local x, y = GetCursorPosition()
+    local ui = UIParent:GetEffectiveScale()
+    local scale = math.max((x + grabX - left) / WIDTH, (top - y + grabY) / HEIGHT) / ui
+    db.optScale = math.min(MAX_SCALE, math.max(MIN_SCALE, scale))
+    ApplyScale()
+    -- Anchor offsets are in the window's own scale, so place it again.
+    local s = opt:GetEffectiveScale()
+    opt:ClearAllPoints()
+    opt:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", left / s, top / s)
+  end
+  local function Stop() grip:SetScript("OnUpdate", nil) end
+  grip:SetScript("OnMouseDown", function(_, button)
+    if button ~= "LeftButton" then return end
+    local s, x, y = opt:GetEffectiveScale(), GetCursorPosition()
+    left, top = opt:GetLeft() * s, opt:GetTop() * s
+    grabX, grabY = opt:GetRight() * s - x, y - opt:GetBottom() * s
+    grip:SetScript("OnUpdate", Drag)
+  end)
+  grip:SetScript("OnMouseUp", Stop)
+  grip:SetScript("OnHide", Stop) -- closed with Escape while dragging
+end
+
 -- Shows the options window, or hides it when shown is false (only built on
 -- warriors and druids). Used by the combat text Move mode.
 function ns.ShowOptions(shown)
@@ -141,7 +187,11 @@ function ns.BuildOptions()
   opt:SetScript("OnDragStart", opt.StartMoving)
   opt:SetScript("OnDragStop", opt.StopMovingOrSizing)
   opt:Hide()
-  opt:SetScript("OnShow", Repaint)
+  opt:SetScript("OnShow", function() -- after /wu reset or a new screen size
+    Repaint()
+    ApplyScale()
+  end)
+  AddScaleGrip()
   tinsert(UISpecialFrames, "WUOptionsFrame")
   local close = CreateFrame("Button", nil, opt, "UIPanelCloseButton")
   close:SetPoint("TOPRIGHT", -2, -4)
@@ -809,15 +859,18 @@ function ns.BuildOptions()
   end)
 
   ------------------------------------------------------------------------------
-  -- Range tab (see Range.lua), in three sub-tabs: Display (what it shows, when
+  -- Range tab (see Range.lua), in four sub-tabs: Display (what it shows, when
   -- and how it looks), Nameplate & Labels (the nameplate display and the
-  -- focus and mouseover labels) and Zones (zones set by hand, colours and the
-  -- debug commands). Everything but the display switch is greyed out while the
+  -- focus and mouseover labels), Zones (zones set by hand, colours and the
+  -- debug commands) and Out of Range (the out of range alert, which has its own
+  -- switch, see OutOfRange.lua). On the first three, everything but the display switch is greyed out while the
   -- display is off, and each group's settings while that group is off.
   -- Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.range then
-    local list = { { "display", "Display" }, { "plates", "Nameplate & Labels" }, { "zones", "Zones" } }
+    local list = {
+      { "display", "Display" }, { "plates", "Nameplate & Labels" }, { "zones", "Zones" }, { "alert", "Out of Range" },
+    }
     local sub, ShowSub = Tabs(pages.range, list, 0, 0, 0, 0)
     subs.range = { list = list, show = ShowSub }
     local function Off() return db.rangeOff end
@@ -905,19 +958,68 @@ function ns.BuildOptions()
     Command("/wu range stats", "The estimate's error", 112)
     Command("/wu range clear", "Clear the stats", 112)
 
+    -- Out of Range: the switch, style and flash on the left; each style's own
+    -- settings and a preview on the right. The preview flashes with the
+    -- current settings, shrunk to fit its box.
+    left, right = Columns(sub.alert)
+    local function AlertOff() return db.oorOff end
+    local function NotText() return db.oorOff or db.oorStyle ~= "text" end
+    local function NotBars() return db.oorOff or db.oorStyle ~= "bars" end
+    Begin(left)
+    Heading("Out of range alert")
+    Bullets({
+      "Flashes while your auto attack is on but your target is too far away to hit.",
+      "Works with the range display off too.",
+      "Move it in " .. Key("Edit Mode") .. " (" .. Key("WU Out of Range Text") .. " or " .. Key("WU Out of Range Bars") .. ").",
+    })
+    OnOff("Show out of range alert", "oorOff", ns.RefreshOutOfRange)
+    Choice("Style", "oorStyle", ns.RefreshOutOfRange, AlertOff)
+    Heading("Flash")
+    Choice("Type", "oorFlash", ns.RefreshOutOfRange, AlertOff)
+    Choice("Speed", "oorSpeed", ns.RefreshOutOfRange, AlertOff)
+
+    Begin(right)
+    Heading("Text")
+    Stepper("Text size", "oorTextSize", 16, 96, 4, ns.RefreshOutOfRange, NotText)
+    ColorSwatch("Text color", "oorTextColor", ns.RefreshOutOfRange, NotText)
+    Heading("Curved bars")
+    Choice("Show on", "oorSide", ns.RefreshOutOfRange, NotBars)
+    Stepper("Size (%)", "oorBarSize", 50, 200, 10, ns.RefreshOutOfRange, NotBars)
+    ColorSwatch("Bar color", "oorBarColor", ns.RefreshOutOfRange, NotBars)
+    Heading("Preview")
+    local preview = CreateFrame("Frame", nil, page)
+    local BOX_W, BOX_H = 300, 180
+    preview:SetSize(BOX_W, BOX_H)
+    local samples = { text = ns.NewOutOfRange(preview, "text"), bars = ns.NewOutOfRange(preview, "bars") }
+    function preview:Draw()
+      for style, sample in pairs(samples) do
+        ns.StyleOutOfRange(sample)
+        sample:SetPoint("CENTER")
+        -- 1.2: room for Swell to grow
+        sample:SetScale(math.min(1, BOX_W / (sample:GetWidth() * 1.2), BOX_H / (sample:GetHeight() * 1.2)))
+        sample:SetShown(style == db.oorStyle)
+      end
+    end
+    function preview:SetEnabled(on) self:SetAlpha(on and 1 or 0.4) end
+    preview.disabled = AlertOff
+    preview.label = preview:CreateFontString()
+    preview:SetScript("OnShow", RefreshControls)
+    Place(preview, 8, 0)
+    controls[#controls + 1] = preview
+
     ShowSub("display")
   end
 
   ------------------------------------------------------------------------------
   -- CDM tab: sub-tabs for the stance cooldown bars, the abilities on them,
-  -- the Battle Shout timer, the debuff tracker, the custom bar and the look
+  -- the Battle Shout timer, the debuff tracker, the Execute alert, the custom bar and the look
   -- the cooldown bars share.
   -- Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.cdm then
     local list = {
       { "stances", "Stances" }, { "abilities", "Abilities" }, { "shout", "Battle Shout" }, { "debuffs", "Debuffs" },
-      { "custom", "Custom" }, { "look", "Appearance" },
+      { "execute", "Execute" }, { "custom", "Custom" }, { "look", "Appearance" },
     }
     local sub, ShowSub = Tabs(pages.cdm, list, 0, 0, 0, 0)
     subs.cdm = { list = list, show = ShowSub }
@@ -1134,6 +1236,43 @@ function ns.BuildOptions()
     rendTest:SetText("Test")
     rendTest:SetScript("OnClick", ns.PlayRendAlert)
     Place(rendTest, 8, 4)
+
+    -- Execute sub-tab: the Execute alert (see Execute.lua), its switch and
+    -- effects on the left, their look and Test on the right. Test
+    -- hides this window for a few seconds to show the effects on the screen.
+    left, right = Columns(sub.execute)
+    local function ExecuteOff() return db.execOff end
+    Begin(left)
+    Heading("Execute alert")
+    Bullets({
+      "Shows while your target is in " .. Key("Execute") .. " range: 20% health or less.",
+      "The axes swing in when Execute is ready, once per enemy each fight.",
+      "In combat the game hides the target's health, so that also takes the right stance and enough rage.",
+      "Move it in " .. Key("Edit Mode") .. " (" .. Key("WU Execute") .. ").",
+    })
+    OnOff("Show Execute alert", "execOff", ns.RefreshExecute)
+    Heading("Effects")
+    -- One effect: its switch and, greyed out while that is off, its opacity.
+    local function Effect(label, offKey, alphaKey)
+      OnOff(label, offKey, ns.RefreshExecute, ExecuteOff)
+      Stepper("Opacity (%)", alphaKey, 10, 100, 10, ns.RefreshExecute, function() return db.execOff or db[offKey] end)
+    end
+    Effect("Crossed axes", "execAxesOff", "execAxesAlpha")
+    Effect("Blade slashes", "execSlashOff", "execSlashAlpha")
+    Effect("Bloody screen edges", "execEdgeOff", "execEdgeAlpha")
+
+    Begin(right)
+    Heading("Look")
+    ColorSwatch("Color", "execColor", ns.RefreshExecute, ExecuteOff, true)
+    Stepper("Size of axes and slashes (%)", "execSize", 50, 200, 10, ns.RefreshExecute, ExecuteOff)
+    Heading("Test")
+    Text("Hides this window and shows the effects for a few seconds.")
+    local execTest = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
+    execTest:SetSize(80, 22)
+    execTest:SetText("Test")
+    execTest:SetScript("OnClick", ns.TestExecute)
+    Place(execTest, 8, 4)
+
     -- Custom sub-tab: the custom bar (see CustomBar.lua). On the left the bar
     -- switch and a box to add a spell or item by ID; on the right one row per
     -- entry, in bar order, with Up, Down and Remove. Like the stance rows,
@@ -1929,10 +2068,12 @@ SlashCmdList.WU = function(msg)
     ns.RefreshMinimap()
     if ns.isWarrior then
       ns.RefreshRange()
+      ns.RefreshOutOfRange()
       ns.RefreshShout()
       ns.RefreshDebuffs()
       ns.RefreshLook()
       ns.RefreshCooldowns()
+      ns.RefreshExecute()
       ns.RefreshCustom()
       ns.RefreshTrinkets()
       ns.RefreshCombatText()

@@ -55,7 +55,7 @@ Shows how far your target is, in yards, colored by what you can do from there. A
 - Answers the game hides in combat are skipped, never read. If none are left, the display turns grey and says **no data**. On friendly players in combat the game allows no item or interact checks, so expect **no data** there.
 - It only reads range answers; it never casts or targets anything.
 
-Set it up on the **Range** tab of the options page (`/wu`), which has three sub-tabs.
+Set it up on the **Range** tab of the options page (`/wu`), which has three sub-tabs for it.
 
 **Display**
 
@@ -91,6 +91,23 @@ Set it up on the **Range** tab of the options page (`/wu`), which has three sub-
 | Colors | Melee, Ranged, Dead zone and Out of range colors. **Default** puts one back |
 
 In Edit Mode, click **WU Range Display** to move the screen display, or **WU Range Focus** to move the focus label (positions are per Edit Mode layout). Each can be turned off there too. In Edit Mode they show sample values when there's nothing to measure.
+
+### Out of range alert
+
+Flashes while your auto attack is on but your target is too far away to hit. Off until you turn it on, on the **Out of Range** sub-tab under **Range**. It works with the range display off too.
+
+| Setting | Notes |
+| --- | --- |
+| Show out of range alert | (default off) |
+| Style | Text (**OUT OF RANGE**) or Curved bars (default Text) |
+| Type | Pulse, Blink, Double blink, Swell (default Pulse) |
+| Speed | Slow, Medium, Fast (default Medium) |
+| Text size, Text color | 16 to 96 (default 48), red. **Default** puts the color back |
+| Show on | Curved bars: Both sides, Left, Right (default Both sides) |
+| Size (%) | Curved bars: 50 to 200 (default 100). The same size as the Execute alert's slashes at the same percentage |
+| Bar color | White. **Default** puts it back |
+
+The game's own melee range answer is used; when it gives none, nothing shows. In Edit Mode, click **WU Out of Range Text** or **WU Out of Range Bars** (whichever style is picked) to move it.
 
 ## Battle Shout timer (warriors only)
 
@@ -155,6 +172,24 @@ In combat, WU says the name out loud when **Sunder Armor** or **Demoralizing Sho
 | Seconds left | Next to each alert | When it plays, 0 to 10 (default 5); 0 plays when it runs out |
 | Voice | General | Orion (default), Ara or Iris, recorded clips in `Assets\Voices`. **Test** plays it |
 | Sound channel | General | Master, Music, Effects, Ambience, Dialog (default): the game volume slider (Esc > Options > Audio) that sets how loud |
+
+## Execute alert (warriors only)
+
+Effects on the screen while your target is in Execute range (20% health or less). **Off until you turn it on**: tick **Show Execute alert** on the **Execute** sub-tab under **CDM** on the options page (`/wu`).
+
+- The game hides the target's health from addons in combat. WU never reads it: the game itself turns it into the effects' opacity, so they show at 20% in any stance and at any rage.
+- The axes swing in when the game says Execute can be used, so in combat that also takes the right stance and enough rage. It happens once per enemy each fight.
+- You need to have learned Execute.
+- In Edit Mode, click **WU Execute** to move the axes and slashes (per Edit Mode layout).
+
+| Setting | Notes |
+| --- | --- |
+| Show Execute alert | (default off) |
+| Crossed axes, Blade slashes, Bloody screen edges | Each effect on or off (default all on) |
+| Opacity (%) | Under each effect: 10 (nearly see-through) to 100 (solid, default) |
+| Color | Red. **Default** puts it back |
+| Size of axes and slashes (%) | 50 to 200 (default 100) |
+| Test | Hides the window and shows the effects for a few seconds |
 
 ## Swing timer (warriors only)
 
@@ -379,7 +414,7 @@ On the right, **Sources**: a row for each of Weaponmaster Talent, Hand of Justic
 
 ## Options
 
-`/wu` or the minimap icon opens the options in their own window, in or out of combat; type `/wu` or click the icon again, press **Esc** or click the **X** to close it. Drag the window to move it. The sidebar on the left picks a tab, with its sub-tabs listed under it. **Colors** under **Options window** on the General tab sets the window's theme: Standard (default; the game's own menu look: dialog frame, gold headings, white text), Arms, Fury or Protection.
+`/wu` or the minimap icon opens the options in their own window, in or out of combat; type `/wu` or click the icon again, press **Esc** or click the **X** to close it. Drag the window to move it, or its bottom right corner to scale it (60% to 200%, and never larger than the screen); the size is saved. The sidebar on the left picks a tab, with its sub-tabs listed under it. **Colors** under **Options window** on the General tab sets the window's theme: Standard (default; the game's own menu look: dialog frame, gold headings, white text), Arms, Fury or Protection.
 
 **Change Log** at the top right shows what changed in each version (new, changed, removed, fixed); pick a version from the **Version** dropdown or show all. The same list is in `CHANGELOG.md`.
 
@@ -388,11 +423,11 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 **Show item and spell IDs on tooltips** on the General tab (Setup on warriors; default off) adds a grey **Item ID** or **Spell ID** line to item, toy, spell, buff and debuff tooltips, handy for looking things up or setting up other addons.
 
 - **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and sound channel (warriors). On warriors this is its **Setup** sub-tab, and **Swing Timer** has the swing timer's switch (off by default), colors and effects
-- **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs
+- **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs, and the out of range alert on **Out of Range** (off by default)
 - **Combat** (warriors only) — moving the game's combat text, on the **Text Mover** sub-tab, the cursor ring, on the **Cursor** sub-tab (off by default), and threat, the target highlight and the nameplate health bar style, on the **Threat** sub-tab (off by default)
 - **Trinket** (warriors only) — the trinket and usable gear bars on **General**; the mount and Argent Dawn swaps and the rotation on **Auto**
 - **Fun** (warriors only) — lightsaber sounds, RP emotes and a proc counter on extra attacks, on the **Extra Attack** sub-tab (off by default)
-- **CDM** (warriors only) — each stance's cooldown bar on **Stances**, the abilities on each bar on **Abilities**, the Battle Shout timer and its alert on **Battle Shout**, the debuff tracker and debuff alerts on **Debuffs**, the custom bar on **Custom**, and the cooldown icons' look on **Appearance**
+- **CDM** (warriors only) — each stance's cooldown bar on **Stances**, the abilities on each bar on **Abilities**, the Battle Shout timer and its alert on **Battle Shout**, the debuff tracker and debuff alerts on **Debuffs**, the Execute alert on **Execute** (off by default), the custom bar on **Custom**, and the cooldown icons' look on **Appearance**
 
 ## Slash commands
 
@@ -423,11 +458,13 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\RageBar.lua` | Rage bar, marks, glow, styles, borders, size, Edit Mode position and settings |
 | `Modules\TooltipIDs.lua` | Item and spell IDs on tooltips |
 | `Modules\Range\Range.lua` | Range display: range checks, zones, nameplate, focus and mouseover, Edit Mode positions and the `/wu range` commands |
+| `Modules\Range\OutOfRange.lua` | Out of range alert: flashing text or curved bars and their Edit Mode positions |
 | `Modules\Range\RangeEstimator.lua` | Range display: turns range check answers into a smooth distance (from Good Range) |
 | `Modules\Range\RangeTape.lua` | Range display: the tape's looks and the focus and mouseover label (from Good Range) |
 | `Modules\ShoutTimer.lua` | Battle Shout timer on the player frame |
 | `Modules\Debuffs.lua` | Sunder Armor, Demoralizing Shout and Rend tracker on the target and its Edit Mode settings |
 | `Modules\Alerts.lua` | Audio alerts for Sunder Armor, Demoralizing Shout, Rend and Battle Shout |
+| `Modules\Execute.lua` | Execute alert: effects and Edit Mode position |
 | `Modules\SwingTimer.lua` | Swing timer for both hands, its Slam mark, snapping to the rage bar and its Edit Mode settings |
 | `Modules\Cooldowns\CooldownLook.lua` | Cooldown icons shared by the cooldown bars: ready glow styles, on-cooldown look |
 | `Modules\Cooldowns\CooldownBar.lua` | Cooldown bar for each stance and its Edit Mode settings |
@@ -440,7 +477,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\TargetHighlight.lua` | Border, glow or arrow on your target's nameplate, and its health bar color |
 | `Modules\NameplateBar.lua` | Modern or Classic nameplate health bars (Modern: outline and level inside the bar) and the nameplate size |
 | `Modules\Fun.lua` | Lightsaber sounds, RP emotes and proc counter on extra attacks |
-| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the target highlight arrows (`Target`), the Modern nameplate bar (`Nameplates`), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`, including the "Do You Bleed?" clip for Rend) |
+| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display and out of range alert art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the Execute alert art (`Execute`), the target highlight arrows (`Target`), the Modern nameplate bar (`Nameplates`), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`, including the "Do You Bleed?" clip for Rend) |
 | `Licenses` | Licenses for the code, sounds and font WU uses from others (see Credits) |
 
 ## Glow
@@ -457,6 +494,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 - The range display is adapted from Good Range by Andrii Zolotarenko, MIT license; see `Licenses/GoodRange.txt`. Its range-check item list comes from LibRangeCheck-3.0 (MIT).
 - The cursor ring and its art in `Assets\Cursor` are adapted from Hello Cursor by Daniel Peters, MIT license; see `Licenses/HelloCursor.txt`.
 - The threat display takes its ideas from Threat Plates (Suicidal Katt, Blacksalsify), Threat Box (jonlipin) and ThreatClassic2 (dfherr); no code is taken from them.
+- The Execute alert takes its idea from Execute Range by Akira GTX; no code or art is taken from it.
 - The lightsaber sounds in `Assets\Fun` come from LightsaberCrit by 4rgs (CurseForge project 1365221), MIT license; see `Licenses/LightsaberCrit.txt`.
 - The Changa Bold font in `Assets\Fonts` is by The Changa Project Authors, SIL Open Font License 1.1; see `Licenses/OFL-Changa.txt`.
 

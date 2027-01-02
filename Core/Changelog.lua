@@ -10,6 +10,15 @@ local _, ns = ...
 -- and fixed lists (any may be left out).
 --------------------------------------------------------------------------------
 ns.CHANGELOG = {
+  { version = "3.16.0", date = "2026-12-28",
+    added = {
+      "Out of range alert, off until you turn it on: Range > Out of Range. It flashes while your auto attack is on but your target is too far away to hit, and works with the range display off too.",
+      "Two styles: OUT OF RANGE as text, or curved bars on the left, right or both sides of your character.",
+      "Pick the flash (Pulse, Blink, Double blink or Swell), its speed, the text and bar colors and the size, with a live preview. Move it in Edit Mode (WU Out of Range Text or WU Out of Range Bars).",
+      "Execute alert, off until you turn it on: CDM > Execute. When your target drops to 20% health you get crossed axes that swing in with a shockwave, blade slashes and blood around the screen, all beating like a heart. Turn each effect on or off, set how see-through it is, and pick the color and size. Test shows it all.",
+      "Options window: drag its bottom right corner to make the whole window larger or smaller. Your size is remembered.",
+    },
+  },
   { version = "3.15.2", date = "2026-12-22",
     added = {
       "Cursor ring: two new sizes below Compact, Small and Smallest (Combat > Cursor > Look > Size).",
