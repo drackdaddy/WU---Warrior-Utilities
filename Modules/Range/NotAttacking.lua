@@ -69,8 +69,8 @@ end
 -- Applies the size and color settings to an alert from ns.NewNotAttacking.
 function ns.StyleNotAttacking(frame)
   local c = db.oorTextColor
-  frame.text:SetFont(FONT, db.oorTextSize, "OUTLINE")
-  frame.text:SetText("NOT ATTACKING!!") -- after SetFont: text needs a font
+  frame.text:SetFont(ns.TextFont(FONT), db.oorTextSize, "OUTLINE")
+  frame.text:SetText(ns.L["NOT ATTACKING!!"]) -- after SetFont: text needs a font
   frame.text:SetTextColor(c.r, c.g, c.b, c.a)
   local w, h = frame.text:GetStringWidth(), frame.text:GetStringHeight()
   frame:SetSize(w, h)

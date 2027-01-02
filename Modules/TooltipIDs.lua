@@ -22,7 +22,7 @@ local function AddID(tooltip, data, label)
   if not db.tooltipIds or tooltip:IsForbidden() then return end
   local id = data and data.id
   if id == nil or issecretvalue(id) then return end
-  tooltip:AddDoubleLine(label, id, 0.6, 0.6, 0.6, 1, 1, 1)
+  tooltip:AddDoubleLine(ns.L[label], id, 0.6, 0.6, 0.6, 1, 1, 1)
   tooltip:Show() -- resizes it for the new line
 end
 

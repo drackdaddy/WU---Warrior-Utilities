@@ -412,6 +412,8 @@ On the right, **Sources**: a row for each of Weaponmaster Talent, Hand of Justic
 
 `/wu` or the minimap icon opens the options in their own window, in or out of combat; type `/wu` or click the icon again, press **Esc** or click the **X** to close it. Drag the window to move it, or its bottom right corner to scale it (60% to 200%, and never larger than the screen); the size is saved. The sidebar on the left picks a tab, with its sub-tabs listed under it. **Colors** under **Options window** on the General tab sets the window's theme: Standard (default; the game's own menu look: dialog frame, gold headings, white text), Arms, Fury or Protection.
 
+**Language**, in the same place, shows WU in English (default), French, Spanish or Russian after a reload, whatever language the game is in. Ability and item icons still show their names in the game's language. The voice clips, the change log and the output of `/wu range` are in English only.
+
 **Change Log** at the top right shows what changed in each version (new, changed, removed, fixed); pick a version from the **Version** dropdown or show all. The same list is in `CHANGELOG.md`.
 
 The minimap icon opens the options when clicked; on warriors, right-clicking it unlocks or locks the trinket bars for dragging. Drag the icon to move it around the minimap's edge. **Show minimap icon** on the General tab hides it (default on).
@@ -450,6 +452,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Core\Core.lua` | Settings, shared aura container and Edit Mode helpers, event dispatch |
 | `Core\Changelog.lua` | Every version's changes, shown by the options page's Change Log button (the same as `CHANGELOG.md`) |
 | `Core\Minimap.lua` | Minimap icon that opens the options |
+| `Core\Locale.lua`, `Core\Locales\` | Language choice, and the French, Spanish and Russian texts |
 | `Core\Options.lua` | Options window (including the CDM sub-tabs), slash commands |
 | `Modules\RageBar.lua` | Rage bar, marks, glow, styles, borders, size, Edit Mode position and settings |
 | `Modules\TooltipIDs.lua` | Item and spell IDs on tooltips |

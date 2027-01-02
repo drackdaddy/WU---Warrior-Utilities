@@ -1,9 +1,9 @@
 local addonName, ns = ...
-local db = ns.db
+local db, L = ns.db, ns.L
 
 --------------------------------------------------------------------------------
 -- Options page
--- General tab (how to use the addon, the minimap icon switch, the tooltip IDs
+-- General tab (how to use the addon, the minimap icon switch, the language, the tooltip IDs
 -- switch, slash commands, the Discord link and, on warriors, the audio alert voice; warriors get it as
 -- the Setup sub-tab, next to a Swing Timer sub-tab) and, on warriors
 -- only, a Range tab (the range display, in three sub-tabs, and the not attacking
@@ -28,9 +28,11 @@ local db = ns.db
 -- a plain frame, and settings that would change secure frames in combat wait
 -- for combat to end where they are applied (see Trinkets.lua). All rage bar
 -- settings are in Edit Mode (see RageBar.lua), so the page only explains them.
+-- The page builders take English text and show it in the player's language
+-- (see Locale.lua).
 -- The header shows the addon version from the TOC's ## Version line, and a
 -- Change Log button at the top right (see Changelog.lua).
--- SavedVariables: minimapOff, optTheme, optScale, tooltipIds, shoutOff, shoutTextOff, shoutFlashOff, shoutWarnOff,
+-- SavedVariables: minimapOff, optTheme, optScale, language, tooltipIds, shoutOff, shoutTextOff, shoutFlashOff, shoutWarnOff,
 --   shoutWarnSize, shoutColor, debuffOff, sunderOff, demoOff, rendOff, debuffFont,
 --   debuffTextColor, debuffTextPos, sunderAlertOff,
 --   demoAlertOff, shoutAlertOff, sunderAlertSec, demoAlertSec, shoutAlertSec,
@@ -62,6 +64,7 @@ local db = ns.db
 --   funCounts, fun<source>SoundOff, fun<source>EmoteOff
 --------------------------------------------------------------------------------
 local WIDTH, HEIGHT, NAV_W, HEAD_H = 840, 664, 150, 40
+local PICK_X, PICK_W = 130, 150 -- where a dropdown starts, from its control's left edge, and its width
 local MIN_SCALE, MAX_SCALE = 0.6, 2 -- how far the window can be scaled
 local WHITE = "Interface\\Buttons\\WHITE8X8"
 -- Window colors per theme (db.optTheme, see ns.LISTS.optTheme in Core.lua),
@@ -163,6 +166,13 @@ function ns.ToggleOptions()
 end
 
 function ns.BuildOptions()
+  -- Shown after picking another language, as the texts are set once, at login.
+  StaticPopupDialogs.WU_LANGUAGE = {
+    text = L["Reload the interface now to change WU's language?"], button1 = L["Reload"], button2 = L["Later"],
+    OnAccept = function() ReloadUI() end, timeout = 0, whileDead = true, hideOnEscape = true,
+  }
+  -- The other languages need more room than English for the same text.
+  if ns.language ~= "en" then WIDTH, PICK_X, PICK_W = 1040, 180, 200 end
   -- Named so Escape can close it (UISpecialFrames holds frame names).
   opt = CreateFrame("Frame", "WUOptionsFrame", UIParent, "BackdropTemplate")
   opt:SetSize(WIDTH, HEIGHT)
@@ -297,6 +307,14 @@ function ns.BuildOptions()
     return left, right
   end
 
+  -- Button on parent, at least w px wide and wider if its text needs it.
+  local function Button(parent, text, w)
+    local b = CreateFrame("Button", nil, parent, "UIPanelButtonTemplate")
+    b:SetText(L[text])
+    b:SetSize(math.max(w, b:GetTextWidth() + 20), 22)
+    return b
+  end
+
   -- Tab buttons across the top of p, one per entry of list ({ key, name }
   -- each), with a page under them for each; the first shows. The shown
   -- tab's name is in the accent color. Returns the pages by key.
@@ -309,11 +327,11 @@ function ns.BuildOptions()
         if theme then b:GetFontString():SetTextColor(RGB(k == shown and theme.accent or theme.text)) end
       end
     end
-    for i, info in ipairs(list) do
-      local b = CreateFrame("Button", nil, p, "UIPanelButtonTemplate")
-      b:SetSize(110, 22)
-      b:SetText(info[2])
-      b:SetPoint("TOPLEFT", 4 + (i - 1) * 116, -2)
+    local last
+    for _, info in ipairs(list) do
+      local b = Button(p, info[2], 110)
+      if last then b:SetPoint("LEFT", last, "RIGHT", 6, 0) else b:SetPoint("TOPLEFT", 4, -2) end
+      last = b
       b:SetScript("OnClick", function()
         shown = info[1]
         Draw()
@@ -347,10 +365,13 @@ function ns.BuildOptions()
   -- White text for names the player looks for on screen (keys, settings).
   local function Key(text) return "|cffffffff" .. text .. "|r" end
 
+  -- An options text in the player's language, its {names} in white.
+  local function Translate(text) return (L[text]:gsub("{(.-)}", Key)) end
+
   local function Heading(text)
     local fs = page:CreateFontString(nil, "OVERLAY", "GameFontNormal")
     fs:SetJustifyH("LEFT")
-    fs:SetText(text)
+    fs:SetText(L[text])
     Place(fs, 18, 0, true)
     local rule = page:CreateTexture(nil, "ARTWORK")
     rule:SetHeight(1)
@@ -366,7 +387,7 @@ function ns.BuildOptions()
     local fs = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     fs:SetJustifyH("LEFT")
     fs:SetSpacing(4)
-    fs:SetText(text)
+    fs:SetText(Translate(text))
     Place(fs, gap or 8, x, true)
     Paint(function(t) fs:SetTextColor(RGB(t.text)) end)
     return fs
@@ -375,6 +396,7 @@ function ns.BuildOptions()
   -- One text block with an accent-colored bullet before each line.
   local function Bullets(lines)
     local fs = Text("")
+    for i, line in ipairs(lines) do lines[i] = Translate(line) end
     Paint(function(t)
       local bullet = "|cff" .. t.accent .. "\226\128\162|r  "
       fs:SetText(bullet .. table.concat(lines, "\n" .. bullet))
@@ -393,7 +415,7 @@ function ns.BuildOptions()
     d:SetPoint("RIGHT", page, "RIGHT", -4, 0)
     d:SetJustifyH("LEFT")
     d:SetWordWrap(false)
-    d:SetText(desc)
+    d:SetText(L[desc])
     Place(c, 6)
     Paint(function(t)
       c:SetTextColor(RGB(t.accent))
@@ -433,7 +455,7 @@ function ns.BuildOptions()
     control.disabled, control.indent = disabled, indent
     control.label = control:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     control.label:SetPoint("LEFT", control, "LEFT", LABEL_X - indent, 0)
-    control.label:SetText(label)
+    control.label:SetText(L[label])
     control:SetScript("OnShow", RefreshControls)
     Place(control, 6, indent - (prev and prev.indent or 0))
     controls[#controls + 1] = control
@@ -467,9 +489,7 @@ function ns.BuildOptions()
     local value = page:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
     value:SetWidth(30)
     local function StepButton(text, dir)
-      local b = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-      b:SetSize(24, 22)
-      b:SetText(text)
+      local b = Button(page, text, 24)
       b:SetScript("OnClick", function()
         db[key] = math.min(high, math.max(low, db[key] + dir * step))
         apply()
@@ -528,10 +548,10 @@ function ns.BuildOptions()
     local ch = CreateFrame("Frame", nil, page)
     ch:SetSize(26, 26)
     local dd = CreateFrame("DropdownButton", nil, page, "WowStyle1DropdownTemplate")
-    dd:SetWidth(150)
+    dd:SetWidth(PICK_W)
     dd:SetupMenu(function(_, root)
       for _, o in ipairs(getList()) do
-        root:CreateRadio(o[2], function() return get() == o[1] end, function()
+        root:CreateRadio(L[o[2]], function() return get() == o[1] end, function()
           set(o[1])
           RefreshControls()
         end)
@@ -541,7 +561,7 @@ function ns.BuildOptions()
     function ch:Draw() dd:GenerateMenu() end
     function ch:SetEnabled(on) dd:SetEnabled(on) end
     AddControl(ch, label, -4, disabled)
-    dd:SetPoint("LEFT", ch, "LEFT", 130, 0)
+    dd:SetPoint("LEFT", ch, "LEFT", PICK_X, 0)
   end
 
   -- Dropdown for db[key], one of the ns.LISTS[key] choices (see Core.lua), or
@@ -580,7 +600,7 @@ function ns.BuildOptions()
     grid:SetSize(perRow * (SLOT + SLOT_GAP), math.ceil(max / perRow) * (SLOT + SLOT_GAP))
     local empty = grid:CreateFontString(nil, "OVERLAY", "GameFontDisable")
     empty:SetPoint("TOPLEFT", 0, -4)
-    empty:SetText(spec.empty or "")
+    empty:SetText(L[spec.empty or ""])
     local slots, from = {}, nil
     function grid:Draw()
       local list = spec.list()
@@ -644,7 +664,7 @@ function ns.BuildOptions()
         local _, name = spec.look(spec.list()[i])
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
         GameTooltip:AddLine(name or "?", 1, 1, 1)
-        GameTooltip:AddLine(spec.tip or "Click: select. Drag: move.", 0.8, 0.8, 0.8, true)
+        GameTooltip:AddLine(L[spec.tip or "Click: select. Drag: move."], 0.8, 0.8, 0.8, true)
         GameTooltip:Show()
       end)
       b:SetScript("OnLeave", GameTooltip_Hide)
@@ -698,9 +718,7 @@ function ns.BuildOptions()
       })
     end)
     AddControl(sw, label, 0, disabled)
-    sw.reset = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-    sw.reset:SetSize(80, 22)
-    sw.reset:SetText("Default")
+    sw.reset = Button(page, "Default", 80)
     sw.reset:SetPoint("LEFT", sw.label, "RIGHT", 12, 0)
     sw.reset:SetScript("OnClick", function()
       local c = ns.Default(key)
@@ -734,8 +752,7 @@ function ns.BuildOptions()
     Heading("Swing timer")
     Text("A bar for each hand that shows how long until your next swing.")
     OnOff("Turn on Swing Timer", "swingOff", Apply)
-    Text("Move it, snap it to the rage bar and set its size, text and when it shows in " .. Key("Edit Mode")
-      .. " (" .. Key("WU Swing Timer") .. ").")
+    Text("Move it, snap it to the rage bar and set its size, text and when it shows in {Edit Mode} ({WU Swing Timer}).")
     Heading("Colors")
     ColorSwatch("Main hand", "swingMainColor", Apply, Off, true)
     ColorSwatch("Off hand", "swingOffColor", Apply, Off, true)
@@ -756,14 +773,14 @@ function ns.BuildOptions()
     ColorSwatch("Cleave", "swingCleaveColor", Apply, NoQueue, true)
     Heading("Slam")
     Text("Marks the end of the main-hand bar, where a Slam started then would land with or after your swing, and a global"
-      .. " cooldown (1.5 sec) before the swing. Not shown with " .. Key("Improved Slam") .. ".")
+      .. " cooldown (1.5 sec) before the swing. Not shown with {Improved Slam}.")
     Choice("Show", "swingSlam", Apply, Off)
     Slider("Length of the mark (ms)", "swingSlamMs", 0, 500, Apply, NoSlam, 10)
     OnOff("Global cooldown line", "swingSlamLineOff", Apply, NoSlam)
     ColorSwatch("Mark color", "swingSlamColor", Apply, NoSlam, true)
     Heading("Good to know")
     Bullets({
-      "The game has its own swing timer: search " .. Key("swing") .. " in the game's options to turn it off.",
+      "The game has its own swing timer: search {swing} in the game's options to turn it off.",
       "In combat, a change in attack speed shows from your next swing.",
     })
     ShowSub("setup")
@@ -773,42 +790,44 @@ function ns.BuildOptions()
   Begin(left)
   Heading("Rage bar setup")
   Bullets({
-    "Press " .. Key("Esc") .. ", choose " .. Key("Edit Mode") .. " and click the " .. Key("WU Rage Bar") .. ".",
-    Key("Style") .. ", " .. Key("Border") .. ", " .. Key("Color") .. " and "
-      .. Key("Bar Size") .. " change the look.",
-    Key("Mark I") .. ", " .. Key("Mark II") .. " and " .. Key("Mark III") .. " set the glow points; 0 turns one off.",
-    Key("Only Show in Combat") .. " or " .. Key("Disable Rage Bar") .. " hide it.",
-    "Druids only see it in " .. Key("Bear Form") .. " and " .. Key("Dire Bear Form") .. ".",
+    "Press {Esc}, choose {Edit Mode} and click the {WU Rage Bar}.",
+    "{Style}, {Border}, {Color} and {Bar Size} change the look.",
+    "{Mark I}, {Mark II} and {Mark III} set the glow points; 0 turns one off.",
+    "{Only Show in Combat} or {Disable Rage Bar} hide it.",
+    "Druids only see it in {Bear Form} and {Dire Bear Form}.",
   })
 
   Heading("Moving the bar")
   Bullets({
-    "Drag it, or click it and use the " .. Key("arrow keys") .. " (" .. Key("Shift") .. ": 10 pixels).",
+    "Drag it, or click it and use the {arrow keys} ({Shift}: 10 pixels).",
     "Each Edit Mode layout keeps its own position.",
   })
 
   if ns.isWarrior then
     Heading("Cooldown bars")
     Bullets({
-      "Set them up on the " .. Key("CDM") .. " tab, and the trinket bars on " .. Key("Trinket") .. ".",
-      "Move and size them in " .. Key("Edit Mode") .. ", where each has a " .. Key("WU") .. " name.",
+      "Set them up on the {CDM} tab, and the trinket bars on {Trinket}.",
+      "Move and size them in {Edit Mode}, where each has a {WU} name.",
     })
   end
 
   Heading("Minimap icon")
-  Text("Click it to open these options" .. (ns.isWarrior and "; right-click to unlock the trinket bars" or "")
-    .. ". Drag it around the minimap's edge to move it.")
+  Text(ns.isWarrior and "Click it to open these options; right-click to unlock the trinket bars. Drag it around the minimap's edge to move it."
+    or "Click it to open these options. Drag it around the minimap's edge to move it.")
   OnOff("Show minimap icon", "minimapOff", ns.RefreshMinimap)
 
   Heading("Options window")
   Choice("Colors", "optTheme", Repaint)
+  Choice("Language", "language", function()
+    if db.language ~= ns.language then StaticPopup_Show("WU_LANGUAGE") end
+  end)
 
   Begin(right)
   if ns.isWarrior then
     Heading("Range display")
     Bullets({
       "Shows how far your enemy target is, colored by what you can do from there.",
-      "Set it up on the " .. Key("Range") .. " tab; move it in " .. Key("Edit Mode") .. " (" .. Key("WU Range Display") .. ").",
+      "Set it up on the {Range} tab; move it in {Edit Mode} ({WU Range Display}).",
     })
   end
 
@@ -845,9 +864,7 @@ function ns.BuildOptions()
     Heading("Audio alert voice")
     Choice("Voice", "alertVoice", Nothing)
     Choice("Sound channel", "alertChannel", Nothing)
-    local test = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-    test:SetSize(80, 22)
-    test:SetText("Test")
+    local test = Button(page, "Test", 80)
     test:SetScript("OnClick", function() ns.PlayAlert("sunder_armor") end)
     Place(test, 8, 4)
   end
@@ -881,10 +898,10 @@ function ns.BuildOptions()
     Begin(left)
     Heading("Distance to your target")
     Bullets({
-      Key("Green") .. " melee, " .. Key("blue") .. " Charge, Intercept, Throw or Shoot while you can use it now.",
-      Key("Red") .. " dead zone, " .. Key("grey") .. " out of range or a friendly player.",
-      Key("no data") .. ": the game gave no range answer.",
-      "Move it in " .. Key("Edit Mode") .. " (" .. Key("WU Range Display") .. ").",
+      "{Green} melee, {blue} Charge, Intercept, Throw or Shoot while you can use it now.",
+      "{Red} dead zone, {grey} out of range or a friendly player.",
+      "{no data}: the game gave no range answer.",
+      "Move it in {Edit Mode} ({WU Range Display}).",
     })
     Heading("Show")
     OnOff("Show range display", "rangeOff", ns.RefreshRange)
@@ -893,8 +910,7 @@ function ns.BuildOptions()
     OnOff("Show \"yd\" after the number", "rangeUnitOff", ns.RefreshRange,
       function() return db.rangeOff or db.rangeLook == "badge" end)
     Heading("Credits")
-    Text("Thanks to " .. Key("artand") .. " (Andrii Zolotarenko), creator of the "
-      .. Key("Good Range") .. " addon, for the idea behind this range display. "
+    Text("Thanks to {artand} (Andrii Zolotarenko), creator of the {Good Range} addon, for the idea behind this range display. "
       .. "It is adapted from Good Range under the MIT license.")
 
     Begin(right)
@@ -914,7 +930,7 @@ function ns.BuildOptions()
     Heading("Nameplate")
     Bullets({
       "Puts the display on your target's nameplate, with the same look.",
-      Key("Nameplate") .. " uses the screen spot while the target has no nameplate.",
+      "{Nameplate} uses the screen spot while the target has no nameplate.",
     })
     local function NoPlate() return db.rangeOff or db.rangePlace == "screen" end
     Choice("Show on", "rangePlace", ns.RefreshRange, Off)
@@ -925,7 +941,7 @@ function ns.BuildOptions()
     Heading("Focus and mouseover")
     Bullets({
       "Small labels with the distance to your focus and to the unit under the mouse.",
-      "Move the focus label in " .. Key("Edit Mode") .. " (" .. Key("WU Range Focus") .. "); with nameplates on, it sits on the focus's nameplate.",
+      "Move the focus label in {Edit Mode} ({WU Range Focus}); with nameplates on, it sits on the focus's nameplate.",
     })
     OnOff("Focus label", "rangeFocusOff", ns.RefreshRange, Off)
     OnOff("Mouseover label", "rangeMouseOff", ns.RefreshRange, Off)
@@ -937,7 +953,7 @@ function ns.BuildOptions()
     Begin(left)
     Heading("Zones")
     Bullets({
-      Key("Automatic") .. " zones follow what you can use right now.",
+      "{Automatic} zones follow what you can use right now.",
       "Untick it to set them by hand, in a row from 0 yd: each ends where you set it.",
       "Set a zone's end to the one before it to leave it out.",
     })
@@ -968,7 +984,7 @@ function ns.BuildOptions()
     Bullets({
       "Flashes NOT ATTACKING!! while your auto attack is on but you aren't hitting your target: too far away, or facing the wrong way.",
       "Works with the range display off too.",
-      "Move it in " .. Key("Edit Mode") .. " (" .. Key("WU Not Attacking") .. ").",
+      "Move it in {Edit Mode} ({WU Not Attacking}).",
     })
     OnOff("Show not attacking alert", "oorOff", ns.RefreshNotAttacking)
     Heading("Flash")
@@ -1027,10 +1043,10 @@ function ns.BuildOptions()
       local pick = CreateFrame("Frame", nil, page)
       pick:SetSize(26, 26)
       local dd = CreateFrame("DropdownButton", nil, page, "WowStyle1DropdownTemplate")
-      dd:SetWidth(150)
+      dd:SetWidth(PICK_W)
       dd:SetupMenu(function(_, root)
         for _, s in ipairs(ns.STANCES) do
-          root:CreateRadio(s.name, function() return stance == s end, function()
+          root:CreateRadio(L[s.name], function() return stance == s end, function()
             stance, selected = s, 1
             RefreshControls()
           end)
@@ -1039,7 +1055,7 @@ function ns.BuildOptions()
       function pick:Draw() dd:GenerateMenu() end
       function pick:SetEnabled() end
       AddControl(pick, "Stance", -4)
-      dd:SetPoint("LEFT", pick, "LEFT", 130, 0)
+      dd:SetPoint("LEFT", pick, "LEFT", PICK_X, 0)
     end
 
     -- Stances sub-tab: one stance at a time, picked from the dropdown at the
@@ -1056,11 +1072,11 @@ function ns.BuildOptions()
     StancePick()
     Bullets({
       "Each stance has its own bar, shown while you are in it.",
-      "Pick which abilities are on it on the " .. Key("Abilities") .. " tab.",
+      "Pick which abilities are on it on the {Abilities} tab.",
       "Each icon shows its cooldown and the time left.",
       "Abilities you haven't learned are left off.",
-      "Change how the icons look on the " .. Key("Appearance") .. " tab; an ability can have its own glow type.",
-      "Move it and set its size in " .. Key("Edit Mode") .. " (" .. Key("WU Cooldown Bar") .. ").",
+      "Change how the icons look on the {Appearance} tab; an ability can have its own glow type.",
+      "Move it and set its size in {Edit Mode} ({WU Cooldown Bar}).",
     })
     Heading("Settings")
     OnOff("Show cooldown bar", BarKey, ns.RefreshCooldowns)
@@ -1068,7 +1084,7 @@ function ns.BuildOptions()
 
     Begin(right)
     Heading("Bar order")
-    Text(Key("Click") .. " an icon to set it up below. " .. Key("Drag") .. " it onto another to move it"
+    Text("{Click} an icon to set it up below. {Drag} it onto another to move it"
       .. " (top left is leftmost on the bar).")
     -- The stance's ability on the selected slot (nil when its bar has none).
     -- Moves the selection back in range when abilities were taken off.
@@ -1126,8 +1142,8 @@ function ns.BuildOptions()
     Heading("Stance")
     StancePick()
     Bullets({
-      Key("Click") .. " an ability to put it on the stance's bar or take it off. A gold tick marks the ones on it.",
-      "An ability you add goes at the end of the bar; move it on the " .. Key("Stances") .. " tab.",
+      "{Click} an ability to put it on the stance's bar or take it off. A gold tick marks the ones on it.",
+      "An ability you add goes at the end of the bar; move it on the {Stances} tab.",
       "Any ability can go on any stance's bar, even one you can't use in that stance (it shows greyed out).",
       "Abilities you haven't learned are left off the bar.",
     })
@@ -1155,10 +1171,10 @@ function ns.BuildOptions()
 
     Heading("On the player frame")
     Bullets({
-      "A bar behind your name empties as " .. Key("Battle Shout") .. " runs out.",
+      "A bar behind your name empties as {Battle Shout} runs out.",
       "A countdown at the end of your name shows the time left.",
-      "Your name flashes " .. Key("red") .. " while Battle Shout is missing in combat.",
-      Key("Battle Shout Missing") .. " also shows above the player frame then.",
+      "Your name flashes {red} while Battle Shout is missing in combat.",
+      "{Battle Shout Missing} also shows above the player frame then.",
       "Out of combat, nothing shows while Battle Shout is missing.",
     })
 
@@ -1172,8 +1188,8 @@ function ns.BuildOptions()
     ColorSwatch("Bar color", "shoutColor", ns.RefreshShout, TimerOff)
 
     Heading("Audio alert")
-    Text("Says " .. Key("Battle Shout") .. " in combat when it is about to run out, or when you enter combat"
-      .. " without it. Voice and sound channel are on the " .. Key("General") .. " tab.")
+    Text("Says {Battle Shout} in combat when it is about to run out, or when you enter combat"
+      .. " without it. Voice and sound channel are on the {General} tab.")
     OnOff("Battle Shout alert", "shoutAlertOff", Nothing)
     Stepper("Seconds left when it plays", "shoutAlertSec", 0, 10, 1, Nothing, function() return db.shoutAlertOff end)
 
@@ -1186,13 +1202,12 @@ function ns.BuildOptions()
 
     Heading("On your target")
     Bullets({
-      Key("Sunder Armor") .. " shows its stacks (from 2 up) and the time left.",
-      Key("Demoralizing Shout") .. " shows the time left; " .. Key("Demoralizing Roar") .. " and "
-        .. Key("Curse of Weakness") .. " count too.",
-      Key("Rend") .. " shows the time left (off until you turn it on).",
+      "{Sunder Armor} shows its stacks (from 2 up) and the time left.",
+      "{Demoralizing Shout} shows the time left; {Demoralizing Roar} and {Curse of Weakness} count too.",
+      "{Rend} shows the time left (off until you turn it on).",
       "A dimmed icon means that debuff is missing.",
       "It shows while you target an enemy, and counts every player's debuffs.",
-      "Move it and set its size in " .. Key("Edit Mode") .. " (" .. Key("WU Debuffs") .. ").",
+      "Move it and set its size in {Edit Mode} ({WU Debuffs}).",
     })
 
     Heading("Settings")
@@ -1212,7 +1227,7 @@ function ns.BuildOptions()
       "In combat, says the debuff's name when it is about to fall off your target.",
       "Read from the target (or its nameplate) when the game allows; otherwise timed from your casts.",
       "A Sunder or Rend that is dodged, parried or misses is taken back when you're solo.",
-      "Rend says " .. Key("Rend") .. " in your voice, or plays " .. Key("Do You Bleed?") .. " when ticked.",
+      "Rend says {Rend} in your voice, or plays {Do You Bleed?} when ticked.",
     })
     OnOff("Sunder Armor alert", "sunderAlertOff", Nothing)
     Stepper("Seconds left", "sunderAlertSec", 0, 10, 1, Nothing, function() return db.sunderAlertOff end)
@@ -1222,9 +1237,7 @@ function ns.BuildOptions()
     OnOff("Rend alert", "rendAlertOff", Nothing)
     Stepper("Seconds left", "rendAlertSec", 0, 10, 1, Nothing, RendAlertOff)
     OnOff("Play \"Do You Bleed?\" for Rend", "rendBleedOff", Nothing, RendAlertOff)
-    local rendTest = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-    rendTest:SetSize(80, 22)
-    rendTest:SetText("Test")
+    local rendTest = Button(page, "Test", 80)
     rendTest:SetScript("OnClick", ns.PlayRendAlert)
     Place(rendTest, 8, 4)
 
@@ -1236,10 +1249,10 @@ function ns.BuildOptions()
     Begin(left)
     Heading("Execute alert")
     Bullets({
-      "Shows while your target is in " .. Key("Execute") .. " range: 20% health or less.",
+      "Shows while your target is in {Execute} range: 20% health or less.",
       "The effects burst out when Execute is ready, once per enemy each fight.",
       "In combat the game hides the target's health, so that also takes the right stance and enough rage.",
-      "Move it in " .. Key("Edit Mode") .. " (" .. Key("WU Execute") .. ").",
+      "Move it in {Edit Mode} ({WU Execute}).",
     })
     OnOff("Show Execute alert", "execOff", ns.RefreshExecute)
     Heading("Effects")
@@ -1257,9 +1270,7 @@ function ns.BuildOptions()
     Stepper("Size of slashes (%)", "execSize", 50, 200, 10, ns.RefreshExecute, ExecuteOff)
     Heading("Test")
     Text("Hides this window and shows the effects for a few seconds.")
-    local execTest = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-    execTest:SetSize(80, 22)
-    execTest:SetText("Test")
+    local execTest = Button(page, "Test", 80)
     execTest:SetScript("OnClick", ns.TestExecute)
     Place(execTest, 8, 4)
 
@@ -1273,10 +1284,10 @@ function ns.BuildOptions()
     Heading("Custom cooldowns")
     Bullets({
       "Tracks the cooldowns you add here, in the order you set.",
-      "Type a " .. Key("spell ID") .. " or an " .. Key("item ID") .. " (for trinkets) and press " .. Key("Add") .. ".",
+      "Type a {spell ID} or an {item ID} (for trinkets) and press {Add}.",
       "An ID that is both counts as an item you carry, then a spell you know.",
       "Find IDs on Wowhead: the number in the page's address.",
-      "Move it and set its size in " .. Key("Edit Mode") .. " (" .. Key("WU Custom Bar") .. ").",
+      "Move it and set its size in {Edit Mode} ({WU Custom Bar}).",
     })
     Heading("Settings")
     OnOff("Show custom bar", "customOff", ns.RefreshCustom)
@@ -1301,23 +1312,21 @@ function ns.BuildOptions()
       if C_Spell.DoesSpellExist(id) then return "spell" end
     end
     -- Adds the ID in the box as whatever KindOf finds.
-    local add = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-    add:SetSize(80, 22)
-    add:SetText("Add")
+    local add = Button(page, "Add", 80)
     add:SetPoint("LEFT", box, "RIGHT", 8, 0)
     add:SetScript("OnClick", function()
       local id = tonumber(box:GetText())
       local kind = id and KindOf(id)
       if #db.customList >= ns.CUSTOM_MAX then
-        status:SetText("The bar holds " .. ns.CUSTOM_MAX .. " at most.")
+        status:SetText(L["The bar holds %d at most."]:format(ns.CUSTOM_MAX))
       elseif not kind then
-        status:SetText("No spell or item with that ID.")
+        status:SetText(L["No spell or item with that ID."])
       else
         if kind == "item" then C_Item.RequestLoadItemDataByID(id) end
         table.insert(db.customList, { kind = kind, id = id })
         picked = #db.customList
         box:SetText("")
-        status:SetText("Added " .. kind .. " " .. id .. ".")
+        status:SetText(L["Added %s %d."]:format(L[kind], id))
         ns.RefreshCustom()
         RefreshControls()
       end
@@ -1327,7 +1336,7 @@ function ns.BuildOptions()
 
     Begin(right)
     Heading("Tracked")
-    Text(Key("Click") .. " an icon to set it up below. " .. Key("Drag") .. " it onto another to move it"
+    Text("{Click} an icon to set it up below. {Drag} it onto another to move it"
       .. " (top left is leftmost on the bar).")
     -- The selected entry, or nil while the list is empty.
     local function Entry()
@@ -1338,7 +1347,7 @@ function ns.BuildOptions()
       list = function() return db.customList end,
       look = function(e)
         local name, tex = ns.CustomInfo(e)
-        return tex or 134400, name or (e.kind == "item" and "Item " or "Spell ") .. e.id, e.off,
+        return tex or 134400, name or L[e.kind == "item" and "Item %d" or "Spell %d"]:format(e.id), e.off,
           e.kind == "spell" and not e.noGlow
       end,
       selected = function() return picked end,
@@ -1362,7 +1371,7 @@ function ns.BuildOptions()
         return
       end
       local name, tex = ns.CustomInfo(e)
-      self.label:SetText("|T" .. (tex or 134400) .. ":18|t  " .. Key(name or "") .. " (" .. e.kind .. " " .. e.id .. ")")
+      self.label:SetText("|T" .. (tex or 134400) .. ":18|t  " .. Key(name or "") .. " (" .. L[e.kind] .. " " .. e.id .. ")")
     end
     function info:SetEnabled() end
     AddControl(info, "", -4)
@@ -1382,9 +1391,7 @@ function ns.BuildOptions()
         Entry().glowStyle = v ~= "default" and v or nil
         ns.RefreshCustom()
       end, function() return NotSpell() or Entry().noGlow end)
-    local remove = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-    remove:SetSize(80, 22)
-    remove:SetText("Remove")
+    local remove = Button(page, "Remove", 80)
     remove:SetScript("OnClick", function()
       if not Entry() then return end
       table.remove(db.customList, picked)
@@ -1414,7 +1421,7 @@ function ns.BuildOptions()
     Choice("Icon", "cdLook", Look)
     Bullets({
       "An icon still greys out while you can't use it (no rage, or its trigger hasn't happened).",
-      Key("Hidden") .. " icons keep their place on the bar.",
+      "{Hidden} icons keep their place on the bar.",
       "This is for every cooldown bar: each stance's and the custom bar.",
       "Items on the custom bar only show their cooldown.",
     })
@@ -1434,7 +1441,7 @@ function ns.BuildOptions()
       ns.SetIconGlow(f, true)
       local label = preview:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
       label:SetPoint("TOP", f, "BOTTOM", 0, -4)
-      label:SetText(i == 1 and "Ready" or "On cooldown")
+      label:SetText(L[i == 1 and "Ready" or "On cooldown"])
     end
     function preview:Draw()
       ns.PreviewIcon(readyIcon, true)
@@ -1463,10 +1470,10 @@ function ns.BuildOptions()
     Begin(left)
     Heading("Trinket bar")
     Bullets({
-      Key("Click") .. " a trinket, or its key (" .. Key("Key Bindings") .. "), to use it.",
+      "{Click} a trinket, or its key ({Key Bindings}), to use it.",
       "Hover a slot to swap in an item from your bags; a pick made in combat goes on when it ends.",
-      Key("Alt+click") .. " a trinket in that list to add it to the slot's rotation (on " .. Key("Auto") .. ").",
-      "Move the bars in " .. Key("Edit Mode") .. ", or " .. Key("right-click") .. " the minimap icon to unlock and drag them.",
+      "{Alt+click} a trinket in that list to add it to the slot's rotation (on {Auto}).",
+      "Move the bars in {Edit Mode}, or {right-click} the minimap icon to unlock and drag them.",
     })
     OnOff("Show trinket bar", "trinketOff", ns.RefreshTrinkets)
     OnOff("Show the list on hover", "trinketMenuOff", ns.RefreshTrinkets)
@@ -1476,7 +1483,7 @@ function ns.BuildOptions()
     Choice("Bar border", "trinketBorder", ns.RefreshTrinkets)
     Begin(right)
     Heading("Credits")
-    Text("Adapted from " .. Key("Forever Trinket Menu") .. " by " .. Key("sk0lu") .. " (MIT license).")
+    Text("Adapted from {Forever Trinket Menu} by {sk0lu} (MIT license).")
 
     left, right = Columns(sub.auto)
     Begin(left)
@@ -1495,7 +1502,7 @@ function ns.BuildOptions()
     Begin(right)
     Heading("Rotation")
     Text("When your trinket is on cooldown, the first ready one on the list goes on (in combat, when combat ends)."
-      .. " " .. Key("Drag") .. " to change the order.")
+      .. " {Drag} to change the order.")
     for i, slot in ipairs({ 13, 14 }) do
       local picked = 1
       local function Rotation() return db.trinketQueue[slot] end
@@ -1504,7 +1511,7 @@ function ns.BuildOptions()
       SlotGrid(6, 6, {
         list = Rotation,
         look = function(id)
-          return C_Item.GetItemIconByID(id), C_Item.GetItemNameByID(id) or ("Item " .. id), false, false
+          return C_Item.GetItemIconByID(id), C_Item.GetItemNameByID(id) or L["Item %d"]:format(id), false, false
         end,
         selected = function() return picked end,
         select = function(n) picked = n end,
@@ -1514,9 +1521,7 @@ function ns.BuildOptions()
         end,
         empty = "Alt+click trinkets in the swap list to add them.",
       }).disabled = Off
-      local remove = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-      remove:SetSize(130, 22)
-      remove:SetText("Remove selected")
+      local remove = Button(page, "Remove selected", 130)
       remove:SetScript("OnClick", function()
         if Rotation()[picked] then table.remove(Rotation(), picked) end
         RefreshControls()
@@ -1551,9 +1556,7 @@ function ns.BuildOptions()
       Text("The numbers above your target: damage you deal, heals, misses. Lift them when nameplates hide them."
         .. " This is a game setting, so it stays even with WU off.")
       Slider("Target height", { get = ns.GetTargetHeight, set = ns.SetTargetHeight }, -100, 200, Nothing)
-      local reset = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-      reset:SetSize(120, 22)
-      reset:SetText("Reset height")
+      local reset = Button(page, "Reset height", 120)
       reset:SetScript("OnClick", function()
         ns.SetTargetHeight(0)
         RefreshControls()
@@ -1564,7 +1567,7 @@ function ns.BuildOptions()
     end
 
     Heading("Credits")
-    Text("Adapted from " .. Key("SCT Mover") .. " by " .. Key("KidMoxie") .. " (MIT license).")
+    Text("Adapted from {SCT Mover} by {KidMoxie} (MIT license).")
 
     Begin(right)
     local function Off() return not ns.SelfTextOn() end
@@ -1583,22 +1586,17 @@ function ns.BuildOptions()
     end, Off)
     Slider("Horizontal", "ctX", -ns.CT_MAX_X, ns.CT_MAX_X, ns.RefreshCombatText, Off)
     Slider("Vertical", "ctY", -ns.CT_MAX_Y, ns.CT_MAX_Y, ns.RefreshCombatText, Off)
-    local move = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-    move:SetSize(80, 22)
-    move:SetText("Move")
+    local move = Button(page, "Move", 80)
     move:SetScript("OnClick", ns.MoveSelfText)
     Place(move, 8, 4)
-    local resetPos = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-    resetPos:SetSize(120, 22)
-    resetPos:SetText("Reset position")
+    local resetPos = Button(page, "Reset position", 120)
     resetPos:SetPoint("LEFT", move, "RIGHT", 8, 0)
     resetPos:SetScript("OnClick", function()
       db.ctX, db.ctY = 0, 0
       ns.RefreshCombatText()
       RefreshControls()
     end)
-    Text(Key("Move") .. " shows a box with sample text where self text starts: drag it, then click "
-      .. Key("Done") .. ". Not in combat.")
+    Text("{Move} shows a box with sample text where self text starts: drag it, then click {Done}. Not in combat.")
 
     sub.cursor:SetScript("OnShow", function() ns.cursorPreview = true end)
     sub.cursor:SetScript("OnHide", function() ns.cursorPreview = false end)
@@ -1616,8 +1614,8 @@ function ns.BuildOptions()
       function(on) db.cursorHideMenus = on end, CursorOff)
     Choice("Mouselook", "cursorMouselook", Nothing, CursorOff)
     Bullets({
-      Key("Always, force in combat") .. " also shows it in combat where it is hidden.",
-      Key("Mouselook") .. " is while you hold the right mouse button to turn the camera: the ring stays"
+      "{Always, force in combat} also shows it in combat where it is hidden.",
+      "{Mouselook} is while you hold the right mouse button to turn the camera: the ring stays"
         .. " where the cursor was, and can show even where it is hidden and shrink.",
     })
 
@@ -1631,11 +1629,11 @@ function ns.BuildOptions()
       function() return db.cursorOff or db.cursorColorMode ~= "custom" end, true)
     Choice("Aggro", "cursorAggro", ns.RefreshCursor, CursorOff)
     Bullets({
-      Key("Global cooldown") .. ": the Classic ring sweeps and the Modern ring pulses, and both pop when it ends.",
-      Key("Aggro") .. " turns the ring red on a hostile target, or while you have threat on it.",
+      "{Global cooldown}: the Classic ring sweeps and the Modern ring pulses, and both pop when it ends.",
+      "{Aggro} turns the ring red on a hostile target, or while you have threat on it.",
     })
     Heading("Credits")
-    Text("Adapted from " .. Key("Hello Cursor") .. " by " .. Key("Daniel Peters") .. " (MIT license).")
+    Text("Adapted from {Hello Cursor} by {Daniel Peters} (MIT license).")
 
     -- The switch also turns the target highlight and health bar style on or off.
     local Apply, Mark, Bar = ns.RefreshThreat, ns.RefreshTargetHighlight, ns.RefreshNameplateBar
@@ -1655,10 +1653,9 @@ function ns.BuildOptions()
     Text("Who has each enemy, and who is about to take it.")
     OnOff("Turn on Threat", "threatOff", All)
     Choice("Role", "threatRole", Apply, ThreatOff)
-    Text(Key("Automatic") .. ": Tank with the tank role, Damage otherwise.")
+    Text("{Automatic}: Tank with the tank role, Damage otherwise.")
     Heading("Threat list")
-    Text("Everyone on your target, highest first. Move it and set its rows and width in " .. Key("Edit Mode")
-      .. " (" .. Key("WU Threat List") .. ").")
+    Text("Everyone on your target, highest first. Move it and set its rows and width in {Edit Mode} ({WU Threat List}).")
     OnOff("Show threat list", "threatListOff", Apply, ThreatOff)
     Stepper("Warn at (%)", "threatWarnPct", 50, 100, 5, Apply, ThreatOff)
     Stepper("Warn seconds before", "threatWarnSec", 0, 10, 1, Apply, ThreatOff)
@@ -1671,13 +1668,12 @@ function ns.BuildOptions()
     ColorSwatch("Danger", "threatColorDanger", Apply, ThreatOff, true)
     ColorSwatch("Other tank", "threatColorOther", Apply, ThreatOff, true)
     Bullets({
-      Key("Tank") .. ": safe while you hold it, warning while it is slipping, danger once it is lost, other tank"
+      "{Tank}: safe while you hold it, warning while it is slipping, danger once it is lost, other tank"
         .. " while a tank or main tank in your group has it.",
-      Key("Damage") .. ": safe below 100%, warning at 100%, danger once it is on you.",
+      "{Damage}: safe below 100%, warning at 100%, danger once it is on you.",
     })
     Heading("Credits")
-    Text("Ideas from " .. Key("Threat Plates") .. ", " .. Key("Threat Box") .. " (jonlipin) and "
-      .. Key("ThreatClassic2") .. " (dfherr). The code and art are WU's own.")
+    Text("Ideas from {Threat Plates}, {Threat Box} (jonlipin) and {ThreatClassic2} (dfherr). The code and art are WU's own.")
 
     left, right = Columns(tab.plates)
     Begin(left)
@@ -1689,11 +1685,11 @@ function ns.BuildOptions()
     Pick("Nameplate size", function() return SIZES end, ns.GetNameplateSize, ns.SetNameplateSize)
     OnOff("Show level", "plateLevelOff", Bar, ThreatOff)
     Bullets({
-      Key("Modern") .. " looks like Threat Plates: a shaded bar with a thin dark outline, no gold border, and the"
+      "{Modern} looks like Threat Plates: a shaded bar with a thin dark outline, no gold border, and the"
         .. " level inside the bar.",
-      Key("Classic") .. " is the glossy fill of the Classic rage bar.",
-      "Back to " .. Key("Game default") .. " bars after a " .. Key("/reload") .. ".",
-      Key("Nameplate size") .. " is the game's own setting, so it works with Threat off and stays with WU off."
+      "{Classic} is the glossy fill of the Classic rage bar.",
+      "Back to {Game default} bars after a {/reload}.",
+      "{Nameplate size} is the game's own setting, so it works with Threat off and stays with WU off."
         .. " Picked in combat, it changes when combat ends.",
     })
     Begin(right)
@@ -1702,7 +1698,7 @@ function ns.BuildOptions()
     OnOff("Threat number", "threatNumberOff", Apply, ThreatOff)
     OnOff("Name on your target's nameplate", "threatNameOff", Apply, ThreatOff)
     Bullets({
-      "In combat, the health bar and its outline are in your threat color (see " .. Key("General") .. ")."
+      "In combat, the health bar and its outline are in your threat color (see {General})."
         .. " Your target's own bar color, if on, covers it.",
       "The number is your threat, where 100% takes the enemy. While you hold it, it is the next highest"
         .. " player's instead.",
@@ -1719,9 +1715,7 @@ function ns.BuildOptions()
       return MarkOff() or db.targetStyle == "border" or db.targetStyle == "glow"
     end)
     Bullets({
-      Key("Border") .. " is a line around the health bar and " .. Key("Glow") .. " a soft fade around it. "
-        .. Key("Arrow") .. " and " .. Key("Amazing Arrow") .. " point down onto it; " .. Key("Curved Arrow")
-        .. " arcs in onto its left or right end.",
+      "{Border} is a line around the health bar and {Glow} a soft fade around it. {Arrow} and {Amazing Arrow} point down onto it; {Curved Arrow} arcs in onto its left or right end.",
       "The style color tints the arrows; white keeps the Amazing Arrow's steel.",
       "Border and Glow sit just outside the threat outline, so both show.",
     })
@@ -1761,9 +1755,7 @@ function ns.BuildOptions()
     Choice("Sound", "funSound", Nothing, Off)
     Choice("Sound channel", "funChannel", Nothing, Off)
     Slider("Quiet time between sounds (seconds)", "funQuiet", 0, 5, Nothing, Off)
-    local test = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-    test:SetSize(80, 22)
-    test:SetText("Test")
+    local test = Button(page, "Test", 80)
     test:SetScript("OnClick", ns.PlayFun)
     Place(test, 8, 4)
     Heading("RP emotes")
@@ -1789,7 +1781,7 @@ function ns.BuildOptions()
     local function Cell(row, x, text, font)
       local fs = row:CreateFontString(nil, "OVERLAY", font or "GameFontHighlight")
       fs:SetPoint("LEFT", x, 0)
-      fs:SetText(text)
+      fs:SetText(L[text])
       return fs
     end
     local headings = Row()
@@ -1824,9 +1816,9 @@ function ns.BuildOptions()
       hover:SetHighlightTexture("Interface\\Buttons\\ButtonHilight-Square", "ADD")
       hover:SetScript("OnEnter", function(self)
         GameTooltip:SetOwner(self, "ANCHOR_RIGHT")
-        GameTooltip:SetText(name .. " emotes")
-        for _, e in ipairs(emotes) do GameTooltip:AddLine(UnitName("player") .. " " .. e, 1, 0.5, 0.25, true) end
-        GameTooltip:AddLine("One is picked at random each time.", 0.8, 0.8, 0.8, true)
+        GameTooltip:SetText(L["%s emotes"]:format(L[name]))
+        for _, e in ipairs(emotes) do GameTooltip:AddLine(UnitName("player") .. " " .. L[e], 1, 0.5, 0.25, true) end
+        GameTooltip:AddLine(L["One is picked at random each time."], 0.8, 0.8, 0.8, true)
         GameTooltip:Show()
       end)
       hover:SetScript("OnLeave", GameTooltip_Hide)
@@ -1845,15 +1837,13 @@ function ns.BuildOptions()
         fs:SetText(n)
         sum = sum + n
       end
-      total:SetText("Total procs: " .. Key(sum))
+      total:SetText(L["Total procs: %s"]:format(Key(sum)))
     end
     function watch:SetEnabled() end
     watch.label = watch:CreateFontString()
     controls[#controls + 1] = watch
     ns.RefreshFunCounts = function() if total:IsVisible() then watch:Draw() end end
-    local reset = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
-    reset:SetSize(110, 22)
-    reset:SetText("Reset counts")
+    local reset = Button(page, "Reset counts", 110)
     reset:SetScript("OnClick", function()
       wipe(db.funCounts)
       RefreshControls()
@@ -1864,7 +1854,7 @@ function ns.BuildOptions()
       "Hover a source's icon to read its emotes.",
       "WU listens for the proc spells (the game keeps the combat log from addons). One proc gives one sound,"
         .. " one count and at most one emote.",
-      Key("Sound channel") .. " picks which volume slider (Esc > Options > Audio) sets how loud. The sounds are"
+      "{Sound channel} picks which volume slider (Esc > Options > Audio) sets how loud. The sounds are"
         .. " from LightsaberCrit. Nothing is cast or used for you.",
     })
     ShowSub("extra")
@@ -1881,9 +1871,7 @@ function ns.BuildOptions()
   log:SetPoint("BOTTOMRIGHT", -18, 16)
   log:Hide()
   pages.changelog = log
-  local logButton = CreateFrame("Button", nil, opt, "UIPanelButtonTemplate")
-  logButton:SetSize(100, 22)
-  logButton:SetText("Change Log")
+  local logButton = Button(opt, "Change Log", 100)
   logButton:SetPoint("RIGHT", head, "RIGHT", -40, 0)
 
   local shown = "all" -- the version picked in the dropdown
@@ -1905,10 +1893,10 @@ function ns.BuildOptions()
     local gold, bullet, lines = accent, accent .. "\226\128\162|r  ", {}
     for _, v in ipairs(ns.CHANGELOG) do
       if shown == "all" or shown == v.version then
-        lines[#lines + 1] = gold .. "Version " .. v.version .. "|r  |cff9d9d9d" .. v.date .. "|r"
+        lines[#lines + 1] = gold .. L["Version"] .. " " .. v.version .. "|r  |cff9d9d9d" .. v.date .. "|r"
         for _, sec in ipairs(SECTIONS) do
           if v[sec[1]] then
-            lines[#lines + 1] = "|cffffffff" .. sec[2] .. "|r"
+            lines[#lines + 1] = "|cffffffff" .. L[sec[2]] .. "|r"
             for _, item in ipairs(v[sec[1]]) do lines[#lines + 1] = bullet .. item end
           end
         end
@@ -1927,7 +1915,7 @@ function ns.BuildOptions()
 
   local versionLabel = log:CreateFontString(nil, "OVERLAY", "GameFontHighlight")
   versionLabel:SetPoint("TOPLEFT", 4, -8)
-  versionLabel:SetText("Version")
+  versionLabel:SetText(L["Version"])
   local versions = CreateFrame("DropdownButton", nil, log, "WowStyle1DropdownTemplate")
   versions:SetWidth(150)
   versions:SetPoint("LEFT", versionLabel, "RIGHT", 12, 0)
@@ -1938,7 +1926,7 @@ function ns.BuildOptions()
         DrawLog()
       end)
     end
-    Radio("all", "All versions")
+    Radio("all", L["All versions"])
     for _, v in ipairs(ns.CHANGELOG) do Radio(v.version, v.version) end
   end)
 
@@ -2012,12 +2000,12 @@ function ns.BuildOptions()
     r:SetHighlightTexture(WHITE)
     r.label = r:CreateFontString(nil, "OVERLAY", subKey and "GameFontHighlightSmall" or "GameFontHighlight")
     r.label:SetPoint("LEFT", subKey and 30 or 16, 0)
-    r.label:SetText(name)
+    r.label:SetText(L[name])
     if not subKey then
       -- The game's fonts have no bold weight, so a tab's label is 2 points
       -- larger with a thin outline to stand out from its sub-tabs.
       local file, size = r.label:GetFont()
-      r.label:SetFont(file, size + 2, "OUTLINE")
+      r.label:SetFont(ns.TextFont(file), size + 2, "OUTLINE")
     end
     r:SetScript("OnClick", function()
       Select(key, subKey or (subs[key] and subs[key].list[1][1]))
@@ -2053,7 +2041,7 @@ SlashCmdList.WU = function(msg)
     ns.RangeCommand(strtrim(msg:sub(6)))
   elseif msg == "reset" then
     wipe(db)
-    ns.LoadDB()
+    ns.LoadDB({ language = ns.language }) -- the texts on screen can't change before a reload
     ns.RefreshBar()
     ns.RefreshMinimap()
     if ns.isWarrior then
@@ -2073,15 +2061,15 @@ SlashCmdList.WU = function(msg)
       ns.RefreshNameplateBar()
       ns.RefreshSwingTimer()
     end
-    print("WU - Warrior Utilities reset")
+    print(L["WU - Warrior Utilities reset"])
   elseif a then
     ns.SetMarks(a, b, c ~= "" and c or nil)
     local shown = {}
     for i = 1, 3 do
       local m = db["mark" .. i]
-      shown[i] = m > 0 and m or "off"
+      shown[i] = m > 0 and m or L["off"]
     end
-    print("WU - Warrior Utilities marks set to " .. table.concat(shown, " / "))
+    print(L["WU - Warrior Utilities marks set to %s"]:format(table.concat(shown, " / ")))
   else
     print("WU - Warrior Utilities: /wu, /wu 30 60 90, /wu reset" .. (ns.isWarrior and ", /wu range" or ""))
   end

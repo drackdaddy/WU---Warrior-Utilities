@@ -1,5 +1,5 @@
 local _, ns = ...
-local db, LEM = ns.db, ns.LibEditMode
+local db, LEM, L = ns.db, ns.LibEditMode, ns.L
 
 --------------------------------------------------------------------------------
 -- Trinket and usable gear bars (warriors only)
@@ -204,7 +204,7 @@ local function ShowMenu(b)
         GameTooltip_SetDefaultAnchor(GameTooltip, self) -- the game's usual spot, clear of the list
         GameTooltip:SetItemByID(self.id)
         if menu.slot == 13 or menu.slot == 14 then
-          GameTooltip:AddLine("Alt+click: add to or take off this slot's rotation.", 0.8, 0.8, 0.8, true)
+          GameTooltip:AddLine(L["Alt+click: add to or take off this slot's rotation."], 0.8, 0.8, 0.8, true)
         end
         GameTooltip:Show()
       end)
@@ -422,12 +422,13 @@ end
 -- minimap icon's right-click; combat starting locks them.
 function ns.ToggleTrinketLock()
   if InCombatLockdown() then
-    print("WU - Warrior Utilities: the trinket bars can't be moved in combat.")
+    print(L["WU - Warrior Utilities: the trinket bars can't be moved in combat."])
     return
   end
   unlocked = not unlocked
   for _, bar in ipairs(bars) do bar.mover:SetShown(unlocked) end
-  print("WU - Warrior Utilities: trinket bars " .. (unlocked and "unlocked: drag them to move them." or "locked."))
+  print(L[unlocked and "WU - Warrior Utilities: trinket bars unlocked: drag them to move them."
+    or "WU - Warrior Utilities: trinket bars locked."])
 end
 
 -- Moving the bars moves secure buttons, so in combat it waits.
@@ -497,9 +498,13 @@ function ns.BuildTrinkets()
       }, Apply)
     bars[#bars + 1] = bar
   end
+  for i, slot in ipairs({ 13, 14 }) do
+    _G["BINDING_NAME_CLICK WUSlot" .. slot .. ":LeftButton"] = L["Use Trinket " .. i]
+  end
   ns.RefreshTrinkets()
 end
 
+-- Key binding names for every class; BuildTrinkets puts them in the player's language.
 BINDING_HEADER_WU = "WU - Warrior Utilities"
 _G["BINDING_NAME_CLICK WUSlot13:LeftButton"] = "Use Trinket 1"
 _G["BINDING_NAME_CLICK WUSlot14:LeftButton"] = "Use Trinket 2"
