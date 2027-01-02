@@ -36,7 +36,7 @@ local db, LEM = ns.db, ns.LibEditMode
 --   swingQueueOn, swingHeroicColor, swingCleaveColor, swingSlam, swingSlamMs,
 --   swingSlamLineOff, swingSlamColor, swingSparkOff, swingBorderOff, swingFade
 --------------------------------------------------------------------------------
-local ATTACK, HEROIC_STRIKE, CLEAVE, SLAM, IMPROVED_SLAM = 6603, 78, 845, 1464, 12862 -- rank 1 spell IDs
+local ATTACK, HEROIC_STRIKE, CLEAVE, IMPROVED_SLAM = 6603, 78, 845, 12862 -- rank 1 spell IDs
 local PARRY_CUT, PARRY_FLOOR = 0.4, 0.2 -- shares of the swing's length
 local GCD = 1.5
 local FADE = 0.3 -- seconds to fade from hidden to full opacity
@@ -60,7 +60,7 @@ local alpha = 1
 local worn = "one" -- "twohand", "dual" or "one" (one weapon or none)
 local lengths = {} -- [item ID] = last swing length seen with it
 local heroic, cleave -- spell ID of the player's rank, nil if not learned
-local slamName -- Slam's name while it restarts swings, nil if not learned or with Improved Slam
+local slamRestarts -- true while Slam restarts swings: learned, and without Improved Slam
 
 --------------------------------------------------------------------------------
 -- Swings
@@ -171,8 +171,7 @@ local function ReadSpells()
   local ranks = {}
   ns.EachSpell(function(id, name) ranks[name] = id end)
   heroic, cleave = ranks[C_Spell.GetSpellName(HEROIC_STRIKE)], ranks[C_Spell.GetSpellName(CLEAVE)]
-  local name = C_Spell.GetSpellName(SLAM)
-  slamName = ranks[name] and not HasImprovedSlam() and name or nil
+  slamRestarts = ns.KnownSlam() ~= nil and not HasImprovedSlam()
 end
 
 -- The color for the queued next-swing attack, or nil while none is queued.
@@ -213,7 +212,7 @@ end
 -- Draws the Slam mark at the swing's end of the main-hand bar, and the line.
 local function DrawSlam()
   local length = MAIN.length
-  local on = slamName and length and (db.swingSlam == "any" or db.swingSlam == "twohand" and worn == "twohand") or false
+  local on = slamRestarts and length and (db.swingSlam == "any" or db.swingSlam == "twohand" and worn == "twohand") or false
   slamZone:SetShown(on and db.swingSlamMs > 0)
   slamLine:SetShown(on and not db.swingSlamLineOff and length > GCD)
   if not on then return end
@@ -372,7 +371,7 @@ function ns.BuildSwingTimer()
   ns.On("UNIT_ATTACK_SPEED", ReadSpeeds)
   ns.On("UNIT_COMBAT", Parried, "player", "target") -- target: keeps Alerts.lua's unit
   ns.On("UNIT_SPELLCAST_SUCCEEDED", function(_, _, spellID)
-    if slamName and not issecretvalue(spellID) and C_Spell.GetSpellName(spellID) == slamName then Restart() end
+    if slamRestarts and not issecretvalue(spellID) and tContains(ns.RANKS.slam, spellID) then Restart() end
   end)
   ns.On("WEAPON_SLOT_CHANGED", CheckWeapons)
   ns.On("SPELLS_CHANGED", ReadSpells)

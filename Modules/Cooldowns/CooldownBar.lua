@@ -24,6 +24,8 @@ local db, LEM = ns.db, ns.LibEditMode
 --   cdHide, cdAdd, cdOrder, cdNoGlow, cdGlowStyle
 --------------------------------------------------------------------------------
 
+local SLAM = 1464 -- rank 2 in Forever; kept as Slam's ID, as settings are saved under it
+
 -- Every warrior ability a stance bar can show (rank 1 spell IDs, which
 -- settings are saved under; the bar shows the rank the player has), in the
 -- order the Abilities tab lists them.
@@ -33,7 +35,7 @@ ns.ABILITIES = {
   6343, -- Thunder Clap
   694, -- Mocking Blow
   12294, -- Mortal Strike
-  1464, -- Slam
+  SLAM,
   12292, -- Sweeping Strikes
   1310222, -- Spearing Strike (Forever ability)
   20230, -- Retaliation
@@ -69,7 +71,7 @@ ns.STANCES = {
     6343, -- Thunder Clap
     694, -- Mocking Blow
     12294, -- Mortal Strike
-    1464, -- Slam
+    SLAM,
     12292, -- Sweeping Strikes
     20230, -- Retaliation
     18499, -- Berserker Rage
@@ -92,7 +94,7 @@ ns.STANCES = {
   { key = "berserker", form = 2458, name = "Berserker Stance", spells = {
     20252, -- Intercept
     23881, -- Bloodthirst
-    1464, -- Slam
+    SLAM,
     1680, -- Whirlwind
     1329555, -- Reckless Swings (Forever ability)
     6552, -- Pummel
@@ -143,6 +145,7 @@ end
 -- The spell ID of the rank the player has of an ability (given its rank 1
 -- ID), or nil if it isn't learned.
 local function KnownRank(id)
+  if id == SLAM then return ns.KnownSlam() end
   return C_SpellBook.IsSpellKnown(id) and id or ranks[C_Spell.GetSpellName(id)]
 end
 

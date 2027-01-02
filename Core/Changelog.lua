@@ -20,6 +20,7 @@ ns.CHANGELOG = {
     },
     fixed = {
       "Not Attacking alert: it now also shows when your auto attack is on but your main hand's swing is half a second overdue, and stays until you swing. Before, you could stand a yard or more too far away, not attacking, with no alert. It also shows while you face the wrong way.",
+      "Slam now shows on the cooldown bar, and the swing timer's Slam features work, in languages where its first rank has another name than the rest (such as Russian).",
     },
   },
   { version = "3.16.0", date = "2026-12-28",

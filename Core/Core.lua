@@ -207,6 +207,7 @@ ns.RANKS = {
   demo = { 1160, 6190, 11554, 11555, 11556 }, -- Demoralizing Shout
   shout = { 6673, 5242, 6192, 11549, 11550, 11551, 25289, 27578 }, -- Battle Shout
   rend = { 772, 6546, 6547, 6548, 11572, 11573, 11574 }, -- Rend
+  slam = { 1240193, 1464, 8820, 11604, 11605 }, -- Slam (rank 1 is new in Forever)
 }
 
 local db = {}
@@ -278,6 +279,15 @@ end
 -- a new rank of a warrior ability replaces the old one, so a rank 1 spell ID
 -- stops counting as known; the spellbook holds the rank the player has.
 --------------------------------------------------------------------------------
+
+-- The spell ID of the highest rank of Slam the player knows, or nil. Looked up
+-- by ID, as some languages (Russian) name rank 1 differently from the rest.
+function ns.KnownSlam()
+  for i = #ns.RANKS.slam, 1, -1 do
+    local id = ns.RANKS.slam[i]
+    if C_SpellBook.IsSpellKnown(id) then return id end
+  end
+end
 
 -- Calls fn(spellID, name) for each active spell the player has learned, at its
 -- highest known rank.
