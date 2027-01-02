@@ -384,7 +384,7 @@ Off until you turn it on (**Turn on Threat**) on the **Threat** sub-tab under **
 Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`).
 
 - When you get an extra attack from the Weaponmaster talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, WU plays a lightsaber sound (from LightsaberCrit), shows one of that source's RP emotes in your chat and counts the proc.
-- The game keeps the combat log from addons, so WU listens for the proc spells (matched by their English names). An extra attack the game doesn't show as a spell isn't heard or counted. One proc plays one sound and counts once, even one that gives two attacks.
+- The game keeps the combat log from addons, so WU listens for the proc spells (by spell ID, so it works in every language). An extra attack the game doesn't show as a spell isn't heard or counted. One proc plays one sound and counts once, even one that gives two attacks.
 - Nothing is ever cast or used for you.
 
 Everything is on the **Extra Attack** sub-tab. On the left, the switch and the lightsaber sounds:

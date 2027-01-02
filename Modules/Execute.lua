@@ -132,9 +132,7 @@ end
 
 -- Finds the rank of Execute the player has.
 local function ReadSpells()
-  local name = C_Spell.GetSpellName(EXECUTE)
-  execute = nil
-  ns.EachSpell(function(id, spell) if spell == name then execute = id end end)
+  execute = ns.KnownRank(EXECUTE)
   Update()
 end
 

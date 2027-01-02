@@ -203,7 +203,7 @@ local function NewOverlay(plate)
   o.num = o:CreateFontString(nil, "OVERLAY")
   o.num:SetFont(FONT, 11, "OUTLINE")
   o.name = o:CreateFontString(nil, "OVERLAY")
-  o.name:SetFont(FONT, 9, "OUTLINE")
+  o.name:SetFont((GameFontHighlightSmall:GetFont()), 9, "OUTLINE") -- the game's font, which has the letters for its language
   local ok, bar = pcall(HealthBar, plate)
   bar = ok and bar or plate
   if bar ~= plate then

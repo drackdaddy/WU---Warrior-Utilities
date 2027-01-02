@@ -9,8 +9,8 @@ local db = ns.db
 -- sound, shows one of that source's RP emotes in your chat
 -- and counts the proc. Sound and emote can each be switched off per source.
 -- Forever keeps the combat log from addons, so the proc is found as a spell
--- you cast (UNIT_SPELLCAST_SUCCEEDED) whose name gives the source; names are
--- matched in English. Ironfoe gives two attacks, so anything within SAME
+-- you cast (UNIT_SPELLCAST_SUCCEEDED) whose ID gives the source, so it works
+-- in every language. Ironfoe gives two attacks, so anything within SAME
 -- seconds of the last proc is that proc and does nothing more.
 -- Forever blocks chat an addon sends without a key press (a sent /emote fails
 -- with "Interface action failed because of an AddOn", tested twice), so emotes
@@ -84,10 +84,14 @@ ns.FUN_SOURCES = {
 local EMOTES = {}
 for _, s in ipairs(ns.FUN_SOURCES) do EMOTES[s[1]] = s[3] end
 
--- Proc spell names and their source.
+-- The spells that give the extra attacks, by spell ID, and their source.
 local PROCS = {
-  ["Sword Specialization"] = "Sword", ["Weaponmaster"] = "Sword", ["Hand of Justice"] = "Justice",
-  ["Ironfoe"] = "Ironfoe", ["Thrash"] = "Thrash", ["Flurry Axe"] = "Flurry", ["Windfury Attack"] = "Windfury",
+  [1257049] = "Sword", -- Sword Specialization, from the Weaponmaster talent
+  [15601] = "Justice", -- Hand of Justice
+  [15494] = "Ironfoe", -- Fury of Forgewright
+  [21919] = "Thrash", -- Thrash
+  [18797] = "Flurry", -- Flurry Axe
+  [8516] = "Windfury", [10608] = "Windfury", [10610] = "Windfury", -- Windfury Totem, ranks 1 to 3
 }
 
 local lastProc, lastSound, lastEmote = 0, 0, -math.huge
@@ -136,7 +140,7 @@ function ns.BuildFun()
   if not known then db.funSound = "random" end
   ns.On("UNIT_SPELLCAST_SUCCEEDED", function(_, _, spellID)
     if db.funOff or issecretvalue(spellID) then return end
-    local source = PROCS[C_Spell.GetSpellName(spellID)]
+    local source = PROCS[spellID]
     if source then Proc(source) end
   end)
 end

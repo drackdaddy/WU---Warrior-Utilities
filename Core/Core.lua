@@ -207,7 +207,6 @@ ns.RANKS = {
   demo = { 1160, 6190, 11554, 11555, 11556 }, -- Demoralizing Shout
   shout = { 6673, 5242, 6192, 11549, 11550, 11551, 25289, 27578 }, -- Battle Shout
   rend = { 772, 6546, 6547, 6548, 11572, 11573, 11574 }, -- Rend
-  slam = { 1240193, 1464, 8820, 11604, 11605 }, -- Slam (rank 1 is new in Forever)
 }
 
 local db = {}
@@ -275,18 +274,43 @@ end
 
 --------------------------------------------------------------------------------
 -- Spellbook helper
--- Shared by the range display, the swing timer and the cooldown bar. Training
--- a new rank of a warrior ability replaces the old one, so a rank 1 spell ID
--- stops counting as known; the spellbook holds the rank the player has.
+-- Shared by the range display, the swing timer, the Execute alert and the
+-- cooldown bar. Training a new rank of a warrior ability replaces the old one,
+-- so a rank 1 spell ID stops counting as known. Ranks are looked up by ID, as
+-- an ability's ranks don't share one name in every language (Slam in Russian).
+-- Events: SPELLS_CHANGED, PLAYER_ENTERING_WORLD
 --------------------------------------------------------------------------------
 
--- The spell ID of the highest rank of Slam the player knows, or nil. Looked up
--- by ID, as some languages (Russian) name rank 1 differently from the rest.
-function ns.KnownSlam()
-  for i = #ns.RANKS.slam, 1, -1 do
-    local id = ns.RANKS.slam[i]
-    if C_SpellBook.IsSpellKnown(id) then return id end
+-- The spell IDs of every rank, lowest first, of the abilities with more than
+-- one, under the ID the rest of the addon and the settings use for them.
+local ABILITY_RANKS = {
+  [72] = { 72, 1671, 1672 }, -- Shield Bash
+  [78] = { 78, 284, 285, 1608, 11564, 11565, 11566, 11567, 25286 }, -- Heroic Strike
+  [100] = { 100, 6178, 11578 }, -- Charge
+  [694] = { 694, 7400, 7402, 20559, 20560 }, -- Mocking Blow
+  [845] = { 845, 7369, 11608, 11609, 20569 }, -- Cleave
+  [1464] = { 1240193, 1464, 8820, 11604, 11605 }, -- Slam (Forever added a new rank 1)
+  [5308] = { 5308, 20658, 20660, 20661, 20662 }, -- Execute
+  [6343] = { 6343, 8198, 8204, 8205, 11580, 11581 }, -- Thunder Clap
+  [6552] = { 6552, 6554 }, -- Pummel
+  [6572] = { 6572, 6574, 7379, 11600, 11601, 25288 }, -- Revenge
+  [7384] = { 7384, 7887, 11584, 11585 }, -- Overpower
+  [12294] = { 12294, 21551, 21552, 21553 }, -- Mortal Strike
+  [20252] = { 20252, 20616, 20617 }, -- Intercept
+  [23881] = { 23881, 23892, 23893, 23894 }, -- Bloodthirst
+  [23922] = { 23922, 23923, 23924, 23925 }, -- Shield Slam
+}
+local byName = {} -- spell name -> spell ID in the player's spellbook
+
+-- The spell ID of the highest rank the player knows of ability id, or nil if
+-- it isn't learned. A rank missing from ABILITY_RANKS (added in a later patch)
+-- is still found by name, where the names match.
+function ns.KnownRank(id)
+  local ranks = ABILITY_RANKS[id] or { id }
+  for i = #ranks, 1, -1 do
+    if C_SpellBook.IsSpellKnown(ranks[i]) then return ranks[i] end
   end
+  return byName[C_Spell.GetSpellName(id)]
 end
 
 -- Calls fn(spellID, name) for each active spell the player has learned, at its
@@ -397,6 +421,14 @@ function ns.On(event, fn, unit1, unit2)
   handlers[event] = handlers[event] or {}
   table.insert(handlers[event], fn)
 end
+
+-- Registered before any feature's handlers, so they find the new names.
+local function ReadNames()
+  wipe(byName)
+  ns.EachSpell(function(id, name) byName[name] = id end)
+end
+ns.On("PLAYER_ENTERING_WORLD", ReadNames)
+ns.On("SPELLS_CHANGED", ReadNames)
 
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("ADDON_LOADED")
