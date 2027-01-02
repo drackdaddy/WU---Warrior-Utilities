@@ -92,22 +92,18 @@ Set it up on the **Range** tab of the options page (`/wu`), which has three sub-
 
 In Edit Mode, click **WU Range Display** to move the screen display, or **WU Range Focus** to move the focus label (positions are per Edit Mode layout). Each can be turned off there too. In Edit Mode they show sample values when there's nothing to measure.
 
-### Out of range alert
+### Not attacking alert
 
-Flashes while your auto attack is on but your target is too far away to hit. Off until you turn it on, on the **Out of Range** sub-tab under **Range**. It works with the range display off too.
+Flashes **NOT ATTACKING!!** while your auto attack is on but you aren't hitting your target. Off until you turn it on, on the **Not Attacking** sub-tab under **Range**. It works with the range display off too.
 
 | Setting | Notes |
 | --- | --- |
-| Show out of range alert | (default off) |
-| Style | Text (**OUT OF RANGE**) or Curved bars (default Text) |
+| Show not attacking alert | (default off) |
 | Type | Pulse, Blink, Double blink, Swell (default Pulse) |
 | Speed | Slow, Medium, Fast (default Medium) |
 | Text size, Text color | 16 to 96 (default 48), red. **Default** puts the color back |
-| Show on | Curved bars: Both sides, Left, Right (default Both sides) |
-| Size (%) | Curved bars: 50 to 200 (default 100). The same size as the Execute alert's slashes at the same percentage |
-| Bar color | White. **Default** puts it back |
 
-The game's own melee range answer is used; when it gives none, nothing shows. In Edit Mode, click **WU Out of Range Text** or **WU Out of Range Bars** (whichever style is picked) to move it.
+It shows when the game says your target is outside melee range, or when your main hand's swing is half a second overdue, until you swing (so also while you face the wrong way). Casting and stuns don't count, and the swing timer can stay off. In Edit Mode, click **WU Not Attacking** to move it.
 
 ## Battle Shout timer (warriors only)
 
@@ -178,17 +174,17 @@ In combat, WU says the name out loud when **Sunder Armor** or **Demoralizing Sho
 Effects on the screen while your target is in Execute range (20% health or less). **Off until you turn it on**: tick **Show Execute alert** on the **Execute** sub-tab under **CDM** on the options page (`/wu`).
 
 - The game hides the target's health from addons in combat. WU never reads it: the game itself turns it into the effects' opacity, so they show at 20% in any stance and at any rage.
-- The axes swing in when the game says Execute can be used, so in combat that also takes the right stance and enough rage. It happens once per enemy each fight.
+- The effects burst out when the game says Execute can be used, so in combat that also takes the right stance and enough rage. It happens once per enemy each fight.
 - You need to have learned Execute.
-- In Edit Mode, click **WU Execute** to move the axes and slashes (per Edit Mode layout).
+- In Edit Mode, click **WU Execute** to move the slashes (per Edit Mode layout).
 
 | Setting | Notes |
 | --- | --- |
 | Show Execute alert | (default off) |
-| Crossed axes, Blade slashes, Bloody screen edges | Each effect on or off (default all on) |
+| Blade slashes, Bloody screen edges | Each effect on or off (default both on) |
 | Opacity (%) | Under each effect: 10 (nearly see-through) to 100 (solid, default) |
 | Color | Red. **Default** puts it back |
-| Size of axes and slashes (%) | 50 to 200 (default 100) |
+| Size of slashes (%) | 50 to 200 (default 100) |
 | Test | Hides the window and shows the effects for a few seconds |
 
 ## Swing timer (warriors only)
@@ -388,7 +384,7 @@ Off until you turn it on (**Turn on Threat**) on the **Threat** sub-tab under **
 Off until you turn it on (**Turn on Fun**). Set it up on the **Fun** tab (`/wu`).
 
 - When you get an extra attack from the Weaponmaster talent, Hand of Justice, Ironfoe, Thrash Blade, Flurry Axe or Windfury Totem, WU plays a lightsaber sound (from LightsaberCrit), shows one of that source's RP emotes in your chat and counts the proc.
-- The game keeps the combat log from addons, so WU listens for the proc spells (matched by their English names). An extra attack the game doesn't show as a spell isn't heard or counted. One proc plays one sound and counts once, even one that gives two attacks.
+- The game keeps the combat log from addons, so WU listens for the proc spells (by spell ID, so it works in every language). An extra attack the game doesn't show as a spell isn't heard or counted. One proc plays one sound and counts once, even one that gives two attacks.
 - Nothing is ever cast or used for you.
 
 Everything is on the **Extra Attack** sub-tab. On the left, the switch and the lightsaber sounds:
@@ -423,7 +419,7 @@ The minimap icon opens the options when clicked; on warriors, right-clicking it 
 **Show item and spell IDs on tooltips** on the General tab (Setup on warriors; default off) adds a grey **Item ID** or **Spell ID** line to item, toy, spell, buff and debuff tooltips, handy for looking things up or setting up other addons.
 
 - **General** — how to use the addon, the minimap icon switch, the slash commands, a Discord link to copy and the audio alert voice and sound channel (warriors). On warriors this is its **Setup** sub-tab, and **Swing Timer** has the swing timer's switch (off by default), colors and effects
-- **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs, and the out of range alert on **Out of Range** (off by default)
+- **Range** (warriors only) — the range display settings, in Display, Nameplate & Labels and Zones sub-tabs, and the not attacking alert on **Not Attacking** (off by default)
 - **Combat** (warriors only) — moving the game's combat text, on the **Text Mover** sub-tab, the cursor ring, on the **Cursor** sub-tab (off by default), and threat, the target highlight and the nameplate health bar style, on the **Threat** sub-tab (off by default)
 - **Trinket** (warriors only) — the trinket and usable gear bars on **General**; the mount and Argent Dawn swaps and the rotation on **Auto**
 - **Fun** (warriors only) — lightsaber sounds, RP emotes and a proc counter on extra attacks, on the **Extra Attack** sub-tab (off by default)
@@ -458,7 +454,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\RageBar.lua` | Rage bar, marks, glow, styles, borders, size, Edit Mode position and settings |
 | `Modules\TooltipIDs.lua` | Item and spell IDs on tooltips |
 | `Modules\Range\Range.lua` | Range display: range checks, zones, nameplate, focus and mouseover, Edit Mode positions and the `/wu range` commands |
-| `Modules\Range\OutOfRange.lua` | Out of range alert: flashing text or curved bars and their Edit Mode positions |
+| `Modules\Range\NotAttacking.lua` | Not attacking alert: flashing text and its Edit Mode position |
 | `Modules\Range\RangeEstimator.lua` | Range display: turns range check answers into a smooth distance (from Good Range) |
 | `Modules\Range\RangeTape.lua` | Range display: the tape's looks and the focus and mouseover label (from Good Range) |
 | `Modules\ShoutTimer.lua` | Battle Shout timer on the player frame |
@@ -477,7 +473,7 @@ Every push to `main` runs `.github/workflows/release.yml`. If the `## Version:` 
 | `Modules\TargetHighlight.lua` | Border, glow or arrow on your target's nameplate, and its health bar color |
 | `Modules\NameplateBar.lua` | Modern or Classic nameplate health bars (Modern: outline and level inside the bar) and the nameplate size |
 | `Modules\Fun.lua` | Lightsaber sounds, RP emotes and proc counter on extra attacks |
-| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display and out of range alert art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the Execute alert art (`Execute`), the target highlight arrows (`Target`), the Modern nameplate bar (`Nameplates`), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`, including the "Do You Bleed?" clip for Rend) |
+| `Assets` | The addon icon, the Changa Bold font (`Fonts`), rage bar art (`RageBar`), range display art (`Range`), the cursor ring art (`Cursor`, from Hello Cursor), the Execute alert art (`Execute`), the target highlight arrows (`Target`), the Modern nameplate bar (`Nameplates`), the lightsaber sounds (`Fun`, from LightsaberCrit) and the audio alert voice clips (`Voices`, including the "Do You Bleed?" clip for Rend) |
 | `Licenses` | Licenses for the code, sounds and font WU uses from others (see Credits) |
 
 ## Glow

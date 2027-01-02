@@ -6,7 +6,7 @@
   audio alerts, a cooldown bar for each stance, a custom cooldown bar and trinket
   and usable gear bars with swapping (adapted from Forever Trinket Menu),
   moving the game's combat text (adapted from SCT Mover) and, off until turned
-  on, an out of range alert, an Execute alert, a swing timer, a ring around the cursor (adapted from Hello Cursor),
+  on, a not attacking alert, an Execute alert, a swing timer, a ring around the cursor (adapted from Hello Cursor),
   threat colors and numbers on nameplates with a threat list, a target
   highlight and a Modern or Classic nameplate health bar (Threat) and
   lightsaber sounds, RP emotes and a proc counter on extra attacks (Fun). Loads on warriors and
@@ -22,7 +22,7 @@
   Blizzard's Cooldown widget and curves, so it never reads their times.
 
   Files (TOC load order): Libs\LibEditMode (embedded on the namespace as
-  ns.LibEditMode, no LibStub), Core, RageBar, TooltipIDs, RangeEstimator, RangeTape, Range, OutOfRange,
+  ns.LibEditMode, no LibStub), Core, RageBar, TooltipIDs, RangeEstimator, RangeTape, Range, NotAttacking,
   ShoutTimer, Debuffs, Alerts, Execute, SwingTimer, CooldownLook, CooldownBar, CustomBar,
   Trinkets, TrinketAuto, CombatText, Cursor, Threat, TargetHighlight, NameplateBar, Fun, Minimap, Changelog, Options.
   Code and state shared between files live on the addon namespace (ns); code
@@ -59,11 +59,9 @@ local defaults = {
   rangeColorSecondary = { r = 0.302, g = 0.659, b = 1, a = 1 },
   rangeColorDead = { r = 0.95, g = 0.33, b = 0.31, a = 1 },
   rangeColorFar = { r = 0.545, g = 0.565, b = 0.6, a = 1 },
-  oorOff = true, oorStyle = "text", oorSide = "both", -- out of range alert, off by default (see OutOfRange.lua)
+  oorOff = true, -- not attacking alert, off by default (see NotAttacking.lua)
   oorFlash = "pulse", oorSpeed = "medium", oorTextSize = 48,
-  oorBarSize = 100, -- in %, the same scale as execSize
-  oorTextColor = { r = 1, g = 0, b = 0, a = 1 }, oorBarColor = { r = 1, g = 1, b = 1, a = 1 },
-  oorTextLayouts = {}, oorBarLayouts = {}, -- each style's position per Edit Mode layout name
+  oorTextColor = { r = 1, g = 0, b = 0, a = 1 }, oorTextLayouts = {}, -- position per Edit Mode layout name
   shoutOff = false, shoutTextOff = false, shoutFlashOff = false, shoutWarnOff = false,
   shoutWarnSize = 14, -- "Battle Shout Missing" font size
   shoutColor = { r = 0.85, g = 0.32, b = 0.08, a = 0.75 }, -- Battle Shout bar
@@ -77,8 +75,8 @@ local defaults = {
   rendAlertOff = true, rendAlertSec = 5, rendBleedOff = true, -- Rend alert and its "Do You Bleed?" sound, off by default
   alertVoice = "orion", alertChannel = "Dialog", -- voice, and the channel it plays on (see Alerts.lua)
   execOff = true, execLayouts = {}, -- Execute alert, off by default (see Execute.lua); position per Edit Mode layout name
-  execAxesOff = false, execSlashOff = false, execEdgeOff = false, -- its effects
-  execAxesAlpha = 100, execSlashAlpha = 100, execEdgeAlpha = 100, -- and their opacity (%)
+  execSlashOff = false, execEdgeOff = false, -- its effects
+  execSlashAlpha = 100, execEdgeAlpha = 100, -- and their opacity (%)
   execColor = { r = 1, g = 0.1, b = 0.04, a = 1 }, execSize = 100, -- size in %
   swingOff = true, swingLayouts = {}, -- swing timer, off by default; position per Edit Mode layout name
   swingSnap = "none", swingWidth = 268, swingHeight = 14, swingTextSize = 10, -- size in pixels, of one bar
@@ -162,8 +160,6 @@ ns.LISTS.glowStyle = { { "pulse", "Pulsing border" }, { "sparks", "Marching spar
 ns.GLOW_TYPES = { { "default", "Appearance setting" } }
 for _, o in ipairs(ns.LISTS.glowStyle) do ns.GLOW_TYPES[#ns.GLOW_TYPES + 1] = o end
 ns.LISTS.glowSpeed = { { "slow", "Slow" }, { "medium", "Medium" }, { "fast", "Fast" } }
-ns.LISTS.oorStyle = { { "text", "Text" }, { "bars", "Curved bars" } }
-ns.LISTS.oorSide = { { "both", "Both sides" }, { "left", "Left" }, { "right", "Right" } }
 ns.LISTS.oorFlash = { { "pulse", "Pulse" }, { "blink", "Blink" }, { "double", "Double blink" }, { "swell", "Swell" } }
 ns.LISTS.oorSpeed = ns.LISTS.glowSpeed
 ns.LISTS.trinketBorder = {
@@ -278,10 +274,44 @@ end
 
 --------------------------------------------------------------------------------
 -- Spellbook helper
--- Shared by the range display, the swing timer and the cooldown bar. Training
--- a new rank of a warrior ability replaces the old one, so a rank 1 spell ID
--- stops counting as known; the spellbook holds the rank the player has.
+-- Shared by the range display, the swing timer, the Execute alert and the
+-- cooldown bar. Training a new rank of a warrior ability replaces the old one,
+-- so a rank 1 spell ID stops counting as known. Ranks are looked up by ID, as
+-- an ability's ranks don't share one name in every language (Slam in Russian).
+-- Events: SPELLS_CHANGED, PLAYER_ENTERING_WORLD
 --------------------------------------------------------------------------------
+
+-- The spell IDs of every rank, lowest first, of the abilities with more than
+-- one, under the ID the rest of the addon and the settings use for them.
+local ABILITY_RANKS = {
+  [72] = { 72, 1671, 1672 }, -- Shield Bash
+  [78] = { 78, 284, 285, 1608, 11564, 11565, 11566, 11567, 25286 }, -- Heroic Strike
+  [100] = { 100, 6178, 11578 }, -- Charge
+  [694] = { 694, 7400, 7402, 20559, 20560 }, -- Mocking Blow
+  [845] = { 845, 7369, 11608, 11609, 20569 }, -- Cleave
+  [1464] = { 1240193, 1464, 8820, 11604, 11605 }, -- Slam (Forever added a new rank 1)
+  [5308] = { 5308, 20658, 20660, 20661, 20662 }, -- Execute
+  [6343] = { 6343, 8198, 8204, 8205, 11580, 11581 }, -- Thunder Clap
+  [6552] = { 6552, 6554 }, -- Pummel
+  [6572] = { 6572, 6574, 7379, 11600, 11601, 25288 }, -- Revenge
+  [7384] = { 7384, 7887, 11584, 11585 }, -- Overpower
+  [12294] = { 12294, 21551, 21552, 21553 }, -- Mortal Strike
+  [20252] = { 20252, 20616, 20617 }, -- Intercept
+  [23881] = { 23881, 23892, 23893, 23894 }, -- Bloodthirst
+  [23922] = { 23922, 23923, 23924, 23925 }, -- Shield Slam
+}
+local byName = {} -- spell name -> spell ID in the player's spellbook
+
+-- The spell ID of the highest rank the player knows of ability id, or nil if
+-- it isn't learned. A rank missing from ABILITY_RANKS (added in a later patch)
+-- is still found by name, where the names match.
+function ns.KnownRank(id)
+  local ranks = ABILITY_RANKS[id] or { id }
+  for i = #ranks, 1, -1 do
+    if C_SpellBook.IsSpellKnown(ranks[i]) then return ranks[i] end
+  end
+  return byName[C_Spell.GetSpellName(id)]
+end
 
 -- Calls fn(spellID, name) for each active spell the player has learned, at its
 -- highest known rank.
@@ -392,6 +422,14 @@ function ns.On(event, fn, unit1, unit2)
   table.insert(handlers[event], fn)
 end
 
+-- Registered before any feature's handlers, so they find the new names.
+local function ReadNames()
+  wipe(byName)
+  ns.EachSpell(function(id, name) byName[name] = id end)
+end
+ns.On("PLAYER_ENTERING_WORLD", ReadNames)
+ns.On("SPELLS_CHANGED", ReadNames)
+
 local ev = CreateFrame("Frame")
 ev:RegisterEvent("ADDON_LOADED")
 ev:RegisterEvent("PLAYER_LOGIN")
@@ -408,7 +446,7 @@ ev:SetScript("OnEvent", function(self, event, ...)
     ns.BuildTooltipIDs()
     if ns.isWarrior then
       ns.BuildRange()
-      ns.BuildOutOfRange()
+      ns.BuildNotAttacking()
       ns.BuildShoutTimer()
       ns.BuildDebuffs()
       ns.BuildAlerts()

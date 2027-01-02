@@ -106,7 +106,6 @@ local holder, screenTape, plateTape, focusHolder, focusLabel, mouseLabel, ticker
 local tapes -- { screenTape, plateTape }
 local PlaceScreen, PlaceFocus -- move the screen display and focus label to their Edit Mode spots
 local groups = {} -- range steps, ascending: { range, harmItem, friendItem, interact, spells, minSpells }
-local known = {} -- spell name -> the spell ID the player knows
 local loading = {} -- [item ID] = true: data asked for, not loaded yet
 local info = {} -- spell ID -> C_Spell.GetSpellInfo, until the spells change
 local secrets = { spell = 0, item = 0 } -- hidden answers counted, for /wu range list
@@ -177,7 +176,6 @@ end
 -- a step of its own instead (see Check).
 local function BuildSteps()
   wipe(groups)
-  wipe(known)
   wipe(info)
   wipe(loading)
   for range, ids in pairs(HARM_ITEMS) do Group(range).harmItem = PickItem(ids) end
@@ -189,7 +187,6 @@ local function BuildSteps()
   ns.EachSpell(function(id)
     local s = SpellInfo(id)
     if not s then return end
-    known[s.name] = id
     local min, max = s.minRange or 0, s.maxRange or 0
     if max > MAX_STEP then max = 0 end
     if max > 0 and min == 0 then table.insert(Group(max).spells, id) end
@@ -352,8 +349,7 @@ local function AutoZones()
   local out, seen = { { 0, MELEE, "primary", "MELEE" } }, {}
   for _, z in ipairs(ZONE_SPELLS) do
     for _, base in ipairs(z[4]) do
-      local b = SpellInfo(base)
-      local id = b and known[b.name]
+      local id = ns.KnownRank(base)
       if id and Usable(id) and Ready(id) then
         local s = SpellInfo(id)
         local min, max = z[2], z[3]
@@ -420,8 +416,9 @@ end
 
 -- Whether unit is within melee range of the player: true, false, or nil when
 -- it is no enemy or the game gives no answer. Melee abilities are asked first,
--- as they reach exactly as far as auto attack (further on large enemies), then
--- the item. Used by the out of range alert, also with the range display off.
+-- as their reach grows with large enemies, then the item. They can say "in" a
+-- little further out than a swing lands. Used by the not attacking alert, also
+-- with the range display off.
 function ns.InMelee(unit)
   if not Hostile(unit) then return end
   for _, g in ipairs(groups) do

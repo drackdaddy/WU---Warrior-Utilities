@@ -33,7 +33,7 @@ ns.ABILITIES = {
   6343, -- Thunder Clap
   694, -- Mocking Blow
   12294, -- Mortal Strike
-  1464, -- Slam
+  1464, -- Slam (rank 2 in Forever)
   12292, -- Sweeping Strikes
   1310222, -- Spearing Strike (Forever ability)
   20230, -- Retaliation
@@ -108,7 +108,6 @@ local GAP = 4 -- pixels between icons
 local DEFAULT_POS = { point = "CENTER", x = 0, y = -215 }
 local holder, PlacePosition
 local icons, count = {}, 0 -- icon frames (reused) and how many are in use
-local ranks = {} -- spell name -> spell ID of the rank in the player's spellbook
 
 -- Whether ability id is on stance s's bar: one of its defaults the player
 -- hasn't taken off (db.cdHide), or one they added (db.cdAdd).
@@ -140,12 +139,6 @@ function ns.CooldownOrder(s)
   return order
 end
 
--- The spell ID of the rank the player has of an ability (given its rank 1
--- ID), or nil if it isn't learned.
-local function KnownRank(id)
-  return C_SpellBook.IsSpellKnown(id) and id or ranks[C_Spell.GetSpellName(id)]
-end
-
 -- The stance the player is in, or nil when out of stance.
 local function CurrentStance()
   local form = GetShapeshiftForm()
@@ -174,7 +167,7 @@ local function Update()
     local noGlow = db.cdNoGlow[s.key]
     local glow = not off and not db[s.key .. "AlertOff"]
     for _, id in ipairs(ns.CooldownOrder(s)) do
-      local rank = KnownRank(id)
+      local rank = ns.KnownRank(id)
       if rank then
         count = count + 1
         icons[count] = icons[count] or ns.NewCooldownIcon(holder)
@@ -202,18 +195,11 @@ local function Update()
 end
 
 local function Changed() if holder then Update() end end
--- Reads the ranks in the spellbook again, then updates the bar.
-local function SpellsChanged()
-  if not holder then return end
-  wipe(ranks)
-  ns.EachSpell(function(id, name) ranks[name] = id end)
-  Update()
-end
-ns.On("PLAYER_ENTERING_WORLD", SpellsChanged)
+ns.On("PLAYER_ENTERING_WORLD", Changed)
 ns.On("PLAYER_REGEN_DISABLED", Changed)
 ns.On("PLAYER_REGEN_ENABLED", Changed)
 ns.On("UPDATE_SHAPESHIFT_FORM", Changed)
-ns.On("SPELLS_CHANGED", SpellsChanged)
+ns.On("SPELLS_CHANGED", Changed)
 ns.On("SPELL_UPDATE_COOLDOWN", function() if holder and holder:IsShown() then UpdateCooldowns() end end)
 
 -- Applies every cooldown bar setting; used when built, after a setting

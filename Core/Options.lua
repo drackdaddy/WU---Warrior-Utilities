@@ -6,7 +6,7 @@ local db = ns.db
 -- General tab (how to use the addon, the minimap icon switch, the tooltip IDs
 -- switch, slash commands, the Discord link and, on warriors, the audio alert voice; warriors get it as
 -- the Setup sub-tab, next to a Swing Timer sub-tab) and, on warriors
--- only, a Range tab (the range display, in three sub-tabs, and the out of range
+-- only, a Range tab (the range display, in three sub-tabs, and the not attacking
 -- alert) and a CDM tab
 -- with Stances (each stance's cooldown bar), Abilities (which abilities are
 -- on each stance's bar), Battle Shout (the player frame
@@ -34,7 +34,7 @@ local db = ns.db
 --   shoutWarnSize, shoutColor, debuffOff, sunderOff, demoOff, rendOff, debuffFont,
 --   debuffTextColor, debuffTextPos, sunderAlertOff,
 --   demoAlertOff, shoutAlertOff, sunderAlertSec, demoAlertSec, shoutAlertSec,
---   execOff, execAxesOff, execSlashOff, execEdgeOff, execAxesAlpha,
+--   execOff, execSlashOff, execEdgeOff,
 --   execSlashAlpha, execEdgeAlpha, execColor, execSize,
 --   rendAlertOff, rendAlertSec, rendBleedOff, alertVoice, alertChannel, rangeOff,
 --   rangeOocOff, rangeFriendlyOff,
@@ -42,8 +42,8 @@ local db = ns.db
 --   rangeUnitOff, rangeOpacity, rangePlace, rangePlateY, rangePlateScale,
 --   rangeFocusOff, rangeMouseOff, rangeLabelScale, rangeAutoOff, rangeZone1,
 --   rangeZone2, rangeZone3, rangeColorPrimary, rangeColorSecondary,
---   rangeColorDead, rangeColorFar, oorOff, oorStyle, oorSide, oorFlash, oorSpeed,
---   oorTextSize, oorTextColor, oorBarSize, oorBarColor,
+--   rangeColorDead, rangeColorFar, oorOff, oorFlash, oorSpeed,
+--   oorTextSize, oorTextColor,
 --   battleCdOff, defensiveCdOff, berserkerCdOff, battleAlertOff,
 --   defensiveAlertOff, berserkerAlertOff, cdHide, cdAdd, cdOrder, cdNoGlow,
 --   customOff, customList, glowStyle, glowColor, glowSpeed, glowSize,
@@ -862,14 +862,14 @@ function ns.BuildOptions()
   -- Range tab (see Range.lua), in four sub-tabs: Display (what it shows, when
   -- and how it looks), Nameplate & Labels (the nameplate display and the
   -- focus and mouseover labels), Zones (zones set by hand, colours and the
-  -- debug commands) and Out of Range (the out of range alert, which has its own
-  -- switch, see OutOfRange.lua). On the first three, everything but the display switch is greyed out while the
+  -- debug commands) and Not Attacking (the not attacking alert, which has its own
+  -- switch, see NotAttacking.lua). On the first three, everything but the display switch is greyed out while the
   -- display is off, and each group's settings while that group is off.
   -- Warriors only (see Tabs).
   ------------------------------------------------------------------------------
   if pages.range then
     local list = {
-      { "display", "Display" }, { "plates", "Nameplate & Labels" }, { "zones", "Zones" }, { "alert", "Out of Range" },
+      { "display", "Display" }, { "plates", "Nameplate & Labels" }, { "zones", "Zones" }, { "alert", "Not Attacking" },
     }
     local sub, ShowSub = Tabs(pages.range, list, 0, 0, 0, 0)
     subs.range = { list = list, show = ShowSub }
@@ -958,47 +958,38 @@ function ns.BuildOptions()
     Command("/wu range stats", "The estimate's error", 112)
     Command("/wu range clear", "Clear the stats", 112)
 
-    -- Out of Range: the switch, style and flash on the left; each style's own
-    -- settings and a preview on the right. The preview flashes with the
+    -- Not Attacking: the switch and flash on the left, the text's settings and
+    -- a preview on the right. The preview flashes with the
     -- current settings, shrunk to fit its box.
     left, right = Columns(sub.alert)
     local function AlertOff() return db.oorOff end
-    local function NotText() return db.oorOff or db.oorStyle ~= "text" end
-    local function NotBars() return db.oorOff or db.oorStyle ~= "bars" end
     Begin(left)
-    Heading("Out of range alert")
+    Heading("Not attacking alert")
     Bullets({
-      "Flashes while your auto attack is on but your target is too far away to hit.",
+      "Flashes NOT ATTACKING!! while your auto attack is on but you aren't hitting your target: too far away, or facing the wrong way.",
       "Works with the range display off too.",
-      "Move it in " .. Key("Edit Mode") .. " (" .. Key("WU Out of Range Text") .. " or " .. Key("WU Out of Range Bars") .. ").",
+      "Move it in " .. Key("Edit Mode") .. " (" .. Key("WU Not Attacking") .. ").",
     })
-    OnOff("Show out of range alert", "oorOff", ns.RefreshOutOfRange)
-    Choice("Style", "oorStyle", ns.RefreshOutOfRange, AlertOff)
+    OnOff("Show not attacking alert", "oorOff", ns.RefreshNotAttacking)
     Heading("Flash")
-    Choice("Type", "oorFlash", ns.RefreshOutOfRange, AlertOff)
-    Choice("Speed", "oorSpeed", ns.RefreshOutOfRange, AlertOff)
+    Choice("Type", "oorFlash", ns.RefreshNotAttacking, AlertOff)
+    Choice("Speed", "oorSpeed", ns.RefreshNotAttacking, AlertOff)
 
     Begin(right)
     Heading("Text")
-    Stepper("Text size", "oorTextSize", 16, 96, 4, ns.RefreshOutOfRange, NotText)
-    ColorSwatch("Text color", "oorTextColor", ns.RefreshOutOfRange, NotText)
-    Heading("Curved bars")
-    Choice("Show on", "oorSide", ns.RefreshOutOfRange, NotBars)
-    Stepper("Size (%)", "oorBarSize", 50, 200, 10, ns.RefreshOutOfRange, NotBars)
-    ColorSwatch("Bar color", "oorBarColor", ns.RefreshOutOfRange, NotBars)
+    Stepper("Text size", "oorTextSize", 16, 96, 4, ns.RefreshNotAttacking, AlertOff)
+    ColorSwatch("Text color", "oorTextColor", ns.RefreshNotAttacking, AlertOff)
     Heading("Preview")
     local preview = CreateFrame("Frame", nil, page)
     local BOX_W, BOX_H = 300, 180
     preview:SetSize(BOX_W, BOX_H)
-    local samples = { text = ns.NewOutOfRange(preview, "text"), bars = ns.NewOutOfRange(preview, "bars") }
+    local sample = ns.NewNotAttacking(preview)
+    sample:SetPoint("CENTER")
+    sample:Show()
     function preview:Draw()
-      for style, sample in pairs(samples) do
-        ns.StyleOutOfRange(sample)
-        sample:SetPoint("CENTER")
-        -- 1.2: room for Swell to grow
-        sample:SetScale(math.min(1, BOX_W / (sample:GetWidth() * 1.2), BOX_H / (sample:GetHeight() * 1.2)))
-        sample:SetShown(style == db.oorStyle)
-      end
+      ns.StyleNotAttacking(sample)
+      -- 1.2: room for Swell to grow
+      sample:SetScale(math.min(1, BOX_W / (sample:GetWidth() * 1.2), BOX_H / (sample:GetHeight() * 1.2)))
     end
     function preview:SetEnabled(on) self:SetAlpha(on and 1 or 0.4) end
     preview.disabled = AlertOff
@@ -1246,7 +1237,7 @@ function ns.BuildOptions()
     Heading("Execute alert")
     Bullets({
       "Shows while your target is in " .. Key("Execute") .. " range: 20% health or less.",
-      "The axes swing in when Execute is ready, once per enemy each fight.",
+      "The effects burst out when Execute is ready, once per enemy each fight.",
       "In combat the game hides the target's health, so that also takes the right stance and enough rage.",
       "Move it in " .. Key("Edit Mode") .. " (" .. Key("WU Execute") .. ").",
     })
@@ -1257,14 +1248,13 @@ function ns.BuildOptions()
       OnOff(label, offKey, ns.RefreshExecute, ExecuteOff)
       Stepper("Opacity (%)", alphaKey, 10, 100, 10, ns.RefreshExecute, function() return db.execOff or db[offKey] end)
     end
-    Effect("Crossed axes", "execAxesOff", "execAxesAlpha")
     Effect("Blade slashes", "execSlashOff", "execSlashAlpha")
     Effect("Bloody screen edges", "execEdgeOff", "execEdgeAlpha")
 
     Begin(right)
     Heading("Look")
     ColorSwatch("Color", "execColor", ns.RefreshExecute, ExecuteOff, true)
-    Stepper("Size of axes and slashes (%)", "execSize", 50, 200, 10, ns.RefreshExecute, ExecuteOff)
+    Stepper("Size of slashes (%)", "execSize", 50, 200, 10, ns.RefreshExecute, ExecuteOff)
     Heading("Test")
     Text("Hides this window and shows the effects for a few seconds.")
     local execTest = CreateFrame("Button", nil, page, "UIPanelButtonTemplate")
@@ -2068,7 +2058,7 @@ SlashCmdList.WU = function(msg)
     ns.RefreshMinimap()
     if ns.isWarrior then
       ns.RefreshRange()
-      ns.RefreshOutOfRange()
+      ns.RefreshNotAttacking()
       ns.RefreshShout()
       ns.RefreshDebuffs()
       ns.RefreshLook()

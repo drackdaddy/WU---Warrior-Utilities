@@ -4,44 +4,43 @@ local db, LEM = ns.db, ns.LibEditMode
 --------------------------------------------------------------------------------
 -- Execute alert (warriors only, off until turned on)
 -- Effects on the screen while your target is in Execute range (20% health or
--- less). Three effects, each with its own switch and opacity: crossed axes over spinning
--- rays, blade slashes on both sides of them, and blood around the edges of the screen. They beat like a heart,
--- and the axes swing in with a shockwave when Execute is ready. The idea comes
--- from the Execute Range addon by Akira GTX; the code and art are WU's own.
+-- less). Two effects, each with its own switch and opacity: a blade slash on
+-- each side, and blood around the edges of the screen. They beat like a heart,
+-- and burst out when Execute is ready. The idea comes from the Execute Range
+-- addon by Akira GTX; the code and art are WU's own.
 --   showing  the target's health is secret in combat, so Lua never reads it.
 --            The game turns it into an opacity through a curve (1 up to 20%,
 --            0 above) and that goes straight to SetAlpha, so the effects show
 --            at 20% in any stance and at any rage.
---   swing    starting the axes' swing takes a real answer, not an opacity:
---            the health when the game doesn't hide it, otherwise whether Execute can be used (which also takes the right
---            stance and enough rage). Once per enemy each fight.
+--   burst    starting the burst takes a real answer, not an opacity: the
+--            health when the game doesn't hide it, otherwise whether Execute
+--            can be used (which also takes the right stance and enough rage).
+--            Once per enemy each fight.
 -- Set up on the Execute tab under CDM on the options page, where Test shows it
--- all. The axes and slashes move in Edit Mode as "WU Execute". It only draws;
+-- all. The slashes move in Edit Mode as "WU Execute". It only draws;
 -- nothing is cast.
 -- Events: PLAYER_TARGET_CHANGED, SPELLS_CHANGED, PLAYER_REGEN_ENABLED
--- SavedVariables: execOff, execAxesOff, execSlashOff, execEdgeOff, execColor,
---   execAxesAlpha, execSlashAlpha, execEdgeAlpha, execSize, execLayouts
+-- SavedVariables: execOff, execSlashOff, execEdgeOff, execColor,
+--   execSlashAlpha, execEdgeAlpha, execSize, execLayouts
 --------------------------------------------------------------------------------
 local EXECUTE = 5308 -- rank 1
 local THRESHOLD = 0.2 -- share of the target's health
 local TICK = 0.1 -- s between checks
 local BEAT = 1.1 -- s per heartbeat
-local BURST = 0.45 -- s the axes take to swing in
+local BURST = 0.45 -- s a burst takes
 local TEST = 4 -- s the Test button shows the effects
-local SIZE = 170 -- the axes' width and height at 100%
-local ANGLE = math.rad(38) -- how far each axe leans
+local SIZE = 170 -- pixels at 100%; the slashes' size and places are shares of it
 local SLASH_X = 0.78 * SIZE -- from the middle to each slash
 local ART = "Interface\\AddOns\\" .. addonName .. "\\Assets\\Execute\\"
 local DEFAULT_POS = { point = "CENTER", x = 0, y = 215 }
 
-local holder, art, axesArt, slashArt, edges, watcher, curve, PlacePosition
-local axes, slashes = {}, {} -- textures: { left, right }; a slash also has its hot core
-local rays, ring
+local holder, art, slashArt, edges, watcher, curve, PlacePosition
+local slashes = {} -- textures: { left, right }, each with its hot core
 local execute -- spell ID of the player's rank, nil if not learned
-local burst = 0 -- when the axes last swung in
+local burst = 0 -- when the last burst started
 local testEnds -- when the running test ends, nil without one
-local called -- true once the axes swung in for the current target
-local calledFor = {} -- [GUID] = true: enemies they swung in for this fight
+local called -- true once the effects burst out for the current target
+local calledFor = {} -- [GUID] = true: enemies they burst out for this fight
 
 --------------------------------------------------------------------------------
 -- Drawing
@@ -52,17 +51,11 @@ local function Beat(t)
   return math.exp(-((p - 0.12) / 0.07) ^ 2) + 0.7 * math.exp(-((p - 0.36) / 0.09) ^ 2)
 end
 
--- One frame of the effects at time t. b runs from 1 to 0 while the axes swing in.
+-- One frame of the effects at time t. b runs from 1 to 0 during a burst.
 local function Draw(t)
   local beat = Beat(t)
   local b = math.max(0, 1 - (t - burst) / BURST) ^ 2
   art:SetScale(db.execSize / 100 * (1 + 0.05 * beat + 0.5 * b))
-  axes[1]:SetRotation(ANGLE + 1.6 * b)
-  axes[2]:SetRotation(-ANGLE - 1.6 * b)
-  rays:SetRotation(t * 0.35)
-  rays:SetAlpha(math.min(1, 0.45 + 0.4 * beat + 0.4 * b))
-  ring:SetSize(SIZE * (2.4 - 1.4 * b), SIZE * (2.4 - 1.4 * b))
-  ring:SetAlpha(b)
   for i, slash in ipairs(slashes) do
     slash:SetPoint("CENTER", (i == 1 and -1 or 1) * SLASH_X * (1 - 0.6 * b), 0)
     slash:SetAlpha(0.65 + 0.35 * beat)
@@ -80,7 +73,7 @@ local function Watching()
     and UnitCanAttack("player", "target")
 end
 
--- Swings the axes in, the first time for this enemy.
+-- Starts a burst, the first time for this enemy.
 local function Call()
   if called then return end
   called = true
@@ -139,9 +132,7 @@ end
 
 -- Finds the rank of Execute the player has.
 local function ReadSpells()
-  local name = C_Spell.GetSpellName(EXECUTE)
-  execute = nil
-  ns.EachSpell(function(id, spell) if spell == name then execute = id end end)
+  execute = ns.KnownRank(EXECUTE)
   Update()
 end
 
@@ -152,10 +143,8 @@ end
 -- or in Edit Mode and after /wu reset.
 function ns.RefreshExecute()
   local c, size = db.execColor, db.execSize / 100
-  for _, tex in ipairs({ rays, ring, slashes[1], slashes[2], edges.tex }) do tex:SetVertexColor(c.r, c.g, c.b) end
-  axesArt:SetShown(not db.execAxesOff)
+  for _, tex in ipairs({ slashes[1], slashes[2], edges.tex }) do tex:SetVertexColor(c.r, c.g, c.b) end
   slashArt:SetShown(not db.execSlashOff)
-  axesArt:SetAlpha(db.execAxesAlpha / 100)
   slashArt:SetAlpha(db.execSlashAlpha / 100)
   edges.art:SetAlpha(db.execEdgeAlpha / 100)
   holder:SetSize(SIZE * 2.2 * size, SIZE * 1.2 * size)
@@ -180,7 +169,7 @@ function ns.BuildExecute()
   curve:AddPoint(1, 0)
 
   -- holder and edges take the opacity from the target's health; the frames
-  -- inside them (axesArt, slashArt, edges.art) take each effect's own.
+  -- inside them (slashArt, edges.art) take each effect's own.
   holder = CreateFrame("Frame", nil, UIParent)
   holder:SetClampedToScreen(true)
   art = CreateFrame("Frame", nil, holder)
@@ -188,12 +177,6 @@ function ns.BuildExecute()
   art:SetPoint("CENTER")
   slashArt = CreateFrame("Frame", nil, art)
   slashArt:SetAllPoints()
-  axesArt = CreateFrame("Frame", nil, art)
-  axesArt:SetAllPoints()
-  rays = Picture(axesArt, "rays.tga", "BACKGROUND", 1, SIZE * 1.7, SIZE * 1.7)
-  ring = Picture(axesArt, "ring.tga", "BACKGROUND", 2, SIZE, SIZE)
-  rays:SetBlendMode("ADD")
-  ring:SetBlendMode("ADD")
   local h = SIZE * 1.15
   for i = 1, 2 do
     local slash = Picture(slashArt, "slash.tga", "ARTWORK", 1, h / 2, h)
@@ -206,7 +189,6 @@ function ns.BuildExecute()
       slash.core:SetTexCoord(1, 0, 0, 1)
     end
     slashes[i] = slash
-    axes[i] = Picture(axesArt, "axe.tga", "OVERLAY", i, SIZE, SIZE)
   end
 
   edges = CreateFrame("Frame", nil, UIParent)
