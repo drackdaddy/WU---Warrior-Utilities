@@ -421,7 +421,7 @@ end
 -- Whether unit is within melee range of the player: true, false, or nil when
 -- it is no enemy or the game gives no answer. Melee abilities are asked first,
 -- as their reach grows with large enemies, then the item. They can say "in" a
--- little further out than a swing lands. Used by the out of range alert, also
+-- little further out than a swing lands. Used by the not attacking alert, also
 -- with the range display off.
 function ns.InMelee(unit)
   if not Hostile(unit) then return end

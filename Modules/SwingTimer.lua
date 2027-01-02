@@ -71,7 +71,7 @@ local function Left(hand)
 end
 
 -- Seconds left of the main hand's swing, 0 when it is ready, nil while its
--- length isn't known. Used by the out of range alert, also with the timer off.
+-- length isn't known. Used by the not attacking alert, also with the timer off.
 function ns.MainSwingLeft()
   return MAIN.length and Left(MAIN)
 end

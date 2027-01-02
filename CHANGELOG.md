@@ -2,10 +2,17 @@
 
 Changes in each version of WU - Warrior Utilities, newest first. The same list is in game: **Change Log** at the top right of the options page (`/wu`).
 
-## 3.16.1 (2026-12-31)
+## 3.16.1 (2027-01-02)
+
+### Changed
+- The Out of Range alert is now called Not Attacking (Range > Not Attacking) and its text reads NOT ATTACKING!! Your settings and its place on the screen stay.
+
+### Removed
+- Not Attacking alert: the curved bars style. The alert is always text now.
+- Execute alert: the crossed axes, with their rays and shockwave. The blade slashes and bloody screen edges stay.
 
 ### Fixed
-- Out of range alert: it now also shows when your auto attack is on but your main hand's swing is half a second overdue, and stays until you swing. It only used the reach of your melee abilities, so you could stand a yard or more too far away, not attacking, with no alert. It also shows while you face the wrong way.
+- Not Attacking alert: it now also shows when your auto attack is on but your main hand's swing is half a second overdue, and stays until you swing. Before, you could stand a yard or more too far away, not attacking, with no alert. It also shows while you face the wrong way.
 
 ## 3.16.0 (2026-12-28)
 
